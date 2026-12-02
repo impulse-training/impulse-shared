@@ -360,6 +360,22 @@ export declare const recapResponseValueSchema: z.ZodObject<{
             reason?: string | undefined;
             byCoachId?: string | undefined;
         }>, "many">>;
+        streakAttestations: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            date: z.ZodString;
+            status: z.ZodEnum<["clean", "slipped", "unknown"]>;
+            sessionId: z.ZodOptional<z.ZodString>;
+            at: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+        }, "strip", z.ZodTypeAny, {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }, {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }>, "many">>;
         tolerance: z.ZodOptional<z.ZodNumber>;
         pendingTolerance: z.ZodOptional<z.ZodObject<{
             value: z.ZodNumber;
@@ -1363,6 +1379,12 @@ export declare const recapResponseValueSchema: z.ZodObject<{
             reason?: string | undefined;
             byCoachId?: string | undefined;
         }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {
             value: number;
@@ -1621,6 +1643,12 @@ export declare const recapResponseValueSchema: z.ZodObject<{
             date: string;
             reason?: string | undefined;
             byCoachId?: string | undefined;
+        }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
         }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {
@@ -1896,6 +1924,12 @@ export declare const recapResponseValueSchema: z.ZodObject<{
             reason?: string | undefined;
             byCoachId?: string | undefined;
         }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {
             value: number;
@@ -2169,6 +2203,12 @@ export declare const recapResponseValueSchema: z.ZodObject<{
             date: string;
             reason?: string | undefined;
             byCoachId?: string | undefined;
+        }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
         }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {
@@ -2634,6 +2674,22 @@ export declare const daySummarySchema: z.ZodObject<{
             reason?: string | undefined;
             byCoachId?: string | undefined;
         }>, "many">>;
+        streakAttestations: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            date: z.ZodString;
+            status: z.ZodEnum<["clean", "slipped", "unknown"]>;
+            sessionId: z.ZodOptional<z.ZodString>;
+            at: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+        }, "strip", z.ZodTypeAny, {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }, {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }>, "many">>;
         tolerance: z.ZodOptional<z.ZodNumber>;
         pendingTolerance: z.ZodOptional<z.ZodObject<{
             value: z.ZodNumber;
@@ -3637,6 +3693,12 @@ export declare const daySummarySchema: z.ZodObject<{
             reason?: string | undefined;
             byCoachId?: string | undefined;
         }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {
             value: number;
@@ -3895,6 +3957,12 @@ export declare const daySummarySchema: z.ZodObject<{
             date: string;
             reason?: string | undefined;
             byCoachId?: string | undefined;
+        }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
         }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {
@@ -4266,6 +4334,12 @@ export declare const daySummarySchema: z.ZodObject<{
             reason?: string | undefined;
             byCoachId?: string | undefined;
         }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
+        }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {
             value: number;
@@ -4573,6 +4647,12 @@ export declare const daySummarySchema: z.ZodObject<{
             date: string;
             reason?: string | undefined;
             byCoachId?: string | undefined;
+        }[] | undefined;
+        streakAttestations?: {
+            at: import("../types").Timestamp;
+            status: "unknown" | "clean" | "slipped";
+            date: string;
+            sessionId?: string | undefined;
         }[] | undefined;
         tolerance?: number | undefined;
         pendingTolerance?: {

@@ -1279,6 +1279,27 @@ export declare const streakForgivenessEntrySchema: z.ZodObject<{
     byCoachId?: string | undefined;
 }>;
 export type StreakForgivenessEntry = z.infer<typeof streakForgivenessEntrySchema>;
+export declare const streakAttestationStatusSchema: z.ZodEnum<["clean", "slipped", "unknown"]>;
+export type StreakAttestationStatus = z.infer<typeof streakAttestationStatusSchema>;
+export declare const streakAttestationEntrySchema: z.ZodObject<{
+    /** Local ISO date (YYYY-MM-DD) of the un-recapped day. */
+    date: z.ZodString;
+    status: z.ZodEnum<["clean", "slipped", "unknown"]>;
+    /** The session the user said it in. */
+    sessionId: z.ZodOptional<z.ZodString>;
+    at: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+}, "strip", z.ZodTypeAny, {
+    at: import("../types").Timestamp;
+    status: "unknown" | "clean" | "slipped";
+    date: string;
+    sessionId?: string | undefined;
+}, {
+    at: import("../types").Timestamp;
+    status: "unknown" | "clean" | "slipped";
+    date: string;
+    sessionId?: string | undefined;
+}>;
+export type StreakAttestationEntry = z.infer<typeof streakAttestationEntrySchema>;
 export declare const behaviorSchema: z.ZodObject<{
     name: z.ZodString;
     trackingType: z.ZodEnum<["counter", "timer", "scale", "occurrence"]>;
@@ -1563,6 +1584,24 @@ export declare const behaviorSchema: z.ZodObject<{
         date: string;
         reason?: string | undefined;
         byCoachId?: string | undefined;
+    }>, "many">>;
+    streakAttestations: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        /** Local ISO date (YYYY-MM-DD) of the un-recapped day. */
+        date: z.ZodString;
+        status: z.ZodEnum<["clean", "slipped", "unknown"]>;
+        /** The session the user said it in. */
+        sessionId: z.ZodOptional<z.ZodString>;
+        at: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    }, "strip", z.ZodTypeAny, {
+        at: import("../types").Timestamp;
+        status: "unknown" | "clean" | "slipped";
+        date: string;
+        sessionId?: string | undefined;
+    }, {
+        at: import("../types").Timestamp;
+        status: "unknown" | "clean" | "slipped";
+        date: string;
+        sessionId?: string | undefined;
     }>, "many">>;
     tolerance: z.ZodOptional<z.ZodNumber>;
     pendingTolerance: z.ZodOptional<z.ZodObject<{
@@ -2569,6 +2608,12 @@ export declare const behaviorSchema: z.ZodObject<{
         reason?: string | undefined;
         byCoachId?: string | undefined;
     }[] | undefined;
+    streakAttestations?: {
+        at: import("../types").Timestamp;
+        status: "unknown" | "clean" | "slipped";
+        date: string;
+        sessionId?: string | undefined;
+    }[] | undefined;
     tolerance?: number | undefined;
     pendingTolerance?: {
         value: number;
@@ -2827,6 +2872,12 @@ export declare const behaviorSchema: z.ZodObject<{
         date: string;
         reason?: string | undefined;
         byCoachId?: string | undefined;
+    }[] | undefined;
+    streakAttestations?: {
+        at: import("../types").Timestamp;
+        status: "unknown" | "clean" | "slipped";
+        date: string;
+        sessionId?: string | undefined;
     }[] | undefined;
     tolerance?: number | undefined;
     pendingTolerance?: {

@@ -184,6 +184,111 @@ export declare const recapMomentSchema: z.ZodObject<{
     debriefedAt?: import("../../types").Timestamp | null | undefined;
 }>;
 export type RecapMoment = z.infer<typeof recapMomentSchema>;
+/**
+ * Un-recapped days before the recap day that the coach should ask about once,
+ * for one behavior ("anything on X since we last recapped?"). Computed and
+ * pinned at day-totals confirmation (computeRecapGap in impulse-functions);
+ * the recordGapDays tool stamps `answer` when the user has said how it went.
+ */
+export declare const recapGapBehaviorSchema: z.ZodObject<{
+    behaviorId: z.ZodString;
+    behaviorName: z.ZodString;
+    /** The un-recapped days still open for this behavior, oldest first. */
+    openDates: z.ZodArray<z.ZodString, "many">;
+    /** The current streak through the recap day, before the gap is settled. */
+    streakDays: z.ZodNumber;
+    /** What the user said, once recorded. Absent = still to ask. */
+    answer: z.ZodOptional<z.ZodEnum<["clean", "slipped", "not_sure"]>>;
+    answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+}, "strip", z.ZodTypeAny, {
+    behaviorId: string;
+    behaviorName: string;
+    streakDays: number;
+    openDates: string[];
+    answeredAt?: import("../../types").Timestamp | undefined;
+    answer?: "clean" | "slipped" | "not_sure" | undefined;
+}, {
+    behaviorId: string;
+    behaviorName: string;
+    streakDays: number;
+    openDates: string[];
+    answeredAt?: import("../../types").Timestamp | undefined;
+    answer?: "clean" | "slipped" | "not_sure" | undefined;
+}>;
+export type RecapGapBehavior = z.infer<typeof recapGapBehaviorSchema>;
+export declare const recapGapSchema: z.ZodObject<{
+    /** The latest recapped day before the first open day. */
+    lastRecappedDate: z.ZodOptional<z.ZodString>;
+    /** Contiguous runs of open days across the listed behaviors, oldest first. */
+    ranges: z.ZodArray<z.ZodObject<{
+        startDate: z.ZodString;
+        endDate: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        startDate: string;
+        endDate: string;
+    }, {
+        startDate: string;
+        endDate: string;
+    }>, "many">;
+    dayCount: z.ZodNumber;
+    /** Most salient first. */
+    behaviors: z.ZodArray<z.ZodObject<{
+        behaviorId: z.ZodString;
+        behaviorName: z.ZodString;
+        /** The un-recapped days still open for this behavior, oldest first. */
+        openDates: z.ZodArray<z.ZodString, "many">;
+        /** The current streak through the recap day, before the gap is settled. */
+        streakDays: z.ZodNumber;
+        /** What the user said, once recorded. Absent = still to ask. */
+        answer: z.ZodOptional<z.ZodEnum<["clean", "slipped", "not_sure"]>>;
+        answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    }, "strip", z.ZodTypeAny, {
+        behaviorId: string;
+        behaviorName: string;
+        streakDays: number;
+        openDates: string[];
+        answeredAt?: import("../../types").Timestamp | undefined;
+        answer?: "clean" | "slipped" | "not_sure" | undefined;
+    }, {
+        behaviorId: string;
+        behaviorName: string;
+        streakDays: number;
+        openDates: string[];
+        answeredAt?: import("../../types").Timestamp | undefined;
+        answer?: "clean" | "slipped" | "not_sure" | undefined;
+    }>, "many">;
+}, "strip", z.ZodTypeAny, {
+    dayCount: number;
+    behaviors: {
+        behaviorId: string;
+        behaviorName: string;
+        streakDays: number;
+        openDates: string[];
+        answeredAt?: import("../../types").Timestamp | undefined;
+        answer?: "clean" | "slipped" | "not_sure" | undefined;
+    }[];
+    ranges: {
+        startDate: string;
+        endDate: string;
+    }[];
+    lastRecappedDate?: string | undefined;
+}, {
+    dayCount: number;
+    behaviors: {
+        behaviorId: string;
+        behaviorName: string;
+        streakDays: number;
+        openDates: string[];
+        answeredAt?: import("../../types").Timestamp | undefined;
+        answer?: "clean" | "slipped" | "not_sure" | undefined;
+    }[];
+    ranges: {
+        startDate: string;
+        endDate: string;
+    }[];
+    lastRecappedDate?: string | undefined;
+}>;
+export type RecapGap = z.infer<typeof recapGapSchema>;
 export declare const recapSessionSchema: z.ZodObject<{
     id: z.ZodOptional<z.ZodString>;
     title: z.ZodString;
@@ -5554,7 +5659,7 @@ export declare const recapSessionSchema: z.ZodObject<{
     summarizedAt: z.ZodNullable<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
-    origin: z.ZodOptional<z.ZodEnum<["native", "mac"]>>;
+    origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
     morningCheckIn: z.ZodOptional<z.ZodObject<{
         deliveredAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
@@ -5769,6 +5874,78 @@ export declare const recapSessionSchema: z.ZodObject<{
         amount?: string | undefined;
         debriefedAt?: import("../../types").Timestamp | null | undefined;
     }>, "many">>;
+    recapGap: z.ZodOptional<z.ZodObject<{
+        /** The latest recapped day before the first open day. */
+        lastRecappedDate: z.ZodOptional<z.ZodString>;
+        /** Contiguous runs of open days across the listed behaviors, oldest first. */
+        ranges: z.ZodArray<z.ZodObject<{
+            startDate: z.ZodString;
+            endDate: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            startDate: string;
+            endDate: string;
+        }, {
+            startDate: string;
+            endDate: string;
+        }>, "many">;
+        dayCount: z.ZodNumber;
+        /** Most salient first. */
+        behaviors: z.ZodArray<z.ZodObject<{
+            behaviorId: z.ZodString;
+            behaviorName: z.ZodString;
+            /** The un-recapped days still open for this behavior, oldest first. */
+            openDates: z.ZodArray<z.ZodString, "many">;
+            /** The current streak through the recap day, before the gap is settled. */
+            streakDays: z.ZodNumber;
+            /** What the user said, once recorded. Absent = still to ask. */
+            answer: z.ZodOptional<z.ZodEnum<["clean", "slipped", "not_sure"]>>;
+            answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        }, "strip", z.ZodTypeAny, {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }, {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }>, "many">;
+    }, "strip", z.ZodTypeAny, {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    }, {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    }>>;
     recapSelectedQuestion: z.ZodOptional<z.ZodObject<{
         questionId: z.ZodString;
         question: z.ZodString;
@@ -6464,7 +6641,7 @@ export declare const recapSessionSchema: z.ZodObject<{
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6537,6 +6714,22 @@ export declare const recapSessionSchema: z.ZodObject<{
         amount?: string | undefined;
         debriefedAt?: import("../../types").Timestamp | null | undefined;
     }[] | undefined;
+    recapGap?: {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    } | undefined;
     recapSelectedQuestion?: {
         question: string;
         questionId: string;
@@ -6690,7 +6883,7 @@ export declare const recapSessionSchema: z.ZodObject<{
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6763,6 +6956,22 @@ export declare const recapSessionSchema: z.ZodObject<{
         amount?: string | undefined;
         debriefedAt?: import("../../types").Timestamp | null | undefined;
     }[] | undefined;
+    recapGap?: {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    } | undefined;
     recapSelectedQuestion?: {
         question: string;
         questionId: string;

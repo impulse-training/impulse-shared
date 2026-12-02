@@ -79,8 +79,9 @@ exports.sessionBaseSchema = zod_1.z.object({
      */
     summarizeClaimedAt: timestampSchema_1.timestampSchema.optional(),
     reflectRequestedAt: timestampSchema_1.timestampSchema.optional(),
-    // Where the session was created from
-    origin: zod_1.z.enum(["native", "mac"]).optional(),
+    // Where the session was created from. "ring": a press on a wearable button
+    // (Pebble Index 01 via its app's webhook), handled by callbacks/ringButton.
+    origin: zod_1.z.enum(["native", "mac", "ring"]).optional(),
     // Which app feature/flow created this session (as opposed to `origin`,
     // which is about the client device). Currently only set on "behavior"
     // sessions created by the recap "adjust totals" flow.

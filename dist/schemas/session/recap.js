@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.recapSessionSchema = exports.recapMomentSchema = exports.recapMomentReasonSchema = exports.OVER_GOAL_WORSE_THAN_USUAL_RATIO = exports.recapDayFactSchema = exports.recapDayEventSchema = exports.recapStreakContextEntrySchema = exports.recapQuestionSourceSchema = void 0;
+exports.recapSessionSchema = exports.recapGapSchema = exports.recapGapBehaviorSchema = exports.recapMomentSchema = exports.recapMomentReasonSchema = exports.OVER_GOAL_WORSE_THAN_USUAL_RATIO = exports.recapDayFactSchema = exports.recapDayEventSchema = exports.recapStreakContextEntrySchema = exports.recapQuestionSourceSchema = void 0;
 exports.overGoalWorseThanUsual = overGoalWorseThanUsual;
 const zod_1 = require("zod");
 const timestampSchema_1 = require("../../utils/timestampSchema");
@@ -179,6 +179,32 @@ exports.recapMomentSchema = zod_1.z.object({
     /** Set by debriefMoment once the user has talked it through in the recap. */
     debriefedAt: timestampSchema_1.timestampSchema.nullable().optional(),
 });
+/**
+ * Un-recapped days before the recap day that the coach should ask about once,
+ * for one behavior ("anything on X since we last recapped?"). Computed and
+ * pinned at day-totals confirmation (computeRecapGap in impulse-functions);
+ * the recordGapDays tool stamps `answer` when the user has said how it went.
+ */
+exports.recapGapBehaviorSchema = zod_1.z.object({
+    behaviorId: zod_1.z.string(),
+    behaviorName: zod_1.z.string(),
+    /** The un-recapped days still open for this behavior, oldest first. */
+    openDates: zod_1.z.array(zod_1.z.string()),
+    /** The current streak through the recap day, before the gap is settled. */
+    streakDays: zod_1.z.number(),
+    /** What the user said, once recorded. Absent = still to ask. */
+    answer: zod_1.z.enum(["clean", "slipped", "not_sure"]).optional(),
+    answeredAt: timestampSchema_1.timestampSchema.optional(),
+});
+exports.recapGapSchema = zod_1.z.object({
+    /** The latest recapped day before the first open day. */
+    lastRecappedDate: zod_1.z.string().optional(),
+    /** Contiguous runs of open days across the listed behaviors, oldest first. */
+    ranges: zod_1.z.array(zod_1.z.object({ startDate: zod_1.z.string(), endDate: zod_1.z.string() })),
+    dayCount: zod_1.z.number(),
+    /** Most salient first. */
+    behaviors: zod_1.z.array(exports.recapGapBehaviorSchema),
+});
 exports.recapSessionSchema = base_1.sessionBaseSchema.extend({
     type: zod_1.z.literal("recap"),
     /**
@@ -225,6 +251,11 @@ exports.recapSessionSchema = base_1.sessionBaseSchema.extend({
      * nobody has talked through yet.
      */
     recapMoments: zod_1.z.array(exports.recapMomentSchema).optional(),
+    /**
+     * Un-recapped days worth asking about, pinned at day-totals confirmation
+     * beside recapDayFacts. Absent when there is no gap to settle.
+     */
+    recapGap: exports.recapGapSchema.optional(),
     /**
      * The question chosen from the recap question graph at confirmation (source
      * "graph"), pinned with its text so the prompt builder renders it without a

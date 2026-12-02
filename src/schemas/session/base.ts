@@ -84,8 +84,9 @@ export const sessionBaseSchema = z.object({
   summarizeClaimedAt: timestampSchema.optional(),
   reflectRequestedAt: timestampSchema.optional(),
 
-  // Where the session was created from
-  origin: z.enum(["native", "mac"]).optional(),
+  // Where the session was created from. "ring": a press on a wearable button
+  // (Pebble Index 01 via its app's webhook), handled by callbacks/ringButton.
+  origin: z.enum(["native", "mac", "ring"]).optional(),
 
   // Which app feature/flow created this session (as opposed to `origin`,
   // which is about the client device). Currently only set on "behavior"
