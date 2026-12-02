@@ -54,6 +54,10 @@ const morningCheckInSchema = zod_1.z.object({
     enabled: zod_1.z.boolean().default(false),
     hour: zod_1.z.number().min(0).max(23),
     minute: zod_1.z.number().min(0).max(59),
+    // The day (YYYY-MM-DD) a morning call last suggested a later check-in time,
+    // because the user kept missing the ring. Keeps the suggestion to once a
+    // week when they would rather keep their time.
+    timeSuggestedOn: zod_1.z.string().optional(),
 });
 const latestSupportGroupMessageSchema = zod_1.z.object({
     senderId: zod_1.z.string(),

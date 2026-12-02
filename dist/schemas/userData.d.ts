@@ -40,14 +40,17 @@ declare const morningCheckInSchema: z.ZodObject<{
     enabled: z.ZodDefault<z.ZodBoolean>;
     hour: z.ZodNumber;
     minute: z.ZodNumber;
+    timeSuggestedOn: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     enabled: boolean;
     hour: number;
     minute: number;
+    timeSuggestedOn?: string | undefined;
 }, {
     hour: number;
     minute: number;
     enabled?: boolean | undefined;
+    timeSuggestedOn?: string | undefined;
 }>;
 export declare const userDataSchema: z.ZodObject<{
     id: z.ZodOptional<z.ZodString>;
@@ -162,14 +165,17 @@ export declare const userDataSchema: z.ZodObject<{
         enabled: z.ZodDefault<z.ZodBoolean>;
         hour: z.ZodNumber;
         minute: z.ZodNumber;
+        timeSuggestedOn: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         enabled: boolean;
         hour: number;
         minute: number;
+        timeSuggestedOn?: string | undefined;
     }, {
         hour: number;
         minute: number;
         enabled?: boolean | undefined;
+        timeSuggestedOn?: string | undefined;
     }>>;
     recap: z.ZodOptional<z.ZodObject<{
         trigger: z.ZodObject<{
@@ -432,6 +438,7 @@ export declare const userDataSchema: z.ZodObject<{
         enabled: boolean;
         hour: number;
         minute: number;
+        timeSuggestedOn?: string | undefined;
     } | undefined;
     behaviorNames?: string[] | undefined;
     emojiId?: {
@@ -571,6 +578,7 @@ export declare const userDataSchema: z.ZodObject<{
         hour: number;
         minute: number;
         enabled?: boolean | undefined;
+        timeSuggestedOn?: string | undefined;
     } | undefined;
     behaviorNames?: string[] | undefined;
     emojiId?: {

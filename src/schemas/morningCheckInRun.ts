@@ -13,9 +13,11 @@ export const morningCheckInStoppedReasonSchema = z.enum([
   // There is nothing to retry: a push is a delivery, and repeating it every
   // half hour would be nagging rather than calling back.
   "delivered-as-push",
-  // They rejected the ring twice: once is a "not now" worth one more try,
-  // twice is "not today".
+  // They rejected a ring: "not today". One notification follows, no more rings.
   "declined",
+  // They opened the app before a ring reached them: they are up, and the
+  // morning is waiting for them there. Ringing on top of that would nag.
+  "showed-up",
 ]);
 export type MorningCheckInStoppedReason = z.infer<
   typeof morningCheckInStoppedReasonSchema
@@ -43,7 +45,11 @@ export const morningCheckInRunSchema = z.object({
   dateString: z.string(),
   /** The session the most recent attempt opened into. */
   sessionId: z.string(),
-  /** Rings sent so far today, including the first. */
+  /**
+   * The latest ring sent, counting from 1 on the morning's ring schedule. A
+   * ring whose slot was missed (a skipped tick) is skipped, so this can run
+   * ahead of the rings actually made.
+   */
   attempts: z.number().int().positive(),
   firstAttemptAt: timestampSchema,
   lastAttemptAt: timestampSchema,
@@ -54,6 +60,12 @@ export const morningCheckInRunSchema = z.object({
   /** Rings the user rejected (the phone reported it), by call log id. */
   declinedCallLogIds: z.array(z.string()).optional(),
   stoppedReason: morningCheckInStoppedReasonSchema.optional(),
+  /**
+   * When the user first opened the app after the first ring, if that is what
+   * ended the morning. With answeredAt, it says when they were up: the coach
+   * uses it to suggest a check-in time that reaches them.
+   */
+  showedUpAt: timestampSchema.nullable().optional(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });
