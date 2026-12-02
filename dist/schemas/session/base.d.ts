@@ -5384,7 +5384,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
      */
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
-    origin: z.ZodOptional<z.ZodEnum<["native", "mac"]>>;
+    origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
     morningCheckIn: z.ZodOptional<z.ZodObject<{
         deliveredAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
@@ -6129,7 +6129,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6300,7 +6300,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.behaviorIsActive = exports.isBehavior = exports.behaviorSchema = exports.streakForgivenessEntrySchema = exports.formatBenefitsForPrompt = exports.normalizeBehaviorBenefits = exports.behaviorBenefitElementSchema = exports.behaviorBenefitSchema = exports.benefitNeedSchema = exports.behaviorStateSchema = exports.behaviorStruggleSchema = exports.WINDOW_SIZES = exports.recentSliceSchema = exports.behaviorStateMetaSchema = exports.behaviorStateGoalSchema = exports.trackingWindowSchema = exports.behaviorWindowSchema = exports.behaviorMeaningSchema = exports.behaviorStretchesSchema = exports.globalStreaksSchema = exports.changeStageSourceSchema = exports.changeStageSchema = exports.streaksSchema = exports.behaviorStateGoalTypeSchema = exports.dataCompletenessSchema = exports.stabilitySchema = exports.trendSchema = exports.behaviorTemplateSchema = exports.streakLabels = exports.baselinePeriods = exports.trackingTypes = void 0;
+exports.behaviorIsActive = exports.isBehavior = exports.behaviorSchema = exports.streakAttestationEntrySchema = exports.streakAttestationStatusSchema = exports.streakForgivenessEntrySchema = exports.formatBenefitsForPrompt = exports.normalizeBehaviorBenefits = exports.behaviorBenefitElementSchema = exports.behaviorBenefitSchema = exports.benefitNeedSchema = exports.behaviorStateSchema = exports.behaviorStruggleSchema = exports.WINDOW_SIZES = exports.recentSliceSchema = exports.behaviorStateMetaSchema = exports.behaviorStateGoalSchema = exports.trackingWindowSchema = exports.behaviorWindowSchema = exports.behaviorMeaningSchema = exports.behaviorStretchesSchema = exports.globalStreaksSchema = exports.changeStageSourceSchema = exports.changeStageSchema = exports.streaksSchema = exports.behaviorStateGoalTypeSchema = exports.dataCompletenessSchema = exports.stabilitySchema = exports.trendSchema = exports.behaviorTemplateSchema = exports.streakLabels = exports.baselinePeriods = exports.trackingTypes = void 0;
 exports.isBehaviorState = isBehaviorState;
 const zod_1 = require("zod");
 const documentReferenceSchema_1 = require("../utils/documentReferenceSchema");
@@ -328,6 +328,31 @@ exports.streakForgivenessEntrySchema = zod_1.z.object({
     byCoachId: zod_1.z.string().optional(),
     at: timestampSchema_1.timestampSchema,
 });
+// What the user said about a day that was never recapped, when the coach asked
+// about the gap afterwards ("we haven't recapped since the 16th, anything on X
+// since then?"). The day's daySummary stays untouched and unconfirmed: nothing
+// was measured, so nothing is written where measurements live, and analytics
+// that read daySummaries never see a remembered day as a recorded one. Only
+// the streak math reads these, through `applyStreakAttestations` in
+// impulse-functions, and only for a day with no real goal comparison: a logged
+// slip or a late recap of the same day always wins.
+exports.streakAttestationStatusSchema = zod_1.z.enum([
+    // "Nothing on it that day": counts toward the streak like a met day.
+    "clean",
+    // "I slipped that day": breaks the streak like a missed day.
+    "slipped",
+    // Asked, and the user could not say. The day stays frozen (neither counts
+    // nor breaks), and is recorded so the same day is never asked about twice.
+    "unknown",
+]);
+exports.streakAttestationEntrySchema = zod_1.z.object({
+    /** Local ISO date (YYYY-MM-DD) of the un-recapped day. */
+    date: zod_1.z.string(),
+    status: exports.streakAttestationStatusSchema,
+    /** The session the user said it in. */
+    sessionId: zod_1.z.string().optional(),
+    at: timestampSchema_1.timestampSchema,
+});
 exports.behaviorSchema = behaviorTemplate_1.behaviorTemplateBase
     .extend({
     id: zod_1.z.string().optional(),
@@ -411,6 +436,9 @@ exports.behaviorSchema = behaviorTemplate_1.behaviorTemplateBase
     // usage/logs are untouched. Complementary to `tolerance` (prospective by
     // design and unable to rescue a past break).
     streakForgiveness: zod_1.z.array(exports.streakForgivenessEntrySchema).optional(),
+    // The user's own after-the-fact account of un-recapped days (per-day),
+    // gathered by the recap's gap check-in. See streakAttestationEntrySchema.
+    streakAttestations: zod_1.z.array(exports.streakAttestationEntrySchema).optional(),
     // Grace band for win-day streaks, in the same unit as the day's measured
     // total (minutes for timers, raw count for counters). A day still counts
     // toward the streak when its total stays within goal target + tolerance.
