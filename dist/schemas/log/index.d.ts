@@ -22631,6 +22631,7 @@ export declare const logSchemas: {
             chosenAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
             chosenVia: z.ZodOptional<z.ZodEnum<["tap", "spoken", "typed"]>>;
             chosenUserWords: z.ZodOptional<z.ZodString>;
+            supersededAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
             tacticLogId: z.ZodOptional<z.ZodString>;
             declinedBoth: z.ZodOptional<z.ZodBoolean>;
             declinedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
@@ -22661,6 +22662,7 @@ export declare const logSchemas: {
             }];
             contrastAxis: "phase" | "modality" | "effort" | "ranking";
             declinedAt?: import("../../types").Timestamp | undefined;
+            supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
@@ -22695,6 +22697,7 @@ export declare const logSchemas: {
             }];
             contrastAxis: "phase" | "modality" | "effort" | "ranking";
             declinedAt?: import("../../types").Timestamp | undefined;
+            supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
@@ -22739,6 +22742,7 @@ export declare const logSchemas: {
             }];
             contrastAxis: "phase" | "modality" | "effort" | "ranking";
             declinedAt?: import("../../types").Timestamp | undefined;
+            supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
@@ -22788,6 +22792,7 @@ export declare const logSchemas: {
             }];
             contrastAxis: "phase" | "modality" | "effort" | "ranking";
             declinedAt?: import("../../types").Timestamp | undefined;
+            supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
@@ -53544,6 +53549,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         chosenAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
         chosenVia: z.ZodOptional<z.ZodEnum<["tap", "spoken", "typed"]>>;
         chosenUserWords: z.ZodOptional<z.ZodString>;
+        supersededAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
         tacticLogId: z.ZodOptional<z.ZodString>;
         declinedBoth: z.ZodOptional<z.ZodBoolean>;
         declinedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
@@ -53574,6 +53580,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }];
         contrastAxis: "phase" | "modality" | "effort" | "ranking";
         declinedAt?: import("../../types").Timestamp | undefined;
+        supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
@@ -53608,6 +53615,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }];
         contrastAxis: "phase" | "modality" | "effort" | "ranking";
         declinedAt?: import("../../types").Timestamp | undefined;
+        supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
@@ -53652,6 +53660,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }];
         contrastAxis: "phase" | "modality" | "effort" | "ranking";
         declinedAt?: import("../../types").Timestamp | undefined;
+        supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
@@ -53701,6 +53710,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }];
         contrastAxis: "phase" | "modality" | "effort" | "ranking";
         declinedAt?: import("../../types").Timestamp | undefined;
+        supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
