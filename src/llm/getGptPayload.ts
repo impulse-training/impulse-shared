@@ -611,11 +611,23 @@ export function getGptPayload(
           : " This was a step of the user's assigned plan. Reply in ONE short message: briefly credit them, then ask how the urge is doing now. Do NOT direct them to the next step of the plan in this message. If the user then says the urge has passed or they feel in control, call resolvePlanEarly and reinforce the win; if the urge is still present or they want to continue, point them to the next tactic of their plan they have NOT already completed — the user may do steps out of order, and if none remain the plan is simply done: never send them back to a completed tactic."
         : "";
 
+    // A tactic the coach improvised for this moment (offerNext's
+    // improvisedTactic), not one of the user's saved ones. It stays in their
+    // tactics only if it helped and they say keep (Michael, 2026-12-03).
+    const improvisedNote =
+      isCompleted &&
+      !isPostDebrief &&
+      !options?.forSummarization &&
+      typeof log.data.tacticRefPath === "string" &&
+      log.data.tacticRefPath.includes("/improvisedTactics/")
+        ? ` This was a tactic you made up for this moment (id ${log.data.tactic.id ?? log.data.tacticRefPath.split("/").pop()}), not one of their saved tactics. Once they say it helped, ask once, in a few words, whether they want to keep it in their tactics; on a yes, call keepImprovisedTactic with that id.`
+        : "";
+
     if (isCompleted && response) {
       return [
         {
           role: "user",
-          content: `<SYSTEM>User completed tactic: ${tacticTitle}. Response: ${response.formattedValue}.${checkpointDirective}</SYSTEM>`,
+          content: `<SYSTEM>User completed tactic: ${tacticTitle}. Response: ${response.formattedValue}.${checkpointDirective}${improvisedNote}</SYSTEM>`,
         },
       ];
     }
@@ -624,7 +636,7 @@ export function getGptPayload(
       return [
         {
           role: "user",
-          content: `<SYSTEM>User completed tactic: ${tacticTitle}.${checkpointDirective}</SYSTEM>`,
+          content: `<SYSTEM>User completed tactic: ${tacticTitle}.${checkpointDirective}${improvisedNote}</SYSTEM>`,
         },
       ];
     }
