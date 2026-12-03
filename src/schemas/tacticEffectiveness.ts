@@ -9,6 +9,8 @@ export const tacticEffectivenessSessionOutcomeSchema = z.object({
   started: z.boolean(),
   completed: z.boolean(),
   actedOnUrge: z.boolean().nullable().optional(),
+  // actedOnUrge came from the session's inferredOutcome, not from the user.
+  outcomeInferred: z.boolean().optional(),
   // The session's `date` — lets clients/prompts render a dated history
   // without fetching each session.
   sessionDate: timestampSchema.optional(),

@@ -89,6 +89,18 @@ exports.impulseSessionSchema = base_1.sessionBaseSchema.extend({
     debriefBefore: timestampSchema_1.timestampSchema.optional(),
     debriefUrgeLogInsertedAt: timestampSchema_1.timestampSchema.nullable().optional(),
     actedOnUrge: zod_1.z.boolean().nullable().optional(), // true = acted, false = resisted, null/undefined = not answered
+    // Whether they acted on the urge, inferred from what came after (later
+    // behavior logs, later sessions, day summaries) when they never said so.
+    // Read only by the learning layers (tactic history, the brain), never by
+    // the calendar, firsts or plan linking: a guess must not look reported.
+    inferredOutcome: zod_1.z
+        .object({
+        actedOnUrge: zod_1.z.boolean(),
+        confidence: zod_1.z.number().min(0).max(1),
+        evidence: zod_1.z.array(zod_1.z.string()),
+        inferredAt: timestampSchema_1.timestampSchema,
+    })
+        .optional(),
     mostHelpfulTacticId: zod_1.z.string().nullable().optional(),
     debriefNote: zod_1.z.string().nullable().optional(),
     generatedPlanId: zod_1.z.string().optional(),
