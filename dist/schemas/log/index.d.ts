@@ -22630,6 +22630,7 @@ export declare const logSchemas: {
             chosenTacticId: z.ZodOptional<z.ZodString>;
             chosenAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
             chosenVia: z.ZodOptional<z.ZodEnum<["tap", "spoken", "typed"]>>;
+            chosenUserWords: z.ZodOptional<z.ZodString>;
             tacticLogId: z.ZodOptional<z.ZodString>;
             declinedBoth: z.ZodOptional<z.ZodBoolean>;
             declinedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
@@ -22664,6 +22665,7 @@ export declare const logSchemas: {
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
+            chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
             declinedBoth?: boolean | undefined;
             declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
@@ -22697,6 +22699,7 @@ export declare const logSchemas: {
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
+            chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
             declinedBoth?: boolean | undefined;
             declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
@@ -22740,6 +22743,7 @@ export declare const logSchemas: {
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
+            chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
             declinedBoth?: boolean | undefined;
             declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
@@ -22788,6 +22792,7 @@ export declare const logSchemas: {
             chosenTacticId?: string | undefined;
             chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
+            chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
             declinedBoth?: boolean | undefined;
             declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
@@ -53538,6 +53543,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         chosenTacticId: z.ZodOptional<z.ZodString>;
         chosenAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
         chosenVia: z.ZodOptional<z.ZodEnum<["tap", "spoken", "typed"]>>;
+        chosenUserWords: z.ZodOptional<z.ZodString>;
         tacticLogId: z.ZodOptional<z.ZodString>;
         declinedBoth: z.ZodOptional<z.ZodBoolean>;
         declinedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
@@ -53572,6 +53578,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
+        chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
         declinedBoth?: boolean | undefined;
         declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
@@ -53605,6 +53612,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
+        chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
         declinedBoth?: boolean | undefined;
         declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
@@ -53648,6 +53656,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
+        chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
         declinedBoth?: boolean | undefined;
         declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
@@ -53696,6 +53705,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         chosenTacticId?: string | undefined;
         chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
+        chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
         declinedBoth?: boolean | undefined;
         declineOutcome?: "reshuffled" | "voiceOffered" | undefined;
