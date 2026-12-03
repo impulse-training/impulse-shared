@@ -72,11 +72,16 @@ export const tacticChoiceLogSchema = logBaseSchema.extend({
     chosenAt: timestampSchema.optional(),
     /**
      * How the choice arrived. "tap" is the card; "spoken" and "typed" are the
-     * user saying which one, which only ever gets recorded off a real user
-     * message (see chooseOfferedTactic's guard) — a pick nobody made must not
-     * be indistinguishable from one they did.
+     * user saying which one, recorded by chooseOfferedTactic.
      */
     chosenVia: z.enum(["tap", "spoken", "typed"]).optional(),
+    /**
+     * On a spoken or typed pick, the user's own words that named it, as the
+     * coach quoted them to chooseOfferedTactic. The tool requires the quote so
+     * the coach grounds the pick in something the user said rather than a
+     * pause, and it is kept so a pick can be checked against the transcript.
+     */
+    chosenUserWords: z.string().optional(),
     /** The tactic log the pick produced — the commitment this offer became. */
     tacticLogId: z.string().optional(),
     /**
