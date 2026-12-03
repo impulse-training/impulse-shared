@@ -6749,6 +6749,22 @@ export declare const impulseSessionSchema: z.ZodObject<{
     debriefBefore: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     debriefUrgeLogInsertedAt: z.ZodOptional<z.ZodNullable<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>>;
     actedOnUrge: z.ZodOptional<z.ZodNullable<z.ZodBoolean>>;
+    inferredOutcome: z.ZodOptional<z.ZodObject<{
+        actedOnUrge: z.ZodBoolean;
+        confidence: z.ZodNumber;
+        evidence: z.ZodArray<z.ZodString, "many">;
+        inferredAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    }, "strip", z.ZodTypeAny, {
+        confidence: number;
+        evidence: string[];
+        actedOnUrge: boolean;
+        inferredAt: import("../../types").Timestamp;
+    }, {
+        confidence: number;
+        evidence: string[];
+        actedOnUrge: boolean;
+        inferredAt: import("../../types").Timestamp;
+    }>>;
     mostHelpfulTacticId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     debriefNote: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     generatedPlanId: z.ZodOptional<z.ZodString>;
@@ -8749,6 +8765,12 @@ export declare const impulseSessionSchema: z.ZodObject<{
     debriefAfter?: import("../../types").Timestamp | undefined;
     debriefBefore?: import("../../types").Timestamp | undefined;
     debriefUrgeLogInsertedAt?: import("../../types").Timestamp | null | undefined;
+    inferredOutcome?: {
+        confidence: number;
+        evidence: string[];
+        actedOnUrge: boolean;
+        inferredAt: import("../../types").Timestamp;
+    } | undefined;
     mostHelpfulTacticId?: string | null | undefined;
     debriefNote?: string | null | undefined;
     generatedPlanId?: string | undefined;
@@ -9174,6 +9196,12 @@ export declare const impulseSessionSchema: z.ZodObject<{
     debriefAfter?: import("../../types").Timestamp | undefined;
     debriefBefore?: import("../../types").Timestamp | undefined;
     debriefUrgeLogInsertedAt?: import("../../types").Timestamp | null | undefined;
+    inferredOutcome?: {
+        confidence: number;
+        evidence: string[];
+        actedOnUrge: boolean;
+        inferredAt: import("../../types").Timestamp;
+    } | undefined;
     mostHelpfulTacticId?: string | null | undefined;
     debriefNote?: string | null | undefined;
     generatedPlanId?: string | undefined;
