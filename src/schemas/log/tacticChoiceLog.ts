@@ -82,6 +82,13 @@ export const tacticChoiceLogSchema = logBaseSchema.extend({
      * pause, and it is kept so a pick can be checked against the transcript.
      */
     chosenUserWords: z.string().optional(),
+    /**
+     * Set when a newer offer took this one's place before the user answered
+     * it (the coach learned their situation after this pair was picked). It
+     * is no longer the live offer, but it stays on screen as single-line
+     * options and can still be chosen, so nothing suggested is lost.
+     */
+    supersededAt: timestampSchema.optional(),
     /** The tactic log the pick produced — the commitment this offer became. */
     tacticLogId: z.string().optional(),
     /**
