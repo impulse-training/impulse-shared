@@ -402,3 +402,29 @@ describe("getGptPayload — a message asking for a strategy", () => {
     ]);
   });
 });
+
+describe("getGptPayload — a tactic improvised for the moment", () => {
+  const tacticLog = (tacticRefPath: string): Log =>
+    ({
+      type: "tactic",
+      isDisplayable: true,
+      data: {
+        tactic: { id: "idea1", title: "Close the lid and get food quietly", steps: [] },
+        tacticRefPath,
+        completed: true,
+        stepCount: 1,
+        completedStepIndexes: [0],
+      },
+    }) as unknown as Log;
+
+  it("tells the coach it can offer to keep it, once it helped", () => {
+    const [message] = getGptPayload(tacticLog("users/u1/improvisedTactics/idea1"), true);
+    expect(message.content).toContain("made up for this moment (id idea1)");
+    expect(message.content).toContain("keepImprovisedTactic");
+  });
+
+  it("says nothing of the kind for one of their saved tactics", () => {
+    const [message] = getGptPayload(tacticLog("users/u1/tactics/idea1"), true);
+    expect(message.content).not.toContain("keepImprovisedTactic");
+  });
+});
