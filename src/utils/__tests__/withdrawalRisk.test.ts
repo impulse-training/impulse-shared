@@ -27,12 +27,28 @@ describe("withdrawalRisk", () => {
     expect(withdrawalSafetyNote([])).toBe("");
   });
 
-  it("names the behaviors, steps down, and sends stopping to a doctor", () => {
+  it("names the behaviors and sends the first days of stopping after daily use to a doctor", () => {
     const note = withdrawalSafetyNote(["Alcohol"]);
     expect(note).toContain("Alcohol");
-    expect(note).toMatch(/doctor/i);
-    expect(note).toMatch(/gradual/i);
+    expect(note).toMatch(/first days without it are planned with a doctor/);
     expect(note).toMatch(/withdrawal/i);
+  });
+
+  // Michael, 2026-12-06: abstinence is what Impulse is for. The danger is an
+  // unsupervised sudden stop after heavy daily use, not the wish to stop.
+  it("backs stopping completely as a goal, and leaves the choice of route to them", () => {
+    const note = withdrawalSafetyNote(["Alcohol"]);
+    expect(note).toMatch(/stop Alcohol completely is a goal you back/);
+    expect(note).toMatch(/so is cutting down/);
+    expect(note).toMatch(/theirs to choose/);
+    expect(note).toMatch(/can simply stop/);
+    expect(note).toMatch(/start from yes: say that stopping is worth doing/);
+  });
+
+  // 2026-12-06 live draws: a weekend drinker who wanted to stop was still
+  // read the daily-use caution, because "say once" applied to everyone.
+  it("keeps the say-once caution for someone who has it every day or nearly", () => {
+    expect(withdrawalSafetyNote(["Beer"])).toMatch(/With someone who has Beer every day or nearly: when a plan, limit or goal for it is first being made, say once/);
   });
 
   it("keeps each step small and asks how their body feels the day after one", () => {
