@@ -983,41 +983,56 @@ export function trialBoundaries(strategy: Pick<Strategy, "items">, trial: Pick<S
  *
  *   broken  a line was answered broken or partly in a recap, or the behavior
  *           an all-day line rules out was logged (on a day the line applies)
- *   kept    a day that's over with neither
+ *           and the member didn't answer that line themselves
+ *   kept    a day that's over with neither, or today once the member has
+ *           rated every line that applies today Held
  *
- * Today is listed only once it's broken; until then it's still open. A line
- * with a start, an end or a context ("until work", "at cafés") can't be read
- * from a log's day, so only its recap answer counts (see isAllDayLine). Null
- * when the experiment tests no line: every day of it is a day of the
- * experiment.
+ * The member's own answer for a line settles it: a log only stands in for a
+ * line nobody answered (2026-12-05, s4-7: a line rated Held showed "Kept
+ * today" while the experiment drew the day as a slip, "0 OF 7 DAYS HELD",
+ * because some of its behavior was logged earlier that day). An answer the
+ * app prefilled (`prefilled`) is not the member's own.
+ *
+ * Today is otherwise listed only once it's broken; until then it's still
+ * open. A line with a start, an end or a context ("until work", "at cafés")
+ * can't be read from a log's day, so only its recap answer counts (see
+ * isAllDayLine). Null when the experiment tests no line: every day of it is a
+ * day of the experiment.
  */
 export function trialDayOutcomes(input: {
   trial: TrialClock;
   boundaries: { item: Pick<StrategyItem, "id">; binding: BoundaryBinding }[];
-  days: Pick<StrategyDay, "dateString" | "boundaries">[];
+  days: (Pick<StrategyDay, "dateString" | "boundaries"> & Partial<Pick<StrategyDay, "prefilled">>)[];
   /** dateString -> behavior ids with any log that day. */
   loggedBehaviorIds: Record<string, string[]>;
   todayDateString: string;
 }): TrialDay[] | null {
   const { trial, boundaries, todayDateString } = input;
   if (boundaries.length === 0) return null;
-  const answers = new Map(input.days.map((d) => [d.dateString, d.boundaries]));
+  const answers = new Map(input.days.map((d) => [d.dateString, d]));
   const end = trialEndDateString(trial) < todayDateString ? trialEndDateString(trial) : todayDateString;
   const out: TrialDay[] = [];
   for (let date = trial.startDateString; date <= end; date = addDays(date, 1)) {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-    const answered = answers.get(date) ?? {};
+    const day = answers.get(date);
+    const answered = day?.boundaries ?? {};
+    const prefilled = new Set(day?.prefilled ?? []);
+    // The member's own "Held" for this line, not one the app filled in.
+    const ratedKept = (id: string) => answered[id] === "kept" && !prefilled.has(id);
     const logged = input.loggedBehaviorIds[date] ?? [];
     const broken = boundaries.some(
       ({ item, binding }) =>
         answered[item.id] === "broken" ||
         answered[item.id] === "partly" ||
-        (isAllDayLine(binding) &&
+        (!ratedKept(item.id) &&
+          isAllDayLine(binding) &&
           boundaryAppliesOn(binding, weekday) &&
           binding.behaviorIds.some((id) => logged.includes(id))),
     );
+    const applying = boundaries.filter(({ binding }) => boundaryAppliesOn(binding, weekday));
+    const confirmed = applying.length > 0 && applying.every(({ item }) => ratedKept(item.id));
     if (broken) out.push({ dateString: date, outcome: "broken" });
-    else if (date < todayDateString) out.push({ dateString: date, outcome: "kept" });
+    else if (date < todayDateString || confirmed) out.push({ dateString: date, outcome: "kept" });
   }
   return out;
 }
