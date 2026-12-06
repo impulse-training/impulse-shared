@@ -1,0 +1,110 @@
+/**
+ * The change ladder: which experiment a baseline offers first.
+ *
+ * "A week without it" was the only experiment the app proposed on its own. It
+ * is the hardest thing to say yes to, and for a daily habit the likeliest to
+ * end early (a user's coffee: accepted 2026-10-12, on hold six days later).
+ * The offer is now the smallest step the person has not yet run:
+ *
+ *   later    a withdrawal-risk behavior starts later in the day first
+ *   smaller  about one a day: the same moments, less each time
+ *   fewer    several a day: one off the usual day
+ *   without  none, once a smaller step has been run or there is nothing to
+ *            step down from
+ *
+ * Pure, and shared so the app's button and the server's draft agree.
+ */
+import { hasWithdrawalRisk } from "./withdrawalRisk";
+
+/** What a system-drafted experiment asked for, kept on its strategy. */
+export type LadderRung = "later" | "less" | "without";
+
+export type FirstExperiment =
+  | { kind: "later" }
+  | { kind: "smaller" }
+  | { kind: "fewer"; target: number }
+  | { kind: "without" };
+
+/** The rung a first experiment stands on. */
+export function rungOf(kind: FirstExperiment["kind"]): LadderRung {
+  return kind === "smaller" || kind === "fewer" ? "less" : kind;
+}
+
+type LadderBehavior = {
+  trackingType?: string | null;
+  withdrawalRisk?: boolean | null;
+  initialUsage?: { value?: number | null; period?: string | null } | null;
+  state?: {
+    trackingWindows?: {
+      medium?: { averageMeasured?: number | null; sampleCount?: number | null } | null;
+    } | null;
+  } | null;
+};
+
+/** Days of tracking in the month before the tracked average is believed. */
+const ENOUGH_TRACKED_DAYS = 5;
+
+/**
+ * How much of a behavior a usual day holds: the tracked month once it has
+ * enough days, what they said at sign-up until then.
+ */
+export function usualPerDay(behavior: LadderBehavior): number | undefined {
+  const month = behavior.state?.trackingWindows?.medium;
+  if (
+    month &&
+    typeof month.averageMeasured === "number" &&
+    (month.sampleCount ?? 0) >= ENOUGH_TRACKED_DAYS
+  ) {
+    return month.averageMeasured;
+  }
+  const said = behavior.initialUsage;
+  if (said && typeof said.value === "number") {
+    return said.period === "weekly" ? said.value / 7 : said.value;
+  }
+  return undefined;
+}
+
+/**
+ * The experiment a baseline over `behaviors` offers, given the rungs its
+ * earlier system experiments stood on (`ran`: started ones only).
+ *
+ * A step down needs one counted behavior with a usual day to step down from;
+ * anything else (several behaviors, a timer, an occasional habit) keeps the
+ * week without. A counted habit nothing is known about yet is offered less.
+ */
+export function firstExperiment(behaviors: LadderBehavior[], ran: LadderRung[]): FirstExperiment {
+  // Stopping is a destination for a withdrawal-risk behavior too, reached by
+  // a step down first (the caller's draft carries the caution).
+  if (hasWithdrawalRisk(behaviors)) {
+    return ran.includes("later") || ran.includes("less") ? { kind: "without" } : { kind: "later" };
+  }
+  if (ran.includes("less")) return { kind: "without" };
+  const [only] = behaviors;
+  if (behaviors.length !== 1 || only.trackingType !== "counter") return { kind: "without" };
+  const usual = usualPerDay(only);
+  // Nothing known yet (day one): less is the offer that is safe to make blind.
+  if (usual !== undefined && usual < 0.5) return { kind: "without" };
+  if (usual === undefined || usual < 1.5) return { kind: "smaller" };
+  return { kind: "fewer", target: Math.max(1, Math.round(usual) - 1) };
+}
+
+/**
+ * The words on the experiment's button: as the main action, as the second
+ * one, or as the quiet offer when it stands alone. The caller masks `what`.
+ */
+export function firstExperimentLabel(
+  place: "primary" | "secondary" | "quiet",
+  what: string,
+  kind: FirstExperiment["kind"],
+): string {
+  const quiet =
+    kind === "later"
+      ? `starting ${what} later`
+      : kind === "without"
+        ? `a week without ${what}`
+        : `a week of less ${what}`;
+  const week = kind === "later" ? `a week of ${quiet}` : quiet;
+  if (place === "primary") return `Try ${week}`;
+  if (place === "secondary") return `Or try ${week}`;
+  return `Curious how ${quiet} would feel?`;
+}

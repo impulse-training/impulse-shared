@@ -331,6 +331,8 @@ export const strategySchema = z.object({
     prose: z.string().optional(),
     model: z.string().optional(),
     sessionId: z.string().optional(),
+    /** A system-drafted experiment's rung on the change ladder (utils/changeLadder). */
+    rung: z.enum(["later", "less", "without"]).optional(),
   }),
   /** Where the user put it among their strategies (Strategy tab order). */
   ordinal: z.number().optional(),

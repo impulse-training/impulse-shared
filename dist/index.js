@@ -68,6 +68,7 @@ __exportStar(require("./utils/formatBehaviorGoal"), exports);
 __exportStar(require("./utils/formatStretchDuration"), exports);
 __exportStar(require("./utils/getBehaviorStreakLabel"), exports);
 __exportStar(require("./utils/withdrawalRisk"), exports);
+__exportStar(require("./utils/changeLadder"), exports);
 __exportStar(require("./utils/changeStage"), exports);
 __exportStar(require("./utils/weekOverviewCardHasSignal"), exports);
 __exportStar(require("./utils/tacticFit"), exports);
