@@ -355,6 +355,25 @@ export const strategySchema = z.object({
     })
     .optional(),
   /**
+   * A change to this strategy the user settled on in a chat, read from the
+   * transcript after the session (functions sessionSweeps "planAgreements").
+   * It holds for the day it was made; their next recap asks whether to keep
+   * it, revises the strategy if so, and the recap's own sweep clears it.
+   */
+  chatAgreements: z
+    .array(
+      z.object({
+        sessionId: z.string(),
+        dateString: z.string(),
+        /** The line it changes, when it changes one. */
+        itemId: z.string().optional(),
+        /** What they settled on, close to their words. */
+        agreement: z.string(),
+        at: timestampSchema,
+      }),
+    )
+    .optional(),
+  /**
    * A proposal waiting for the user, offered in an evening recap: each offer
    * and their answer. "go_through" put it in front of them in that recap;
    * "not_now" left it waiting. A second "not now" retires it.
