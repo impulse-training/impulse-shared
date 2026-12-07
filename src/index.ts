@@ -30,6 +30,7 @@ export * from "./utils/formatBehaviorGoal";
 export * from "./utils/formatStretchDuration";
 export * from "./utils/getBehaviorStreakLabel";
 export * from "./utils/withdrawalRisk";
+export * from "./utils/changeLadder";
 export * from "./utils/changeStage";
 export * from "./utils/weekOverviewCardHasSignal";
 export * from "./utils/tacticFit";

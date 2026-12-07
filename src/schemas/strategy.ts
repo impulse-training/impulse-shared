@@ -331,6 +331,8 @@ export const strategySchema = z.object({
     prose: z.string().optional(),
     model: z.string().optional(),
     sessionId: z.string().optional(),
+    /** A system-drafted experiment's rung on the change ladder (utils/changeLadder). */
+    rung: z.enum(["later", "less", "without"]).optional(),
   }),
   /** Where the user put it among their strategies (Strategy tab order). */
   ordinal: z.number().optional(),
@@ -351,6 +353,25 @@ export const strategySchema = z.object({
       note: z.string().optional(),
       at: timestampSchema,
     })
+    .optional(),
+  /**
+   * A change to this strategy the user settled on in a chat, read from the
+   * transcript after the session (functions sessionSweeps "planAgreements").
+   * It holds for the day it was made; their next recap asks whether to keep
+   * it, revises the strategy if so, and the recap's own sweep clears it.
+   */
+  chatAgreements: z
+    .array(
+      z.object({
+        sessionId: z.string(),
+        dateString: z.string(),
+        /** The line it changes, when it changes one. */
+        itemId: z.string().optional(),
+        /** What they settled on, close to their words. */
+        agreement: z.string(),
+        at: timestampSchema,
+      }),
+    )
     .optional(),
   /**
    * A proposal waiting for the user, offered in an evening recap: each offer

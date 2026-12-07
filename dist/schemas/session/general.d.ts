@@ -5368,6 +5368,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     summaryRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     summarizedAt: z.ZodNullable<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    sweepsOwed: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
@@ -6116,6 +6117,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiSummary?: string | undefined;
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
+    sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
     origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
@@ -6288,6 +6290,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiSummary?: string | undefined;
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
+    sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
     origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
