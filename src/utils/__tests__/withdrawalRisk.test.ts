@@ -74,10 +74,12 @@ describe("withdrawalRisk", () => {
   });
 
   it("recognises a withdrawal-risk substance from what the behavior is called", () => {
-    for (const name of ["Alcohol", "Drinking", "Beer", "wine at night", "Day drinking", "Xanax", "Benzos", "Opioids", "Oxycodone"]) {
+    for (const name of ["Alcohol", "Drinking", "Beer", "wine at night", "Day drinking", "Binge drinking", "drinking alcohol", "Xanax", "Benzos", "Opioids", "Oxycodone"]) {
       expect([name, nameSuggestsWithdrawalRisk(name)]).toEqual([name, true]);
     }
-    for (const name of ["Coffee", "Vaping", "Energy drinks", "Soft drinks", "Cannabis", "Smoking cigarettes", "Doom scrolling", ""]) {
+    // 2026-12-07 backfill dry run: a Coffee behavior with the synonym
+    // "drinking coffee" matched on "drinking".
+    for (const name of ["Coffee", "drinking coffee", "Drinking soda", "drinking energy drinks", "Vaping", "Energy drinks", "Soft drinks", "Cannabis", "Smoking cigarettes", "Doom scrolling", ""]) {
       expect([name, nameSuggestsWithdrawalRisk(name)]).toEqual([name, false]);
     }
   });

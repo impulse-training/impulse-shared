@@ -31,10 +31,18 @@ export function hasWithdrawalRisk(
  * are not this.
  */
 const WITHDRAWAL_RISK_NAME =
-  /\b(alcohol|drinking|booze|beers?|wine|liquor|spirits|vodka|whiske?y|benzos?|benzodiazepines?|xanax|valium|klonopin|ativan|opioids?|opiates?|oxy|oxycodone|oxycontin|heroin|fentanyl|methadone)\b/i;
+  /\b(alcohol|booze|beers?|wine|liquor|spirits|vodka|whiske?y|benzos?|benzodiazepines?|xanax|valium|klonopin|ativan|opioids?|opiates?|oxy|oxycodone|oxycontin|heroin|fentanyl|methadone)\b/i;
+
+/**
+ * "Drinking" on its own is alcohol ("Drinking", "Day drinking"), but with a
+ * drink after it, it is that drink: the synonym "drinking coffee" flagged a
+ * Coffee behavior on the 2026-12-07 backfill dry run. So it counts only when
+ * the name ends with it.
+ */
+const DRINKING_ALONE = /\bdrinking\s*$/i;
 
 export function nameSuggestsWithdrawalRisk(name: string | null | undefined): boolean {
-  return typeof name === "string" && WITHDRAWAL_RISK_NAME.test(name);
+  return typeof name === "string" && (WITHDRAWAL_RISK_NAME.test(name) || DRINKING_ALONE.test(name.trim()));
 }
 
 /** The short on-screen caution wherever a change to such a behavior is offered. */
