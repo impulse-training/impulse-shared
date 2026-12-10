@@ -355,20 +355,33 @@ export const strategySchema = z.object({
     })
     .optional(),
   /**
-   * A change to this strategy the user settled on in a chat, read from the
-   * transcript after the session (functions sessionSweeps "planAgreements").
-   * It holds for the day it was made; their next recap asks whether to keep
-   * it, revises the strategy if so, and the recap's own sweep clears it.
+   * What the user settled on in a chat, read from the transcript after the
+   * session (functions sessionSweeps "planAgreements"), recaps and morning
+   * calls included.
+   *
+   * A change to this strategy holds for the day it was made; their next recap
+   * asks whether to keep it, revises the strategy if so, and the recap's own
+   * sweep clears it.
+   *
+   * A commitment is a step they agreed to take that is not a line of the
+   * strategy ("see the GP on Monday before stopping"). It stays until its day
+   * (`dueDateString`; with none, until their next recap): the coach keeps it in
+   * mind until then and brings it up on the day, and the recap of that day
+   * asks how it went and clears it.
    */
   chatAgreements: z
     .array(
       z.object({
         sessionId: z.string(),
         dateString: z.string(),
+        /** "commitment" for a step outside the strategy's lines; absent for a change. */
+        kind: z.enum(["change", "commitment"]).optional(),
         /** The line it changes, when it changes one. */
         itemId: z.string().optional(),
         /** What they settled on, close to their words. */
         agreement: z.string(),
+        /** A commitment's day (YYYY-MM-DD, their local date), when they named one. */
+        dueDateString: z.string().optional(),
         at: timestampSchema,
       }),
     )

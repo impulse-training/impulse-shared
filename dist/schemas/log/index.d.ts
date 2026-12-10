@@ -37901,14 +37901,14 @@ export declare const logSchemas: {
             outcome: string;
             taskId: string;
             confidence?: string | undefined;
-            variant?: string | undefined;
             commitment?: string | undefined;
+            variant?: string | undefined;
         }, {
             outcome: string;
             taskId: string;
             confidence?: string | undefined;
-            variant?: string | undefined;
             commitment?: string | undefined;
+            variant?: string | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
         createdAt: import("../../types").Timestamp;
@@ -37923,8 +37923,8 @@ export declare const logSchemas: {
             outcome: string;
             taskId: string;
             confidence?: string | undefined;
-            variant?: string | undefined;
             commitment?: string | undefined;
+            variant?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -37944,8 +37944,8 @@ export declare const logSchemas: {
             outcome: string;
             taskId: string;
             confidence?: string | undefined;
-            variant?: string | undefined;
             commitment?: string | undefined;
+            variant?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -68714,14 +68714,14 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         outcome: string;
         taskId: string;
         confidence?: string | undefined;
-        variant?: string | undefined;
         commitment?: string | undefined;
+        variant?: string | undefined;
     }, {
         outcome: string;
         taskId: string;
         confidence?: string | undefined;
-        variant?: string | undefined;
         commitment?: string | undefined;
+        variant?: string | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -68736,8 +68736,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         outcome: string;
         taskId: string;
         confidence?: string | undefined;
-        variant?: string | undefined;
         commitment?: string | undefined;
+        variant?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -68757,8 +68757,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         outcome: string;
         taskId: string;
         confidence?: string | undefined;
-        variant?: string | undefined;
         commitment?: string | undefined;
+        variant?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
