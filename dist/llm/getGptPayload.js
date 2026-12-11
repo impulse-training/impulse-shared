@@ -249,6 +249,23 @@ function getGptPayload(log, isFinalLogInSession, options) {
             },
         ];
     }
+    // A "Log 1 glass of Water?" card (proposeBehaviorLog). The coach never
+    // logs the entry itself — the member's tap does — so the model is told
+    // where the card stands and must not add the entry again.
+    if ((0, log_1.logIsBehaviorLogProposalLog)(log)) {
+        const { behaviorName, value, unit, status } = log.data;
+        const amount = `${value}${unit ? ` ${unit}` : ""} of ${behaviorName}`;
+        return [
+            {
+                role: "user",
+                content: status === "logged"
+                    ? `<SYSTEM>The user confirmed the card and ${amount} is now logged. Do not log it again.</SYSTEM>`
+                    : status === "dismissed"
+                        ? `<SYSTEM>The user chose not to log ${amount} (tapped "Not now" on the card). Nothing was logged; do not log it or ask again.</SYSTEM>`
+                        : `<SYSTEM>A card is on screen asking the user to confirm logging ${amount}. Nothing is logged until they tap it; do not log it yourself.</SYSTEM>`,
+            },
+        ];
+    }
     if ((0, log_1.logIsMergeBehaviorsProposalLog)(log)) {
         const selected = (_e = log.data.selectedResponseText) === null || _e === void 0 ? void 0 : _e.trim();
         if (selected) {
