@@ -420,6 +420,12 @@ export type Strategy = z.infer<typeof strategySchema>;
 export const trialDaySchema = z.object({
   dateString: z.string(),
   outcome: z.enum(["kept", "broken"]),
+  /**
+   * On a broken day, the lines (strategy item ids) that cost it: one slipped
+   * line is enough to make the day not held, so the app names which. Absent
+   * on days computed before this was recorded.
+   */
+  brokenItemIds: z.array(z.string()).optional(),
 });
 export type TrialDay = z.infer<typeof trialDaySchema>;
 
@@ -797,6 +803,30 @@ export const REMINDER_STAGE_LABELS: Record<ReminderStage, string> = {
 };
 
 // ---------------------------------------------------------------------------
+// The line passing
+
+/** No line-passed push is sent at or after this hour, or before LINE_PASSED_QUIET_END. */
+export const LINE_PASSED_QUIET_START = 22;
+export const LINE_PASSED_QUIET_END = 7;
+
+/**
+ * The agreed clock time a line holds off until ("No drinks before 11:00"):
+ * when it passes, the app sends a word at that time (decided by Michael,
+ * 2026-12-10). Only a clock end is a time that passes; an event end ("until
+ * work") has no exact moment. None in the night, and none when the user has
+ * turned this move's reminders off: they asked for no pushes about it. The
+ * server sends and the strategy screen says so from this one reading.
+ */
+export function linePassedNoticeTime(
+  binding: Pick<BoundaryBinding, "end" | "reminder">,
+): string | null {
+  if (binding.end?.kind !== "clock" || binding.reminder?.off) return null;
+  const hour = Number(binding.end.time.split(":")[0]);
+  if (!Number.isFinite(hour) || hour >= LINE_PASSED_QUIET_START || hour < LINE_PASSED_QUIET_END) return null;
+  return binding.end.time;
+}
+
+// ---------------------------------------------------------------------------
 // Negotiation
 
 export type StrategyRevisionOp =
@@ -1042,15 +1072,17 @@ export function trialDayOutcomes(input: {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     const answered = answers.get(date) ?? {};
     const logged = input.loggedBehaviorIds[date] ?? [];
-    const broken = boundaries.some(
-      ({ item, binding }) =>
-        answered[item.id] === "broken" ||
-        answered[item.id] === "partly" ||
-        (isAllDayLine(binding) &&
-          boundaryAppliesOn(binding, weekday) &&
-          binding.behaviorIds.some((id) => logged.includes(id))),
-    );
-    if (broken) out.push({ dateString: date, outcome: "broken" });
+    const brokenItemIds = boundaries
+      .filter(
+        ({ item, binding }) =>
+          answered[item.id] === "broken" ||
+          answered[item.id] === "partly" ||
+          (isAllDayLine(binding) &&
+            boundaryAppliesOn(binding, weekday) &&
+            binding.behaviorIds.some((id) => logged.includes(id))),
+      )
+      .map(({ item }) => item.id);
+    if (brokenItemIds.length > 0) out.push({ dateString: date, outcome: "broken", brokenItemIds: [...new Set(brokenItemIds)] });
     else if (date < todayDateString) out.push({ dateString: date, outcome: "kept" });
   }
   return out;

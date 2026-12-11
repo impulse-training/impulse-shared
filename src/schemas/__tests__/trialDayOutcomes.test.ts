@@ -37,7 +37,22 @@ describe("trialDayOutcomes", () => {
       loggedBehaviorIds: { "2026-10-13": ["coffee"] },
       todayDateString: "2026-10-13",
     });
-    expect(broken?.[1]).toEqual({ dateString: "2026-10-13", outcome: "broken" });
+    expect(broken?.[1]).toEqual({ dateString: "2026-10-13", outcome: "broken", brokenItemIds: ["i1"] });
+  });
+
+  it("names the line that cost a broken day, and only that one", () => {
+    const two = [...coffee, { item: { id: "i2" }, binding: allDay(["videos"], { rule: "No videos after 10pm", context: "after 10pm" }) }];
+    const days = trialDayOutcomes({
+      trial,
+      boundaries: two,
+      days: [{ dateString: "2026-10-13", boundaries: { i1: "kept", i2: "broken" } }],
+      loggedBehaviorIds: {},
+      todayDateString: "2026-10-14",
+    });
+    expect(days).toEqual([
+      { dateString: "2026-10-12", outcome: "kept" },
+      { dateString: "2026-10-13", outcome: "broken", brokenItemIds: ["i2"] },
+    ]);
   });
 
   it("counts a recap answer of broken or partly, even with nothing logged", () => {
