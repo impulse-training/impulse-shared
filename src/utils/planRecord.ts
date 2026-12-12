@@ -12,8 +12,21 @@ export interface PlanRecord {
   actedAfter: number;
 }
 
-/** A plan in place now with how it has gone, as the looking-back screen reads it. */
-export type PlanWithRecord = PlanInForce & { record?: PlanRecord };
+/** How a line or routine went, in days they answered for. */
+export interface PlanDays {
+  kept: number;
+  partly: number;
+  broken: number;
+}
+
+/**
+ * A plan in place now with how it has gone, as the looking-back screen reads
+ * it: `record` for a plan with moments, `days` for a line or routine.
+ */
+export type PlanWithRecord = PlanInForce & { record?: PlanRecord; days?: PlanDays };
+
+/** A plan whose when comes up at some moment, rather than one judged by the day. */
+export const isMomentPlan = (p: Pick<PlanInForce, "kind">) => p.kind === "moment" || p.kind === "fallback";
 
 /** Plans are told apart by strategy and move. */
 export const planKey = (p: { strategyId: string; itemId: string }) => `${p.strategyId}/${p.itemId}`;
@@ -56,3 +69,15 @@ export function describePlanRecord(record: PlanRecord | undefined): string {
   }
   return parts.join(" ");
 }
+
+/** A line or routine's days in plain words. */
+export function describePlanDays(days: PlanDays | undefined): string {
+  const total = days ? days.kept + days.partly + days.broken : 0;
+  if (!days || !total) return "No days recorded yet.";
+  const partly = days.partly ? ` and partly on ${days.partly}` : "";
+  return `Kept on ${days.kept} of ${total} day${total === 1 ? "" : "s"}${partly}.`;
+}
+
+/** How a plan has gone, whichever way it is judged. */
+export const describePlan = (p: PlanWithRecord): string =>
+  isMomentPlan(p) ? describePlanRecord(p.record) : describePlanDays(p.days);

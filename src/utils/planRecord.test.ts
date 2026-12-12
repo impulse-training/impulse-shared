@@ -1,4 +1,4 @@
-import { describePlanRecord, planRecords } from "./planRecord";
+import { describePlan, describePlanRecord, planRecords } from "./planRecord";
 
 const m = (did: "yes" | "partly" | "no" | "unknown", after: "held" | "acted" | "unknown" = "unknown", itemId = "cafe") => ({
   strategyId: "s1", itemId, did, after,
@@ -21,5 +21,12 @@ describe("a plan's record", () => {
     expect(describePlanRecord(undefined)).toBe("Hasn't come up yet.");
     expect(describePlanRecord(planRecords([m("no", "acted")])["s1/cafe"])).toBe("Came up once. You didn't do it that time.");
     expect(describePlanRecord(planRecords([m("unknown")])["s1/cafe"])).toBe("Came up once.");
+  });
+
+  it("reads a line by its days and a moment plan by its moments", () => {
+    const plan = { strategyId: "s1", itemId: "x", when: "w", what: "x", behaviorIds: [] };
+    expect(describePlan({ ...plan, kind: "boundary", days: { kept: 4, partly: 1, broken: 2 } })).toBe("Kept on 4 of 7 days and partly on 1.");
+    expect(describePlan({ ...plan, kind: "routine" })).toBe("No days recorded yet.");
+    expect(describePlan({ ...plan, kind: "moment" })).toBe("Hasn't come up yet.");
   });
 });
