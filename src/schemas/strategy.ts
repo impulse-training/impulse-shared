@@ -247,6 +247,13 @@ export const strategyItemSchema = z.object({
   id: z.string().min(1),
   /** The move in the strategy's own words, second person. */
   text: z.string().min(1),
+  /**
+   * The move as a plan the user reads and edits: WHEN it applies and WHAT they
+   * do then, each in their words. Absent on moves written before 2026-12-12;
+   * read both through planOfItem (utils/plansInForce), which works them out.
+   */
+  when: z.string().min(1).optional(),
+  what: z.string().min(1).optional(),
   why: z.string().optional(),
   kind: strategyItemKindSchema,
   bindings: z.array(strategyBindingSchema).default([]),
