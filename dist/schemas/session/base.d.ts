@@ -4,6 +4,12 @@ export declare const sessionBaseSchema: z.ZodObject<{
     type: z.ZodDefault<z.ZodEnum<["impulse", "general", "onboarding", "recap", "behavior", "dayRecap", "timePlan", "locationPlan", "adjustment", "alignment", "welcome", "tactic", "recoveryKey", "tasks", "demo", "milestone", "toolkitPlanning", "zaraCheckIn"]>>;
     title: z.ZodString;
     behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * The urge this conversation is about (users/{uid}/moments/{id}), set by the
+     * server once it has found or opened one. A conversation is not the moment:
+     * several can share one, and most have none.
+     */
+    momentId: z.ZodOptional<z.ZodString>;
     date: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
     dateString: z.ZodString;
     userId: z.ZodString;
@@ -5489,6 +5495,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
     origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
@@ -6194,6 +6201,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
     origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {

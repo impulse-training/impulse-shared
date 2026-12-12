@@ -3,6 +3,7 @@ export declare const onboardingSessionSchema: z.ZodObject<{
     id: z.ZodOptional<z.ZodString>;
     title: z.ZodString;
     behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    momentId: z.ZodOptional<z.ZodString>;
     date: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
     dateString: z.ZodString;
     userId: z.ZodString;
@@ -5472,6 +5473,7 @@ export declare const onboardingSessionSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
     origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
@@ -6178,6 +6180,7 @@ export declare const onboardingSessionSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
     origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {

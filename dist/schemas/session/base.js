@@ -33,6 +33,12 @@ exports.sessionBaseSchema = zod_1.z.object({
     type: sessionTypeSchema.default("general"),
     title: zod_1.z.string(),
     behaviorIds: zod_1.z.array(zod_1.z.string()).optional(),
+    /**
+     * The urge this conversation is about (users/{uid}/moments/{id}), set by the
+     * server once it has found or opened one. A conversation is not the moment:
+     * several can share one, and most have none.
+     */
+    momentId: zod_1.z.string().optional(),
     date: timestampSchema_1.timestampSchema,
     dateString: zod_1.z.string(),
     userId: zod_1.z.string(),
