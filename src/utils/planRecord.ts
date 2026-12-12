@@ -1,4 +1,5 @@
 import type { PlanMoment } from "../schemas/planMoment";
+import type { PlanInForce } from "./plansInForce";
 
 /** How often a plan came up, whether they did it, and what came after. Counts, never a score. */
 export interface PlanRecord {
@@ -10,6 +11,9 @@ export interface PlanRecord {
   heldAfter: number;
   actedAfter: number;
 }
+
+/** A plan in place now with how it has gone, as the looking-back screen reads it. */
+export type PlanWithRecord = PlanInForce & { record?: PlanRecord };
 
 /** Plans are told apart by strategy and move. */
 export const planKey = (p: { strategyId: string; itemId: string }) => `${p.strategyId}/${p.itemId}`;

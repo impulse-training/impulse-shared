@@ -54,6 +54,7 @@ export * from "./supportRequest";
 export * from "./userIssue";
 export * from "./systemUpdate";
 export * from "./task";
+export * from "./planMoment";
 export * from "./strategySnapshot";
 export * from "./strategy";
 export * from "./tagGroup";

@@ -11,6 +11,7 @@ import {
   StrategyPlanSnapshot,
   StrategySnapshot,
 } from "../schemas/strategySnapshot";
+import { itemBehaviorIds } from "./plansInForce";
 
 type StrategyForMoves = Pick<Strategy, "title" | "status" | "items" | "behaviorIds" | "onHold"> & { id: string };
 
@@ -27,7 +28,7 @@ export function runningMoves(strategies: StrategyForMoves[]): StrategyMoveSnapsh
           itemId: i.id,
           kind: i.kind,
           text: i.text,
-          behaviorIds: s.behaviorIds,
+          behaviorIds: itemBehaviorIds(i, s.behaviorIds),
         })),
     )
     .sort((a, b) => moveKey(a).localeCompare(moveKey(b)));
