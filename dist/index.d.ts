@@ -21,6 +21,7 @@ export * from "./utils/documentReferenceSchema";
 export * from "./utils/fields";
 export * from "./utils/objectOf";
 export * from "./utils/shouldRespondToLogWithAI";
+export * from "./utils/planRecord";
 export * from "./utils/plansAndDays";
 export * from "./utils/plansInForce";
 export * from "./utils/planEdit";
