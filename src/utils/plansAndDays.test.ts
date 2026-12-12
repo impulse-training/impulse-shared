@@ -21,6 +21,10 @@ describe("runningMoves", () => {
     ]);
     expect(moves.map((m) => `${m.strategyId}/${m.itemId}`)).toEqual(["a/1"]);
   });
+  it("takes a plan's behaviors from the plan, where its strategy names none", () => {
+    const own = item("1", { bindings: [{ type: "boundary", behaviorIds: ["coffee"] }] });
+    expect(runningMoves([strategy("my-plans", [own], { behaviorIds: [] })])[0].behaviorIds).toEqual(["coffee"]);
+  });
 });
 
 describe("move changes", () => {
