@@ -23,8 +23,10 @@ import { getDateString } from "../utils/dates";
  *     setup checklist...). An item with no bindings is framing: shown, not
  *     tracked. Bindings are implementation; the user never accepts a binding.
  *   - Negotiation is free text. Each round produces a new `revision`: edited
- *     and added items go back to "proposed"; untouched items keep their review
- *     state and text byte-for-byte (see applyStrategyRevision).
+ *     and added items are "proposed"; untouched items keep their review state
+ *     and text byte-for-byte. While a strategy runs, an accepted item stays in
+ *     force as it is and its new version waits beside it (`replaces`) for the
+ *     user's yes (see applyStrategyRevision, decideStrategyItems).
  *   - Accepting is applied server-side: the client flips `userReview`, the
  *     server compiles accepted bindings into triggers / plans / goals and
  *     stamps the created ids back onto the binding.
@@ -256,6 +258,13 @@ export const strategyItemSchema = z.object({
   userReviewedAt: timestampSchema.optional(),
   /** Revision that introduced the current text. */
   textRevision: z.number().int().positive(),
+  /**
+   * A proposed item that takes an accepted item's place once the user says
+   * yes; until then the accepted one stays in force. "edit": the same move
+   * reworded, so it takes over that item's id (and with it the day record).
+   * "swap": a different move in its place, which keeps its own id.
+   */
+  replaces: z.object({ itemId: z.string().min(1), as: z.enum(["edit", "swap"]) }).optional(),
 });
 export type StrategyItem = z.infer<typeof strategyItemSchema>;
 
@@ -409,6 +418,21 @@ export const strategySchema = z.object({
     .optional(),
   /** The one outcome measure every trial is judged on (users/{uid}/metrics/{id}). */
   outcomeMetricId: z.string().optional(),
+  /**
+   * The last change the user asked for, which is saved as soon as it is
+   * written: what it replaced, so the app can offer an undo
+   * (undoStrategyChange). Good only while `revision` is still this one.
+   */
+  lastChange: z
+    .object({
+      revision: z.number().int().positive(),
+      at: timestampSchema,
+      /** The moves it reworded or took out, as they were. */
+      before: z.array(strategyItemSchema),
+      /** Every move's id in order, before the change. */
+      order: z.array(z.string()),
+    })
+    .optional(),
   /** The trial running (phase "trial") or last kept (phase "kept"). */
   currentTrialId: z.string().optional(),
   createdAt: timestampSchema,
@@ -611,6 +635,12 @@ export const strategyRequestSchema = z.object({
   strategyId: z.string().optional(),
   /** revise: the user's pushback, close to their words. */
   feedback: z.string().optional(),
+  /**
+   * revise: the coach's own idea rather than something they asked for. It is
+   * offered, and joins the strategy only with their yes. Absent: they asked,
+   * so it is saved as soon as it is written.
+   */
+  asIdea: z.boolean().optional(),
   status: z.enum(["pending", "running", "done", "failed"]),
   /**
    * build: where a running build is, for the progress the app shows. ideas:
@@ -669,6 +699,32 @@ export const acceptedStrategyItems = (strategy: Pick<Strategy, "items">) =>
 /** Moves still waiting for a yes or no (framing is never decided). */
 export const undecidedStrategyItems = <T extends Pick<StrategyItem, "userReview" | "kind">>(items: T[]): T[] =>
   items.filter((i) => (i.userReview ?? "proposed") === "proposed" && i.kind !== "framing");
+
+/**
+ * The items after the user's yes or no to some of them. A yes to an item that
+ * `replaces` another puts it in that one's place; a no removes it, and the one
+ * it would have replaced stands as it was. Any other item is decided in place.
+ */
+export function decideStrategyItems(
+  items: StrategyItem[],
+  itemIds: string[],
+  decision: "accepted" | "declined",
+  at: StrategyItem["userReviewedAt"],
+): StrategyItem[] {
+  return itemIds.reduce((current, id) => {
+    const item = current.find((i) => i.id === id);
+    if (!item) return current;
+    const { replaces, ...rest } = item;
+    const decided: StrategyItem = { ...rest, userReview: decision, userReviewedAt: at };
+    if (!replaces || !current.some((i) => i.id === replaces.itemId)) {
+      return current.map((i) => (i.id === id ? decided : i));
+    }
+    const others = current.filter((i) => i.id !== id);
+    if (decision === "declined") return others;
+    const inPlace = replaces.as === "edit" ? { ...decided, id: replaces.itemId } : decided;
+    return others.map((i) => (i.id === replaces.itemId ? inPlace : i));
+  }, items);
+}
 
 /**
  * Two strategies overlap when they cover a behavior in common. A behavior has
@@ -803,7 +859,12 @@ export type StrategyRevisionOp =
   | { op: "keep"; itemId: string }
   | { op: "drop"; itemId: string }
   | { op: "edit"; itemId: string; item: Omit<StrategyItem, "id" | "userReview" | "userReviewedAt" | "textRevision"> }
-  | { op: "add"; item: Omit<StrategyItem, "userReview" | "userReviewedAt" | "textRevision"> };
+  | {
+      op: "add";
+      item: Omit<StrategyItem, "userReview" | "userReviewedAt" | "textRevision">;
+      /** The item this one takes the place of. */
+      replacesItemId?: string;
+    };
 
 export interface StrategyRevision {
   ops: StrategyRevisionOp[];
@@ -815,35 +876,75 @@ export interface StrategyRevision {
 /**
  * Apply one negotiation round. The guarantee that makes per-item acceptance
  * meaningful: an item no op edits or drops comes through unchanged, review
- * state included. Edited and added items return to "proposed" at the new
- * revision, since the user hasn't seen that text. Items with no op are kept
- * (a reviser that forgets an item must not delete it).
+ * state included. Edited and added items are "proposed" at the new revision,
+ * since the user hasn't seen that text. Items with no op are kept (a reviser
+ * that forgets an item must not delete it).
+ *
+ * While the strategy runs, what the user agreed to holds until they agree to
+ * something else: an accepted item stays as it is and its edit (or the added
+ * item taking its place) waits beside it, marked with `replaces`. A draft has
+ * nothing in force, so its items are edited in place.
  */
-export function applyStrategyRevision<T extends Pick<Strategy, "items" | "revision" | "rationale" | "rounds">>(
-  strategy: T,
-  revision: StrategyRevision,
-  at: StrategyDay["createdAt"],
-): T {
+export function applyStrategyRevision<
+  T extends Pick<Strategy, "items" | "revision" | "rationale" | "rounds"> & Partial<Pick<Strategy, "status">>,
+>(strategy: T, revision: StrategyRevision, at: StrategyDay["createdAt"]): T {
   const next = strategy.revision + 1;
-  const existingIds = new Set(strategy.items.map((i) => i.id));
+  const byId = new Map(strategy.items.map((i) => [i.id, i]));
+  const inForce = (id: string) =>
+    strategy.status === "active" && byId.get(id)?.userReview === "accepted" && byId.get(id)?.kind !== "framing";
   const dropped = new Set<string>();
+  const held = new Set<string>();
   const edits = new Map<string, StrategyItem>();
   const added: StrategyItem[] = [];
 
   for (const op of revision.ops) {
     if (op.op === "keep") continue;
     if (op.op === "add") {
-      if (existingIds.has(op.item.id)) throw new Error(`add: item ${op.item.id} already exists`);
-      added.push({ ...op.item, userReview: "proposed", textRevision: next });
+      if (byId.has(op.item.id)) throw new Error(`add: item ${op.item.id} already exists`);
+      const swap = op.replacesItemId && inForce(op.replacesItemId) ? op.replacesItemId : undefined;
+      if (swap) held.add(swap);
+      added.push({
+        ...op.item,
+        userReview: "proposed",
+        textRevision: next,
+        ...(swap ? { replaces: { itemId: swap, as: "swap" as const } } : {}),
+      });
       continue;
     }
-    if (!existingIds.has(op.itemId)) throw new Error(`${op.op}: unknown item ${op.itemId}`);
-    if (op.op === "drop") dropped.add(op.itemId);
-    else edits.set(op.itemId, { ...op.item, id: op.itemId, userReview: "proposed", textRevision: next });
+    const current = byId.get(op.itemId);
+    if (!current) throw new Error(`${op.op}: unknown item ${op.itemId}`);
+    if (op.op === "drop") {
+      dropped.add(op.itemId);
+    } else if (inForce(op.itemId) && op.item.kind !== "framing") {
+      held.add(op.itemId);
+      added.push({
+        ...op.item,
+        id: `${op.itemId}~r${next}`,
+        userReview: "proposed",
+        textRevision: next,
+        replaces: { itemId: op.itemId, as: "edit" },
+      });
+    } else {
+      edits.set(op.itemId, {
+        ...op.item,
+        id: op.itemId,
+        userReview: "proposed",
+        textRevision: next,
+        ...(current.replaces ? { replaces: current.replaces } : {}),
+      });
+    }
   }
 
+  // An item with a new version this round stays until the user decides; an
+  // older version still waiting for it gives way. One dropped outright takes
+  // whatever was waiting for it along.
+  const gone = (i: StrategyItem) => {
+    const target = i.replaces?.itemId;
+    if (dropped.has(i.id) && !held.has(i.id)) return true;
+    return !!target && (held.has(target) || dropped.has(target));
+  };
   const items = strategy.items
-    .filter((i) => !dropped.has(i.id))
+    .filter((i) => !gone(i))
     .map((i) => edits.get(i.id) ?? i)
     .concat(added);
 
@@ -857,6 +958,57 @@ export function applyStrategyRevision<T extends Pick<Strategy, "items" | "revisi
       { revision: next, userFeedback: revision.userFeedback, coachReply: revision.coachReply, at },
     ],
   };
+}
+
+/** The moves a requested change wrote or reworded (see Strategy.lastChange). */
+export const lastChangedItems = (strategy: Pick<Strategy, "items" | "lastChange" | "revision">): StrategyItem[] =>
+  strategy.lastChange && strategy.lastChange.revision === strategy.revision
+    ? strategy.items.filter((i) => i.textRevision === strategy.revision && i.kind !== "framing")
+    : [];
+
+/**
+ * Save a change the user asked for: asking is the yes, so every move the
+ * revision wrote is in, in the place of the one it replaces. `lastChange`
+ * keeps what it replaced, for undo.
+ */
+export function saveRequestedRevision<T extends Pick<Strategy, "items" | "revision">>(
+  before: Pick<Strategy, "items">,
+  revised: T,
+  at: Strategy["updatedAt"],
+): T & Pick<Strategy, "lastChange"> {
+  const written = revised.items.filter((i) => i.textRevision === revised.revision && i.kind !== "framing");
+  const items = decideStrategyItems(revised.items, written.map((i) => i.id), "accepted", at);
+  const now = new Map(items.map((i) => [i.id, i]));
+  return {
+    ...revised,
+    items,
+    lastChange: {
+      revision: revised.revision,
+      at,
+      before: before.items.filter((i) => now.get(i.id)?.textRevision !== i.textRevision),
+      order: before.items.map((i) => i.id),
+    },
+  };
+}
+
+/**
+ * Put back what the last requested change replaced, as a new revision, so the
+ * app stops carrying the undone moves and carries the old ones again. Nothing
+ * to undo once the strategy has moved on.
+ */
+export function undoStrategyChange<T extends Pick<Strategy, "items" | "revision" | "lastChange">>(
+  strategy: T,
+): T | undefined {
+  const change = strategy.lastChange;
+  if (!change || change.revision !== strategy.revision) return undefined;
+  const revision = strategy.revision + 1;
+  const back = new Set(change.before.map((i) => i.id));
+  const place = new Map(change.order.map((id, i) => [id, i]));
+  const items = strategy.items
+    .filter((i) => i.textRevision !== change.revision && !back.has(i.id))
+    .concat(change.before.map((i) => ({ ...i, textRevision: revision })))
+    .sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) || 0);
+  return { ...strategy, items, revision, lastChange: undefined };
 }
 
 export const isStrategy = (value: unknown): value is Strategy =>
