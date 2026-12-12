@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { timestampSchema } from "../utils/timestampSchema";
+import { strategyItemKindSchema } from "./strategy";
 
 /**
  * One plan's state inside a strategy snapshot — display-oriented and
@@ -22,6 +23,25 @@ export const strategyPlanSnapshotSchema = z.object({
   tacticTitles: z.array(z.string()),
 });
 export type StrategyPlanSnapshot = z.infer<typeof strategyPlanSnapshotSchema>;
+
+/** One move in force that day, from a strategy they were running. */
+export const strategyMoveSnapshotSchema = z.object({
+  strategyId: z.string().min(1),
+  strategyTitle: z.string(),
+  itemId: z.string().min(1),
+  kind: strategyItemKindSchema,
+  text: z.string(),
+  behaviorIds: z.array(z.string()),
+});
+export type StrategyMoveSnapshot = z.infer<typeof strategyMoveSnapshotSchema>;
+
+/** What changed among the moves since the previous snapshot. */
+export const strategyMoveChangesSchema = z.object({
+  added: z.array(strategyMoveSnapshotSchema),
+  removed: z.array(strategyMoveSnapshotSchema),
+  reworded: z.array(z.object({ before: z.string(), after: strategyMoveSnapshotSchema })),
+});
+export type StrategyMoveChanges = z.infer<typeof strategyMoveChangesSchema>;
 
 export const strategyFieldChangeSchema = z.object({
   field: z.string(),
@@ -65,6 +85,14 @@ export const strategySnapshotSchema = z.object({
   dateString: z.string(),
   plans: z.array(strategyPlanSnapshotSchema),
   activePlanCount: z.number().int().nonnegative(),
+  /**
+   * The moves of every strategy running that day. Absent on snapshots from
+   * before moves were recorded (2026-12-12): those days' moves are unknown,
+   * which is not the same as having none.
+   */
+  moves: z.array(strategyMoveSnapshotSchema).optional(),
+  /** Absent when the previous snapshot's moves are unknown. */
+  moveChanges: strategyMoveChangesSchema.optional(),
   /** dateString of the snapshot this doc's changes are diffed against. */
   previousStrategyDate: z.string().optional(),
   changes: strategyChangesSchema,

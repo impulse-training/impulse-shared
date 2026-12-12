@@ -22,6 +22,7 @@ export * from "./utils/documentReferenceSchema";
 export * from "./utils/fields";
 export * from "./utils/objectOf";
 export * from "./utils/shouldRespondToLogWithAI";
+export * from "./utils/plansAndDays";
 export * from "./utils/strategyDiff";
 export * from "./utils/timestampSchema";
 export * from "./utils/validation";

@@ -60,6 +60,7 @@ __exportStar(require("./utils/documentReferenceSchema"), exports);
 __exportStar(require("./utils/fields"), exports);
 __exportStar(require("./utils/objectOf"), exports);
 __exportStar(require("./utils/shouldRespondToLogWithAI"), exports);
+__exportStar(require("./utils/plansAndDays"), exports);
 __exportStar(require("./utils/strategyDiff"), exports);
 __exportStar(require("./utils/timestampSchema"), exports);
 __exportStar(require("./utils/validation"), exports);
