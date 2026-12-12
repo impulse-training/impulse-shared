@@ -55,7 +55,7 @@ describe("journalEntrySchema", () => {
       ...base,
       kind: "follow_up",
       origin: "original",
-      data: { decisionId: "d1", status: "kept", note: "Went for the walk." },
+      data: { decisionId: "d1", decisionText: "A five-minute walk", status: "kept", note: "Went for the walk." },
     });
     expect(parsed.kind).toBe("follow_up");
   });
@@ -88,7 +88,7 @@ describe("journalEntrySchema", () => {
         ...base,
         kind: "follow_up",
         origin: "original",
-        data: { decisionId: "d1", status: "open" },
+        data: { decisionId: "d1", decisionText: "A five-minute walk", status: "open" },
       }).success,
     ).toBe(false);
   });

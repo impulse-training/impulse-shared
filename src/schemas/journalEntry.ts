@@ -138,6 +138,8 @@ export const followUpEntrySchema = entryBaseSchema.extend({
   ...original,
   data: z.object({
     decisionId: z.string(),
+    /** Denormalised: the row says what it is an answer to without a second read. */
+    decisionText: z.string(),
     status: decisionStatusSchema.exclude(["open"]),
     /** What they said about it, close to their words. */
     note: z.string().optional(),
