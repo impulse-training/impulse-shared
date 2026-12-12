@@ -8054,6 +8054,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
     planPresentation: z.ZodOptional<z.ZodEnum<["pending", "presented"]>>;
     supersededBySessionId: z.ZodOptional<z.ZodString>;
     retrospective: z.ZodOptional<z.ZodBoolean>;
+    callStyle: z.ZodOptional<z.ZodEnum<["accompany"]>>;
     sourceLogId: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     type: "impulse";
@@ -9020,6 +9021,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
     planPresentation?: "pending" | "presented" | undefined;
     supersededBySessionId?: string | undefined;
     retrospective?: boolean | undefined;
+    callStyle?: "accompany" | undefined;
     sourceLogId?: string | undefined;
 }, {
     type: "impulse";
@@ -9452,6 +9454,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
     planPresentation?: "pending" | "presented" | undefined;
     supersededBySessionId?: string | undefined;
     retrospective?: boolean | undefined;
+    callStyle?: "accompany" | undefined;
     sourceLogId?: string | undefined;
 }>;
 /** True for a moment recorded after the fact (see `retrospective`). */
