@@ -5483,6 +5483,7 @@ export declare const toolkitPlanningSessionSchema: z.ZodObject<{
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
     taskId?: string | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
         createdAt: import("../../types").Timestamp;
@@ -6131,7 +6132,6 @@ export declare const toolkitPlanningSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6194,6 +6194,7 @@ export declare const toolkitPlanningSessionSchema: z.ZodObject<{
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
     taskId?: string | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
         createdAt: import("../../types").Timestamp;
@@ -6309,7 +6310,6 @@ export declare const toolkitPlanningSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
