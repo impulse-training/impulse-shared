@@ -25,7 +25,7 @@ const PLAN_KINDS: ReadonlySet<StrategyItem["kind"]> = new Set(["moment", "fallba
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function describeDays(weekdays: number[] | undefined): string {
+export function describeDays(weekdays: number[] | undefined): string {
   const days = [...new Set(weekdays ?? [])].sort((a, b) => a - b);
   if (days.length === 0 || days.length === 7) return "Every day";
   if (days.join() === "1,2,3,4,5") return "Weekdays";
@@ -63,6 +63,14 @@ function whenFromBindings(item: StrategyItem, behaviorNames: Record<string, stri
   return item.kind === "moment" ? "When the urge comes" : item.kind === "fallback" ? "If it falls through" : "Every day";
 }
 
+/** The behaviors a move is about: the ones it names, or else its strategy's. */
+export function itemBehaviorIds(item: StrategyItem, strategyBehaviorIds: string[]): string[] {
+  const ids = item.bindings.flatMap((b) =>
+    b.type === "goal" ? [b.behaviorId] : b.type === "trigger_plan" && b.urgeOf ? [b.urgeOf] : "behaviorIds" in b ? b.behaviorIds : [],
+  );
+  return ids.length ? [...new Set(ids)] : strategyBehaviorIds;
+}
+
 /** A move's WHEN and WHAT: as written, or worked out for moves that predate them. */
 export function planOfItem(
   item: StrategyItem,
@@ -90,7 +98,7 @@ export function plansInForce(
           itemId: item.id,
           ...planOfItem(item, behaviorNames),
           kind: item.kind,
-          behaviorIds: s.behaviorIds,
+          behaviorIds: itemBehaviorIds(item, s.behaviorIds),
         })),
     );
 }
