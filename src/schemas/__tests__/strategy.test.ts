@@ -16,6 +16,9 @@ import {
   strategySchema,
   strategyExperimentBinding,
   isStarterStrategy,
+  lastChangedItems,
+  saveRequestedRevision,
+  undoStrategyChange,
 } from "../index";
 
 const at = new Date("2026-10-04T19:00:00Z") as never;
@@ -298,6 +301,61 @@ describe("revising a running strategy", () => {
   it("moves with nothing to replace are decided in place", () => {
     const items = [rule("a", "x", { userReview: "proposed" }), rule("b", "y")];
     expect(decideStrategyItems(items, ["a", "b"], "declined", at).map((i) => i.userReview)).toEqual(["declined", "declined"]);
+  });
+});
+
+describe("a change they asked for", () => {
+  const rule = (id: string, text: string): StrategyItem => ({
+    id, text, kind: "boundary", fidelity: "exact", bindings: [], userReview: "accepted", userReviewedAt: at, textRevision: 1,
+  });
+  const body = (text: string) => ({ text, kind: "boundary" as const, fidelity: "exact" as const, bindings: [] });
+  const before: Strategy = {
+    ...strategySchema.parse(raw),
+    status: "active",
+    items: [rule("a", "Coffee until 11."), rule("b", "No spirits."), rule("c", "Water at lunch.")],
+  };
+  const changed = saveRequestedRevision(
+    before,
+    applyStrategyRevision(
+      before,
+      {
+        ops: [
+          { op: "edit", itemId: "a", item: body("Coffee until noon.") },
+          { op: "drop", itemId: "b" },
+          { op: "add", item: { ...body("Walk to the café."), id: "r2.1" } },
+        ],
+        userFeedback: "f",
+        coachReply: "c",
+      },
+      at,
+    ),
+    at,
+  );
+
+  it("is in straight away, and everything else is untouched", () => {
+    expect(changed.items.map((i) => [i.id, i.text, i.userReview])).toEqual([
+      ["a", "Coffee until noon.", "accepted"],
+      ["c", "Water at lunch.", "accepted"],
+      ["r2.1", "Walk to the café.", "accepted"],
+    ]);
+    expect(changed.items[1]).toBe(before.items[2]);
+    expect(lastChangedItems(changed).map((i) => i.id)).toEqual(["a", "r2.1"]);
+    expect(() => strategySchema.parse(changed)).not.toThrow();
+  });
+
+  it("undo puts back what it replaced, in order, as a new revision", () => {
+    const undone = undoStrategyChange(changed)!;
+    expect(undone.items.map((i) => [i.id, i.text, i.textRevision])).toEqual([
+      ["a", "Coffee until 11.", 3],
+      ["b", "No spirits.", 3],
+      ["c", "Water at lunch.", 1],
+    ]);
+    expect(undone.revision).toBe(3);
+    expect(undoStrategyChange(undone)).toBeUndefined();
+  });
+
+  it("has nothing to undo once the strategy has moved on", () => {
+    expect(undoStrategyChange({ ...changed, revision: 5 })).toBeUndefined();
   });
 });
 

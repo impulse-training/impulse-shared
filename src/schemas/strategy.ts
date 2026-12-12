@@ -418,6 +418,21 @@ export const strategySchema = z.object({
     .optional(),
   /** The one outcome measure every trial is judged on (users/{uid}/metrics/{id}). */
   outcomeMetricId: z.string().optional(),
+  /**
+   * The last change the user asked for, which is saved as soon as it is
+   * written: what it replaced, so the app can offer an undo
+   * (undoStrategyChange). Good only while `revision` is still this one.
+   */
+  lastChange: z
+    .object({
+      revision: z.number().int().positive(),
+      at: timestampSchema,
+      /** The moves it reworded or took out, as they were. */
+      before: z.array(strategyItemSchema),
+      /** Every move's id in order, before the change. */
+      order: z.array(z.string()),
+    })
+    .optional(),
   /** The trial running (phase "trial") or last kept (phase "kept"). */
   currentTrialId: z.string().optional(),
   createdAt: timestampSchema,
@@ -620,6 +635,12 @@ export const strategyRequestSchema = z.object({
   strategyId: z.string().optional(),
   /** revise: the user's pushback, close to their words. */
   feedback: z.string().optional(),
+  /**
+   * revise: the coach's own idea rather than something they asked for. It is
+   * offered, and joins the strategy only with their yes. Absent: they asked,
+   * so it is saved as soon as it is written.
+   */
+  asIdea: z.boolean().optional(),
   status: z.enum(["pending", "running", "done", "failed"]),
   /**
    * build: where a running build is, for the progress the app shows. ideas:
@@ -937,6 +958,57 @@ export function applyStrategyRevision<
       { revision: next, userFeedback: revision.userFeedback, coachReply: revision.coachReply, at },
     ],
   };
+}
+
+/** The moves a requested change wrote or reworded (see Strategy.lastChange). */
+export const lastChangedItems = (strategy: Pick<Strategy, "items" | "lastChange" | "revision">): StrategyItem[] =>
+  strategy.lastChange && strategy.lastChange.revision === strategy.revision
+    ? strategy.items.filter((i) => i.textRevision === strategy.revision && i.kind !== "framing")
+    : [];
+
+/**
+ * Save a change the user asked for: asking is the yes, so every move the
+ * revision wrote is in, in the place of the one it replaces. `lastChange`
+ * keeps what it replaced, for undo.
+ */
+export function saveRequestedRevision<T extends Pick<Strategy, "items" | "revision">>(
+  before: Pick<Strategy, "items">,
+  revised: T,
+  at: Strategy["updatedAt"],
+): T & Pick<Strategy, "lastChange"> {
+  const written = revised.items.filter((i) => i.textRevision === revised.revision && i.kind !== "framing");
+  const items = decideStrategyItems(revised.items, written.map((i) => i.id), "accepted", at);
+  const now = new Map(items.map((i) => [i.id, i]));
+  return {
+    ...revised,
+    items,
+    lastChange: {
+      revision: revised.revision,
+      at,
+      before: before.items.filter((i) => now.get(i.id)?.textRevision !== i.textRevision),
+      order: before.items.map((i) => i.id),
+    },
+  };
+}
+
+/**
+ * Put back what the last requested change replaced, as a new revision, so the
+ * app stops carrying the undone moves and carries the old ones again. Nothing
+ * to undo once the strategy has moved on.
+ */
+export function undoStrategyChange<T extends Pick<Strategy, "items" | "revision" | "lastChange">>(
+  strategy: T,
+): T | undefined {
+  const change = strategy.lastChange;
+  if (!change || change.revision !== strategy.revision) return undefined;
+  const revision = strategy.revision + 1;
+  const back = new Set(change.before.map((i) => i.id));
+  const place = new Map(change.order.map((id, i) => [id, i]));
+  const items = strategy.items
+    .filter((i) => i.textRevision !== change.revision && !back.has(i.id))
+    .concat(change.before.map((i) => ({ ...i, textRevision: revision })))
+    .sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) || 0);
+  return { ...strategy, items, revision, lastChange: undefined };
 }
 
 export const isStrategy = (value: unknown): value is Strategy =>
