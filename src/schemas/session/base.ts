@@ -32,6 +32,12 @@ export const sessionBaseSchema = z.object({
   type: sessionTypeSchema.default("general"),
   title: z.string(),
   behaviorIds: z.array(z.string()).optional(),
+  /**
+   * The urge this conversation is about (users/{uid}/moments/{id}), set by the
+   * server once it has found or opened one. A conversation is not the moment:
+   * several can share one, and most have none.
+   */
+  momentId: z.string().optional(),
   date: timestampSchema,
   dateString: z.string(),
   userId: z.string(),

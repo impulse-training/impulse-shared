@@ -4,6 +4,12 @@ export declare const sessionBaseSchema: z.ZodObject<{
     type: z.ZodDefault<z.ZodEnum<["impulse", "general", "onboarding", "recap", "behavior", "dayRecap", "timePlan", "locationPlan", "adjustment", "alignment", "welcome", "tactic", "recoveryKey", "tasks", "demo", "milestone", "toolkitPlanning", "zaraCheckIn"]>>;
     title: z.ZodString;
     behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * The urge this conversation is about (users/{uid}/moments/{id}), set by the
+     * server once it has found or opened one. A conversation is not the moment:
+     * several can share one, and most have none.
+     */
+    momentId: z.ZodOptional<z.ZodString>;
     date: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
     dateString: z.ZodString;
     userId: z.ZodString;
@@ -5463,7 +5469,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     deletingError: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    type: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "milestone" | "toolkitPlanning" | "zaraCheckIn";
+    type: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "milestone" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "toolkitPlanning" | "zaraCheckIn";
     date: import("../../types").Timestamp;
     userId: string;
     dateString: string;
@@ -5489,6 +5495,8 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
         createdAt: import("../../types").Timestamp;
@@ -6137,7 +6145,6 @@ export declare const sessionBaseSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6179,7 +6186,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     id?: string | undefined;
     createdAt?: import("../../types").Timestamp | undefined;
     updatedAt?: import("../../types").Timestamp | undefined;
-    type?: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "milestone" | "toolkitPlanning" | "zaraCheckIn" | undefined;
+    type?: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "milestone" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "toolkitPlanning" | "zaraCheckIn" | undefined;
     source?: "morningCheckIn" | "adjustment" | undefined;
     behaviorIds?: string[] | undefined;
     tags?: Record<string, string[]> | undefined;
@@ -6194,6 +6201,8 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
         createdAt: import("../../types").Timestamp;
@@ -6309,7 +6318,6 @@ export declare const sessionBaseSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
