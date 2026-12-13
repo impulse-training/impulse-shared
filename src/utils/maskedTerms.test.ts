@@ -209,3 +209,14 @@ describe("segmentMaskedText", () => {
     ]);
   });
 });
+
+describe("findMaskedTerms called again with the same terms", () => {
+  it("starts from the beginning of each text", () => {
+    const groups = [{ id: "a", terms: ["Vaping"] }];
+    const starts = (text: string) => findMaskedTerms(text, groups).map((m) => m.start);
+    expect(starts("no vaping, less vaping")).toEqual([3, 16]);
+    expect(starts("vaping")).toEqual([0]);
+    expect(starts("nothing here")).toEqual([]);
+    expect(starts("no vaping, less vaping")).toEqual([3, 16]);
+  });
+});
