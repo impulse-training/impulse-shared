@@ -26,6 +26,12 @@ exports.supportGroupMemberSchema = zod_1.z.object({
     })
         .optional(),
     joinedAt: timestampSchema_1.timestampSchema.optional(),
+    // In a "supporters" group: the person being supported, or one of their
+    // supporters.
+    role: zod_1.z.enum(["supported", "supporter"]).optional(),
+    // The name the others in the group see: what the person asked to be
+    // called, or the name a supporter gave.
+    displayName: zod_1.z.string().max(40).optional(),
 });
 // Support Group Type
 exports.supportGroupTypeSchema = zod_1.z.enum([
@@ -33,6 +39,8 @@ exports.supportGroupTypeSchema = zod_1.z.enum([
     "social",
     "coach",
     "onboarding",
+    // One person (ownerId) and the people they invited to follow their recaps.
+    "supporters",
     // TODO: Remove after 2026-05-26. Legacy support group type.
     "alignment",
 ]);
@@ -59,6 +67,28 @@ exports.supportGroupSchema = zod_1.z.object({
     // References to behavior topics this group focuses on (for reference)
     behaviorTopicIds: zod_1.z.array(behaviorTopic_1.behaviorTopicIdSchema).optional(),
     timezoneOffsets: zod_1.z.array(zod_1.z.number()).optional(),
+    // "supporters" groups. What the person lets their supporters see.
+    share: zod_1.z
+        .object({
+        // Whether they recapped, and the run.
+        recaps: zod_1.z.boolean().default(true),
+        // How each day went for their behaviors (green/red), with the recap.
+        dayOutcomes: zod_1.z.boolean().default(false),
+    })
+        .optional(),
+    // The person's recap run, kept by the server as they recap (see recapRun).
+    run: zod_1.z
+        .object({
+        days: zod_1.z.number(),
+        best: zod_1.z.number(),
+        recentDates: zod_1.z.array(zod_1.z.string()),
+        lastRecapDate: zod_1.z.string().optional(),
+        updatedAt: timestampSchema_1.timestampSchema.optional(),
+    })
+        .optional(),
+    // The last day (the person's yyyy-MM-dd) supporters were told no recap
+    // had come in by recap time, so it is told once.
+    lastMissNoticeDate: zod_1.z.string().optional(),
     // Whether this group is open for new members to join
     isOpen: zod_1.z.boolean().optional(),
     // Maximum number of members for this group
