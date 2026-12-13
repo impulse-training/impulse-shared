@@ -17,6 +17,7 @@ export * from "./utils/clock";
 export * from "./utils/planFreshness";
 export * from "./utils/dates";
 export * from "./utils/recapRun";
+export * from "./utils/boardStandings";
 export * from "./utils/dayAdjustments";
 export * from "./utils/days";
 export * from "./utils/documentReferenceSchema";
