@@ -111,6 +111,12 @@ export const userDataSchema = z.object({
   // User role
   role: z.enum(["user", "coach", "support"]).default("user"),
 
+  // "supporter": signed up only to follow someone's recaps. No behaviors,
+  // coach or experiment; left out of user metrics, outreach and the jobs
+  // that act on a user's day. Absent means a full account; "Start your own"
+  // removes it.
+  accountType: z.enum(["full", "supporter"]).optional(),
+
   // Notification settings
   notificationsEnabled: z.boolean().default(true),
   notifyOnSignUp: z.boolean().optional(),

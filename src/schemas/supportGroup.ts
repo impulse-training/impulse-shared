@@ -35,6 +35,12 @@ export const supportGroupMemberSchema = z.object({
     })
     .optional(),
   joinedAt: timestampSchema.optional(),
+  // In a "supporters" group: the person being supported, or one of their
+  // supporters.
+  role: z.enum(["supported", "supporter"]).optional(),
+  // The name the others in the group see: what the person asked to be
+  // called, or the name a supporter gave.
+  displayName: z.string().max(40).optional(),
 });
 
 // Support Group Type
@@ -43,6 +49,8 @@ export const supportGroupTypeSchema = z.enum([
   "social",
   "coach",
   "onboarding",
+  // One person (ownerId) and the people they invited to follow their recaps.
+  "supporters",
   // TODO: Remove after 2026-05-26. Legacy support group type.
   "alignment",
 ]);
@@ -72,6 +80,29 @@ export const supportGroupSchema = z.object({
   // References to behavior topics this group focuses on (for reference)
   behaviorTopicIds: z.array(behaviorTopicIdSchema).optional(),
   timezoneOffsets: z.array(z.number()).optional(),
+
+  // "supporters" groups. What the person lets their supporters see.
+  share: z
+    .object({
+      // Whether they recapped, and the run.
+      recaps: z.boolean().default(true),
+      // How each day went for their behaviors (green/red), with the recap.
+      dayOutcomes: z.boolean().default(false),
+    })
+    .optional(),
+  // The person's recap run, kept by the server as they recap (see recapRun).
+  run: z
+    .object({
+      days: z.number(),
+      best: z.number(),
+      recentDates: z.array(z.string()),
+      lastRecapDate: z.string().optional(),
+      updatedAt: timestampSchema.optional(),
+    })
+    .optional(),
+  // The last day (the person's yyyy-MM-dd) supporters were told no recap
+  // had come in by recap time, so it is told once.
+  lastMissNoticeDate: z.string().optional(),
   // Whether this group is open for new members to join
   isOpen: z.boolean().optional(),
   // Maximum number of members for this group
