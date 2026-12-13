@@ -117,6 +117,15 @@ export const userDataSchema = z.object({
   // removes it.
   accountType: z.enum(["full", "supporter"]).optional(),
 
+  // Weekly boards (see board.ts): whether they joined, and where they are.
+  board: z
+    .object({
+      optedIn: z.boolean(),
+      boardId: z.string().optional(),
+      level: z.number().optional(),
+    })
+    .optional(),
+
   // Notification settings
   notificationsEnabled: z.boolean().default(true),
   notifyOnSignUp: z.boolean().optional(),

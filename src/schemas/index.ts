@@ -52,6 +52,7 @@ export * from "./voiceLatencyReport";
 export * from "./session";
 export * from "./slot";
 export * from "./supportGroup";
+export * from "./board";
 export * from "./supportGroupTask";
 export * from "./supportRequest";
 export * from "./userIssue";
