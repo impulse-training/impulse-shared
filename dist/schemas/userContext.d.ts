@@ -389,6 +389,16 @@ export declare const brainMemorySchema: z.ZodObject<{
     question: z.ZodOptional<z.ZodString>;
     /** ISO date-time the memory was captured in the brain. */
     createdAt: z.ZodString;
+    /**
+     * The statement as one short line for a list ("Waiting on a slow tool late
+     * at night"). Written with the insight; older memories get one from the
+     * backfill, and a memory without one is shown by its statement.
+     */
+    headline: z.ZodOptional<z.ZodString>;
+    /** The dated observations the memory rests on, second person. */
+    evidence: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /** ISO date-time the user said this one is right, on the Me tab. */
+    confirmedAt: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     createdAt: string;
@@ -397,7 +407,10 @@ export declare const brainMemorySchema: z.ZodObject<{
     behaviorId?: string | undefined;
     behaviorName?: string | undefined;
     question?: string | undefined;
+    confirmedAt?: string | undefined;
+    evidence?: string[] | undefined;
     questionId?: string | undefined;
+    headline?: string | undefined;
 }, {
     id: string;
     createdAt: string;
@@ -406,7 +419,10 @@ export declare const brainMemorySchema: z.ZodObject<{
     behaviorId?: string | undefined;
     behaviorName?: string | undefined;
     question?: string | undefined;
+    confirmedAt?: string | undefined;
+    evidence?: string[] | undefined;
     questionId?: string | undefined;
+    headline?: string | undefined;
 }>;
 export type BrainMemory = z.infer<typeof brainMemorySchema>;
 /**
@@ -435,6 +451,16 @@ export declare const userBrainMirrorSchema: z.ZodObject<{
         question: z.ZodOptional<z.ZodString>;
         /** ISO date-time the memory was captured in the brain. */
         createdAt: z.ZodString;
+        /**
+         * The statement as one short line for a list ("Waiting on a slow tool late
+         * at night"). Written with the insight; older memories get one from the
+         * backfill, and a memory without one is shown by its statement.
+         */
+        headline: z.ZodOptional<z.ZodString>;
+        /** The dated observations the memory rests on, second person. */
+        evidence: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        /** ISO date-time the user said this one is right, on the Me tab. */
+        confirmedAt: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         createdAt: string;
@@ -443,7 +469,10 @@ export declare const userBrainMirrorSchema: z.ZodObject<{
         behaviorId?: string | undefined;
         behaviorName?: string | undefined;
         question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
         questionId?: string | undefined;
+        headline?: string | undefined;
     }, {
         id: string;
         createdAt: string;
@@ -452,8 +481,16 @@ export declare const userBrainMirrorSchema: z.ZodObject<{
         behaviorId?: string | undefined;
         behaviorName?: string | undefined;
         question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
         questionId?: string | undefined;
+        headline?: string | undefined;
     }>, "many">;
+    /**
+     * The same profile, written about one behavior at a time, keyed by behavior
+     * id. Only behaviors with enough memories to say something get one.
+     */
+    behaviorSummaries: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
     /** When the mirror was last rewritten from the brain. */
     syncedAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
     /** ISO date-time of the last completed insight derivation, if known. */
@@ -468,9 +505,13 @@ export declare const userBrainMirrorSchema: z.ZodObject<{
         behaviorId?: string | undefined;
         behaviorName?: string | undefined;
         question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
         questionId?: string | undefined;
+        headline?: string | undefined;
     }[];
     syncedAt: import("../types").Timestamp;
+    behaviorSummaries?: Record<string, string> | undefined;
     derivedAt?: string | undefined;
 }, {
     summary: string;
@@ -482,12 +523,124 @@ export declare const userBrainMirrorSchema: z.ZodObject<{
         behaviorId?: string | undefined;
         behaviorName?: string | undefined;
         question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
         questionId?: string | undefined;
+        headline?: string | undefined;
     }[];
     syncedAt: import("../types").Timestamp;
+    behaviorSummaries?: Record<string, string> | undefined;
     derivedAt?: string | undefined;
 }>;
 export type UserBrainMirror = z.infer<typeof userBrainMirrorSchema>;
+/**
+ * `users/{uid}/coachNotes/current`: the copy of the brain mirror the user
+ * reads on the Me tab. Same shape as `userContexts/{uid}.brain` and written
+ * with it by syncBrainToUserContext; it exists because `userContexts` holds
+ * prompt material the app has no business reading.
+ */
+export declare const coachNotesSchema: z.ZodObject<{
+    /** The living "what we know about this user" profile, second person. */
+    summary: z.ZodString;
+    /** Active (non-superseded) memories, newest first, capped. */
+    memories: z.ZodArray<z.ZodObject<{
+        /** Thought id in the brain (for traceability / edits). */
+        id: z.ZodString;
+        /** Second-person, standalone statement ("You tend to…"). */
+        statement: z.ZodString;
+        category: z.ZodEnum<["trigger", "what_works", "what_doesnt", "pattern", "context", "life_context", "self_report"]>;
+        /** Behavior this memory is about; absent for general memories. */
+        behaviorId: z.ZodOptional<z.ZodString>;
+        behaviorName: z.ZodOptional<z.ZodString>;
+        /** For self_report: the recap question node this answered. */
+        questionId: z.ZodOptional<z.ZodString>;
+        /** For self_report: the question as it was asked. */
+        question: z.ZodOptional<z.ZodString>;
+        /** ISO date-time the memory was captured in the brain. */
+        createdAt: z.ZodString;
+        /**
+         * The statement as one short line for a list ("Waiting on a slow tool late
+         * at night"). Written with the insight; older memories get one from the
+         * backfill, and a memory without one is shown by its statement.
+         */
+        headline: z.ZodOptional<z.ZodString>;
+        /** The dated observations the memory rests on, second person. */
+        evidence: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        /** ISO date-time the user said this one is right, on the Me tab. */
+        confirmedAt: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        createdAt: string;
+        category: "trigger" | "context" | "pattern" | "what_works" | "what_doesnt" | "life_context" | "self_report";
+        statement: string;
+        behaviorId?: string | undefined;
+        behaviorName?: string | undefined;
+        question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
+        questionId?: string | undefined;
+        headline?: string | undefined;
+    }, {
+        id: string;
+        createdAt: string;
+        category: "trigger" | "context" | "pattern" | "what_works" | "what_doesnt" | "life_context" | "self_report";
+        statement: string;
+        behaviorId?: string | undefined;
+        behaviorName?: string | undefined;
+        question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
+        questionId?: string | undefined;
+        headline?: string | undefined;
+    }>, "many">;
+    /**
+     * The same profile, written about one behavior at a time, keyed by behavior
+     * id. Only behaviors with enough memories to say something get one.
+     */
+    behaviorSummaries: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    /** When the mirror was last rewritten from the brain. */
+    syncedAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    /** ISO date-time of the last completed insight derivation, if known. */
+    derivedAt: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    summary: string;
+    memories: {
+        id: string;
+        createdAt: string;
+        category: "trigger" | "context" | "pattern" | "what_works" | "what_doesnt" | "life_context" | "self_report";
+        statement: string;
+        behaviorId?: string | undefined;
+        behaviorName?: string | undefined;
+        question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
+        questionId?: string | undefined;
+        headline?: string | undefined;
+    }[];
+    syncedAt: import("../types").Timestamp;
+    behaviorSummaries?: Record<string, string> | undefined;
+    derivedAt?: string | undefined;
+}, {
+    summary: string;
+    memories: {
+        id: string;
+        createdAt: string;
+        category: "trigger" | "context" | "pattern" | "what_works" | "what_doesnt" | "life_context" | "self_report";
+        statement: string;
+        behaviorId?: string | undefined;
+        behaviorName?: string | undefined;
+        question?: string | undefined;
+        confirmedAt?: string | undefined;
+        evidence?: string[] | undefined;
+        questionId?: string | undefined;
+        headline?: string | undefined;
+    }[];
+    syncedAt: import("../types").Timestamp;
+    behaviorSummaries?: Record<string, string> | undefined;
+    derivedAt?: string | undefined;
+}>;
+export type CoachNotes = UserBrainMirror;
+export declare const COACH_NOTES_DOC_ID = "current";
 export declare const userContextSchema: z.ZodObject<{
     behaviors: z.ZodRecord<z.ZodString, z.ZodObject<{
         behaviorId: z.ZodString;
@@ -828,6 +981,16 @@ export declare const userContextSchema: z.ZodObject<{
             question: z.ZodOptional<z.ZodString>;
             /** ISO date-time the memory was captured in the brain. */
             createdAt: z.ZodString;
+            /**
+             * The statement as one short line for a list ("Waiting on a slow tool late
+             * at night"). Written with the insight; older memories get one from the
+             * backfill, and a memory without one is shown by its statement.
+             */
+            headline: z.ZodOptional<z.ZodString>;
+            /** The dated observations the memory rests on, second person. */
+            evidence: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            /** ISO date-time the user said this one is right, on the Me tab. */
+            confirmedAt: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             createdAt: string;
@@ -836,7 +999,10 @@ export declare const userContextSchema: z.ZodObject<{
             behaviorId?: string | undefined;
             behaviorName?: string | undefined;
             question?: string | undefined;
+            confirmedAt?: string | undefined;
+            evidence?: string[] | undefined;
             questionId?: string | undefined;
+            headline?: string | undefined;
         }, {
             id: string;
             createdAt: string;
@@ -845,8 +1011,16 @@ export declare const userContextSchema: z.ZodObject<{
             behaviorId?: string | undefined;
             behaviorName?: string | undefined;
             question?: string | undefined;
+            confirmedAt?: string | undefined;
+            evidence?: string[] | undefined;
             questionId?: string | undefined;
+            headline?: string | undefined;
         }>, "many">;
+        /**
+         * The same profile, written about one behavior at a time, keyed by behavior
+         * id. Only behaviors with enough memories to say something get one.
+         */
+        behaviorSummaries: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
         /** When the mirror was last rewritten from the brain. */
         syncedAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
         /** ISO date-time of the last completed insight derivation, if known. */
@@ -861,9 +1035,13 @@ export declare const userContextSchema: z.ZodObject<{
             behaviorId?: string | undefined;
             behaviorName?: string | undefined;
             question?: string | undefined;
+            confirmedAt?: string | undefined;
+            evidence?: string[] | undefined;
             questionId?: string | undefined;
+            headline?: string | undefined;
         }[];
         syncedAt: import("../types").Timestamp;
+        behaviorSummaries?: Record<string, string> | undefined;
         derivedAt?: string | undefined;
     }, {
         summary: string;
@@ -875,9 +1053,13 @@ export declare const userContextSchema: z.ZodObject<{
             behaviorId?: string | undefined;
             behaviorName?: string | undefined;
             question?: string | undefined;
+            confirmedAt?: string | undefined;
+            evidence?: string[] | undefined;
             questionId?: string | undefined;
+            headline?: string | undefined;
         }[];
         syncedAt: import("../types").Timestamp;
+        behaviorSummaries?: Record<string, string> | undefined;
         derivedAt?: string | undefined;
     }>>;
     createdAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
@@ -952,9 +1134,13 @@ export declare const userContextSchema: z.ZodObject<{
             behaviorId?: string | undefined;
             behaviorName?: string | undefined;
             question?: string | undefined;
+            confirmedAt?: string | undefined;
+            evidence?: string[] | undefined;
             questionId?: string | undefined;
+            headline?: string | undefined;
         }[];
         syncedAt: import("../types").Timestamp;
+        behaviorSummaries?: Record<string, string> | undefined;
         derivedAt?: string | undefined;
     } | undefined;
     activeExperiment?: {
@@ -1035,9 +1221,13 @@ export declare const userContextSchema: z.ZodObject<{
             behaviorId?: string | undefined;
             behaviorName?: string | undefined;
             question?: string | undefined;
+            confirmedAt?: string | undefined;
+            evidence?: string[] | undefined;
             questionId?: string | undefined;
+            headline?: string | undefined;
         }[];
         syncedAt: import("../types").Timestamp;
+        behaviorSummaries?: Record<string, string> | undefined;
         derivedAt?: string | undefined;
     } | undefined;
     activeExperiment?: {
