@@ -121,6 +121,16 @@ export const brainMemorySchema = z.object({
   question: z.string().optional(),
   /** ISO date-time the memory was captured in the brain. */
   createdAt: z.string(),
+  /**
+   * The statement as one short line for a list ("Waiting on a slow tool late
+   * at night"). Written with the insight; older memories get one from the
+   * backfill, and a memory without one is shown by its statement.
+   */
+  headline: z.string().optional(),
+  /** The dated observations the memory rests on, second person. */
+  evidence: z.array(z.string()).optional(),
+  /** ISO date-time the user said this one is right, on the Me tab. */
+  confirmedAt: z.string().optional(),
 });
 export type BrainMemory = z.infer<typeof brainMemorySchema>;
 
@@ -136,12 +146,27 @@ export const userBrainMirrorSchema = z.object({
   summary: z.string(),
   /** Active (non-superseded) memories, newest first, capped. */
   memories: z.array(brainMemorySchema),
+  /**
+   * The same profile, written about one behavior at a time, keyed by behavior
+   * id. Only behaviors with enough memories to say something get one.
+   */
+  behaviorSummaries: z.record(z.string()).optional(),
   /** When the mirror was last rewritten from the brain. */
   syncedAt: timestampSchema,
   /** ISO date-time of the last completed insight derivation, if known. */
   derivedAt: z.string().optional(),
 });
 export type UserBrainMirror = z.infer<typeof userBrainMirrorSchema>;
+
+/**
+ * `users/{uid}/coachNotes/current`: the copy of the brain mirror the user
+ * reads on the Me tab. Same shape as `userContexts/{uid}.brain` and written
+ * with it by syncBrainToUserContext; it exists because `userContexts` holds
+ * prompt material the app has no business reading.
+ */
+export const coachNotesSchema = userBrainMirrorSchema;
+export type CoachNotes = UserBrainMirror;
+export const COACH_NOTES_DOC_ID = "current";
 
 export const userContextSchema = z.object({
   behaviors: z.record(behaviorContextSchema),
