@@ -81,6 +81,28 @@ export function ideaTarget(
   return here.find((p) => !linked.has(p.itemId) && isAbout(p.what, planOfItem(item).what));
 }
 
+/** One suggestion still open, whatever its age, with the plan it would change. */
+export function planIdea(
+  strategy: Pick<Strategy, "status" | "onHold" | "items" | "behaviorIds" | "ordinal"> & { id: string },
+  itemId: string,
+  { behaviorNames = {}, tacticTitles = {} }: { behaviorNames?: Record<string, string>; tacticTitles?: Record<string, string> } = {},
+): { idea: PlanIdea; target?: PlanInForce } | undefined {
+  const item = strategy.items.find((i) => i.id === itemId && i.userReview === "proposed");
+  if (!item || strategy.status === "retired") return undefined;
+  const target = ideaTarget(strategy, item, plansInForce([strategy], behaviorNames, tacticTitles));
+  return {
+    idea: {
+      strategyId: strategy.id,
+      itemId,
+      ...planOfItem(item, behaviorNames, tacticTitles),
+      ...(item.why?.trim() ? { why: item.why.trim() } : {}),
+      behaviorIds: itemBehaviorIds(item, strategy.behaviorIds),
+      ...(target ? { changes: { strategyId: target.strategyId, itemId: target.itemId } } : {}),
+    },
+    target,
+  };
+}
+
 /**
  * The ideas to show now, newest first: at most `MAX_PLAN_IDEAS`, none older
  * than `PLAN_IDEA_DAYS`, and none that repeats a plan in place or another idea.
@@ -103,20 +125,7 @@ export function planIdeas(
     .flatMap((s) =>
       s.items
         .filter((i) => i.userReview === "proposed" && PLAN_KINDS.has(i.kind) && suggestedAtMillis(s, i) >= oldest)
-        .map((item) => {
-          const { when, what } = planOfItem(item, behaviorNames, tacticTitles);
-          const target = ideaTarget(s, item, plans);
-          const idea: PlanIdea = {
-            strategyId: s.id,
-            itemId: item.id,
-            when,
-            what,
-            ...(item.why?.trim() ? { why: item.why.trim() } : {}),
-            behaviorIds: itemBehaviorIds(item, s.behaviorIds),
-            ...(target ? { changes: { strategyId: target.strategyId, itemId: target.itemId } } : {}),
-          };
-          return { idea, at: suggestedAtMillis(s, item) };
-        }),
+        .map((item) => ({ idea: planIdea(s, item.id, { behaviorNames, tacticTitles })!.idea, at: suggestedAtMillis(s, item) })),
     )
     .sort((a, b) => b.at - a.at)
     .map(({ idea }) => idea);

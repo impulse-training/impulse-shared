@@ -27236,6 +27236,7 @@ export declare const logSchemas: {
         data: z.ZodObject<{
             targetDateString: z.ZodString;
             strategyId: z.ZodString;
+            itemId: z.ZodOptional<z.ZodString>;
             title: z.ZodString;
             answer: z.ZodOptional<z.ZodEnum<["go_through", "not_now"]>>;
             answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
@@ -27244,12 +27245,14 @@ export declare const logSchemas: {
             targetDateString: string;
             strategyId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
+            itemId?: string | undefined;
             answer?: "go_through" | "not_now" | undefined;
         }, {
             title: string;
             targetDateString: string;
             strategyId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
+            itemId?: string | undefined;
             answer?: "go_through" | "not_now" | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
@@ -27266,6 +27269,7 @@ export declare const logSchemas: {
             targetDateString: string;
             strategyId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
+            itemId?: string | undefined;
             answer?: "go_through" | "not_now" | undefined;
         };
         id?: string | undefined;
@@ -27287,6 +27291,7 @@ export declare const logSchemas: {
             targetDateString: string;
             strategyId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
+            itemId?: string | undefined;
             answer?: "go_through" | "not_now" | undefined;
         };
         id?: string | undefined;
@@ -58133,6 +58138,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     data: z.ZodObject<{
         targetDateString: z.ZodString;
         strategyId: z.ZodString;
+        itemId: z.ZodOptional<z.ZodString>;
         title: z.ZodString;
         answer: z.ZodOptional<z.ZodEnum<["go_through", "not_now"]>>;
         answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
@@ -58141,12 +58147,14 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         targetDateString: string;
         strategyId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
+        itemId?: string | undefined;
         answer?: "go_through" | "not_now" | undefined;
     }, {
         title: string;
         targetDateString: string;
         strategyId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
+        itemId?: string | undefined;
         answer?: "go_through" | "not_now" | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
@@ -58163,6 +58171,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         targetDateString: string;
         strategyId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
+        itemId?: string | undefined;
         answer?: "go_through" | "not_now" | undefined;
     };
     id?: string | undefined;
@@ -58184,6 +58193,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         targetDateString: string;
         strategyId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
+        itemId?: string | undefined;
         answer?: "go_through" | "not_now" | undefined;
     };
     id?: string | undefined;
