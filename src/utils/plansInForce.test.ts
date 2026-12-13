@@ -41,6 +41,31 @@ describe("planOfItem", () => {
   });
 });
 
+describe("a plan carried over from before strategies", () => {
+  const linked = (over: Record<string, unknown>) => ({ type: "trigger_plan", linked: true, tacticIds: ["t1"], ...over });
+
+  it("keeps its situation as the when, and its tactic as the what", () => {
+    const it = item({ text: "When working too hard", bindings: [linked({ existingTriggerId: "x" })] });
+    expect(planOfItem(it, {}, { t1: "Walk around the block" })).toEqual({
+      when: "When working too hard",
+      what: "Walk around the block",
+    });
+  });
+
+  it("reads an urge by the behavior's current name", () => {
+    const it = item({ text: "When the urge for Feeds comes", bindings: [linked({ urgeOf: "b1" })] });
+    expect(planOfItem(it, { b1: "Videos" }, { t1: "Grounding" })).toEqual({
+      when: "When the urge for Videos comes",
+      what: "Grounding",
+    });
+  });
+});
+
+it("sets a rule's context apart from its hours", () => {
+  const b = { type: "boundary", rule: "r", recapQuestion: "q", end: { kind: "event", event: "work_start" }, context: "at home" };
+  expect(planOfItem(item({ kind: "boundary", bindings: [b] })).when).toBe("Until starting work, at home");
+});
+
 describe("plansInForce", () => {
   it("is what they said yes to, in what is running now", () => {
     const plans = plansInForce([
