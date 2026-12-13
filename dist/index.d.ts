@@ -24,6 +24,7 @@ export * from "./utils/shouldRespondToLogWithAI";
 export * from "./utils/planRecord";
 export * from "./utils/plansAndDays";
 export * from "./utils/plansInForce";
+export * from "./utils/goTos";
 export * from "./utils/planIdeas";
 export * from "./utils/planEdit";
 export * from "./utils/strategyDiff";
