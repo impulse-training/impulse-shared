@@ -21,7 +21,7 @@ export interface PlanInForce {
 }
 
 /** Moves that are something to do at some moment; the rest are background or a one-off. */
-const PLAN_KINDS: ReadonlySet<StrategyItem["kind"]> = new Set(["moment", "fallback", "boundary", "routine"]);
+export const PLAN_KINDS: ReadonlySet<StrategyItem["kind"]> = new Set(["moment", "fallback", "boundary", "routine"]);
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
