@@ -3,7 +3,11 @@ import { timestampSchema } from "../../utils/timestampSchema";
 import { logBaseSchema } from "./base";
 
 /**
- * The evening recap's card for a strategy idea waiting for the user (a
+ * The evening recap's card for one suggested plan (`itemId`, see planIdeas),
+ * decided on the card: Add, Change it or Not for me. Its state is the idea's
+ * own, so nothing is recorded here.
+ *
+ * Without `itemId`, the card for an experiment waiting for the user (a
  * proposal not started yet): "Look at it" puts it in this chat's sheet, "Not
  * now" leaves it for another day, and a second "not now" retires it. A card,
  * not a coach question: in a recap the coach's own questions took the turns
@@ -15,6 +19,8 @@ export const strategyOfferLogSchema = logBaseSchema.extend({
   data: z.object({
     targetDateString: z.string(),
     strategyId: z.string(),
+    /** The suggested plan this card offers; `title` is its what. */
+    itemId: z.string().optional(),
     title: z.string(),
     answer: z.enum(["go_through", "not_now"]).optional(),
     answeredAt: timestampSchema.optional(),

@@ -438,6 +438,10 @@ export const strategySchema = z.object({
       before: z.array(strategyItemSchema),
       /** Every move's id in order, before the change. */
       order: z.array(z.string()),
+      /** Routines the change switched off, switched on again by an undo. */
+      pausedPlanIds: z.array(z.string()).optional(),
+      /** The suggestion it took in from another strategy, put back by an undo. */
+      idea: z.object({ strategyId: z.string(), item: strategyItemSchema }).optional(),
     })
     .optional(),
   /** The trial running (phase "trial") or last kept (phase "kept"). */

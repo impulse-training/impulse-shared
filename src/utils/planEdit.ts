@@ -123,3 +123,29 @@ export function planToMove(
   const kept = (current?.bindings ?? []).filter((b) => b.type === "setup" || b.type === "goal");
   return { text: `${when}: ${what}`, when, what, kind, fidelity: "exact", bindings: [binding, ...kept] };
 }
+
+/**
+ * A suggested plan as it goes in when the user says yes, in the words they
+ * read. A time with no library tactic would compile to nothing (a scheduled
+ * plan needs one to open), so it is carried as a line with a reminder, like a
+ * time they set themselves.
+ */
+export function ideaToMove(
+  item: StrategyItem,
+  behaviorNames: Record<string, string>,
+  tacticTitles: Record<string, string> = {},
+): PlanMove {
+  const { when, what } = planOfItem(item, behaviorNames, tacticTitles);
+  const timed = item.bindings.find((b) => b.type === "scheduled_plan");
+  if (timed?.type === "scheduled_plan" && !timed.existingPlanId && timed.tacticIds.length === 0) {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const move = planToMove(
+      { when: { kind: "time", time: `${pad(timed.hour)}:${pad(timed.minute)}`, weekdays: timed.weekdays }, what },
+      behaviorNames,
+      item,
+    );
+    return { ...move, ...(item.why ? { why: item.why } : {}) };
+  }
+  const { id: _i, userReview: _r, userReviewedAt: _at, textRevision: _t, replaces: _p, ...move } = item;
+  return { ...move, when, what };
+}
