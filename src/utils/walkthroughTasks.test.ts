@@ -31,6 +31,7 @@ describe("isWalkthroughEligibleTask", () => {
       "weekly_review",
       "create_session",
       "suggest_tactic",
+      "protect_next_window",
     ]) {
       expect(isWalkthroughEligibleTask(open({ type }), APP_VERSION)).toBe(false);
     }

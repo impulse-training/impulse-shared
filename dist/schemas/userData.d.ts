@@ -91,6 +91,7 @@ export declare const userDataSchema: z.ZodObject<{
     llmProvider: z.ZodOptional<z.ZodEnum<["openai", "anthropic"]>>;
     createdViaSimulator: z.ZodOptional<z.ZodBoolean>;
     role: z.ZodDefault<z.ZodEnum<["user", "coach", "support"]>>;
+    accountType: z.ZodOptional<z.ZodEnum<["full", "supporter"]>>;
     notificationsEnabled: z.ZodDefault<z.ZodBoolean>;
     notifyOnSignUp: z.ZodOptional<z.ZodBoolean>;
     notifyOnCoachingApplication: z.ZodOptional<z.ZodBoolean>;
@@ -294,7 +295,7 @@ export declare const userDataSchema: z.ZodObject<{
         notifyOnReturn: boolean;
         armedAt: import("../types").Timestamp;
     }>>;
-    latestSupportGroupMessages: z.ZodOptional<z.ZodRecord<z.ZodEnum<["system", "social", "coach", "onboarding", "alignment"]>, z.ZodObject<{
+    latestSupportGroupMessages: z.ZodOptional<z.ZodRecord<z.ZodEnum<["system", "social", "coach", "onboarding", "supporters", "alignment"]>, z.ZodObject<{
         senderId: z.ZodString;
         message: z.ZodString;
         sentAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
@@ -476,6 +477,7 @@ export declare const userDataSchema: z.ZodObject<{
     } | undefined;
     llmProvider?: "openai" | "anthropic" | undefined;
     createdViaSimulator?: boolean | undefined;
+    accountType?: "full" | "supporter" | undefined;
     notifyOnSignUp?: boolean | undefined;
     notifyOnCoachingApplication?: boolean | undefined;
     tacticPreferences?: {
@@ -518,7 +520,7 @@ export declare const userDataSchema: z.ZodObject<{
         notifyOnReturn: boolean;
         armedAt: import("../types").Timestamp;
     } | undefined;
-    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social", {
+    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social" | "supporters", {
         message: string;
         sentAt: import("../types").Timestamp;
         senderId: string;
@@ -619,6 +621,7 @@ export declare const userDataSchema: z.ZodObject<{
     defaultSessionMode?: "text" | "voice" | undefined;
     llmProvider?: "openai" | "anthropic" | undefined;
     createdViaSimulator?: boolean | undefined;
+    accountType?: "full" | "supporter" | undefined;
     notifyOnSignUp?: boolean | undefined;
     notifyOnCoachingApplication?: boolean | undefined;
     expoPushToken?: string | null | undefined;
@@ -669,7 +672,7 @@ export declare const userDataSchema: z.ZodObject<{
         notifyOnReturn: boolean;
         armedAt: import("../types").Timestamp;
     } | undefined;
-    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social", {
+    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social" | "supporters", {
         message: string;
         sentAt: import("../types").Timestamp;
         senderId: string;

@@ -64,6 +64,8 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
         streakStart?: import("../types").Timestamp | undefined;
     }>>;
     joinedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    role: z.ZodOptional<z.ZodEnum<["supported", "supporter"]>>;
+    displayName: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     userId: string;
     userProfile: {
@@ -77,6 +79,7 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
         color: string;
         streakStart?: import("../types").Timestamp | undefined;
     } | undefined;
+    role?: "supported" | "supporter" | undefined;
     permissions?: {
         summary: boolean;
         dayOutcomes: boolean;
@@ -88,6 +91,7 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
         messages: boolean;
     } | undefined;
     joinedAt?: import("../types").Timestamp | undefined;
+    displayName?: string | undefined;
 }, {
     userId: string;
     userProfile: {
@@ -101,6 +105,7 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
         color: string;
         streakStart?: import("../types").Timestamp | undefined;
     } | undefined;
+    role?: "supported" | "supporter" | undefined;
     permissions?: {
         summary?: boolean | undefined;
         dayOutcomes?: boolean | undefined;
@@ -112,12 +117,13 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
         messages?: boolean | undefined;
     } | undefined;
     joinedAt?: import("../types").Timestamp | undefined;
+    displayName?: string | undefined;
 }>;
-export declare const supportGroupTypeSchema: z.ZodEnum<["system", "social", "coach", "onboarding", "alignment"]>;
+export declare const supportGroupTypeSchema: z.ZodEnum<["system", "social", "coach", "onboarding", "supporters", "alignment"]>;
 export type SupportGroupType = z.infer<typeof supportGroupTypeSchema>;
 export declare const supportGroupSchema: z.ZodObject<{
     id: z.ZodOptional<z.ZodString>;
-    type: z.ZodDefault<z.ZodEnum<["system", "social", "coach", "onboarding", "alignment"]>>;
+    type: z.ZodDefault<z.ZodEnum<["system", "social", "coach", "onboarding", "supporters", "alignment"]>>;
     name: z.ZodString;
     description: z.ZodOptional<z.ZodString>;
     ownerId: z.ZodString;
@@ -383,6 +389,8 @@ export declare const supportGroupSchema: z.ZodObject<{
             streakStart?: import("../types").Timestamp | undefined;
         }>>;
         joinedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        role: z.ZodOptional<z.ZodEnum<["supported", "supporter"]>>;
+        displayName: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         userId: string;
         userProfile: {
@@ -396,6 +404,7 @@ export declare const supportGroupSchema: z.ZodObject<{
             color: string;
             streakStart?: import("../types").Timestamp | undefined;
         } | undefined;
+        role?: "supported" | "supporter" | undefined;
         permissions?: {
             summary: boolean;
             dayOutcomes: boolean;
@@ -407,6 +416,7 @@ export declare const supportGroupSchema: z.ZodObject<{
             messages: boolean;
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
+        displayName?: string | undefined;
     }, {
         userId: string;
         userProfile: {
@@ -420,6 +430,7 @@ export declare const supportGroupSchema: z.ZodObject<{
             color: string;
             streakStart?: import("../types").Timestamp | undefined;
         } | undefined;
+        role?: "supported" | "supporter" | undefined;
         permissions?: {
             summary?: boolean | undefined;
             dayOutcomes?: boolean | undefined;
@@ -431,6 +442,7 @@ export declare const supportGroupSchema: z.ZodObject<{
             messages?: boolean | undefined;
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
+        displayName?: string | undefined;
     }>>;
     memberIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     unreadMessageCountsById: z.ZodRecord<z.ZodString, z.ZodNumber>;
@@ -1009,6 +1021,36 @@ export declare const supportGroupSchema: z.ZodObject<{
     archivedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     behaviorTopicIds: z.ZodOptional<z.ZodArray<z.ZodEnum<[string, ...string[]]>, "many">>;
     timezoneOffsets: z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>;
+    share: z.ZodOptional<z.ZodObject<{
+        recaps: z.ZodDefault<z.ZodBoolean>;
+        dayOutcomes: z.ZodDefault<z.ZodBoolean>;
+    }, "strip", z.ZodTypeAny, {
+        dayOutcomes: boolean;
+        recaps: boolean;
+    }, {
+        dayOutcomes?: boolean | undefined;
+        recaps?: boolean | undefined;
+    }>>;
+    run: z.ZodOptional<z.ZodObject<{
+        days: z.ZodNumber;
+        best: z.ZodNumber;
+        recentDates: z.ZodArray<z.ZodString, "many">;
+        lastRecapDate: z.ZodOptional<z.ZodString>;
+        updatedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    }, "strip", z.ZodTypeAny, {
+        days: number;
+        best: number;
+        recentDates: string[];
+        updatedAt?: import("../types").Timestamp | undefined;
+        lastRecapDate?: string | undefined;
+    }, {
+        days: number;
+        best: number;
+        recentDates: string[];
+        updatedAt?: import("../types").Timestamp | undefined;
+        lastRecapDate?: string | undefined;
+    }>>;
+    lastMissNoticeDate: z.ZodOptional<z.ZodString>;
     isOpen: z.ZodOptional<z.ZodBoolean>;
     maxMembers: z.ZodOptional<z.ZodNumber>;
     availableSlots: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -1041,7 +1083,7 @@ export declare const supportGroupSchema: z.ZodObject<{
         timezone: string;
     }>>>;
 }, "strip", z.ZodTypeAny, {
-    type: "system" | "onboarding" | "coach" | "alignment" | "social";
+    type: "system" | "onboarding" | "coach" | "alignment" | "social" | "supporters";
     name: string;
     membersById: Record<string, {
         userId: string;
@@ -1056,6 +1098,7 @@ export declare const supportGroupSchema: z.ZodObject<{
             color: string;
             streakStart?: import("../types").Timestamp | undefined;
         } | undefined;
+        role?: "supported" | "supporter" | undefined;
         permissions?: {
             summary: boolean;
             dayOutcomes: boolean;
@@ -1067,6 +1110,7 @@ export declare const supportGroupSchema: z.ZodObject<{
             messages: boolean;
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
+        displayName?: string | undefined;
     }>;
     isTemplate: boolean;
     ownerId: string;
@@ -1211,6 +1255,18 @@ export declare const supportGroupSchema: z.ZodObject<{
     } | undefined;
     behaviorTopicIds?: string[] | undefined;
     timezoneOffsets?: number[] | undefined;
+    share?: {
+        dayOutcomes: boolean;
+        recaps: boolean;
+    } | undefined;
+    run?: {
+        days: number;
+        best: number;
+        recentDates: string[];
+        updatedAt?: import("../types").Timestamp | undefined;
+        lastRecapDate?: string | undefined;
+    } | undefined;
+    lastMissNoticeDate?: string | undefined;
     isOpen?: boolean | undefined;
     maxMembers?: number | undefined;
     availableSlots?: {
@@ -1239,6 +1295,7 @@ export declare const supportGroupSchema: z.ZodObject<{
             color: string;
             streakStart?: import("../types").Timestamp | undefined;
         } | undefined;
+        role?: "supported" | "supporter" | undefined;
         permissions?: {
             summary?: boolean | undefined;
             dayOutcomes?: boolean | undefined;
@@ -1250,13 +1307,14 @@ export declare const supportGroupSchema: z.ZodObject<{
             messages?: boolean | undefined;
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
+        displayName?: string | undefined;
     }>;
     ownerId: string;
     unreadMessageCountsById: Record<string, number>;
     id?: string | undefined;
     createdAt?: import("../types").Timestamp | undefined;
     updatedAt?: import("../types").Timestamp | undefined;
-    type?: "system" | "onboarding" | "coach" | "alignment" | "social" | undefined;
+    type?: "system" | "onboarding" | "coach" | "alignment" | "social" | "supporters" | undefined;
     image?: {
         uri: string;
         storagePath: string;
@@ -1395,6 +1453,18 @@ export declare const supportGroupSchema: z.ZodObject<{
     tacticCount?: number | undefined;
     behaviorTopicIds?: string[] | undefined;
     timezoneOffsets?: number[] | undefined;
+    share?: {
+        dayOutcomes?: boolean | undefined;
+        recaps?: boolean | undefined;
+    } | undefined;
+    run?: {
+        days: number;
+        best: number;
+        recentDates: string[];
+        updatedAt?: import("../types").Timestamp | undefined;
+        lastRecapDate?: string | undefined;
+    } | undefined;
+    lastMissNoticeDate?: string | undefined;
     isOpen?: boolean | undefined;
     maxMembers?: number | undefined;
     availableSlots?: {
