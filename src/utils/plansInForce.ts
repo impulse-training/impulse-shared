@@ -46,18 +46,19 @@ function whenFromBindings(item: StrategyItem, behaviorNames: Record<string, stri
         const name = behaviorNames[b.urgeOf];
         return name ? `When the urge for ${name} comes` : "When the urge comes";
       }
+      // A plan they already had is carried under its situation: its words are the when.
+      if (b.linked && b.tacticIds.length) return item.text;
     }
     if (b.type === "scheduled_plan") return `${describeDays(b.weekdays)} at ${clock(b.hour, b.minute)}`;
     if (b.type === "boundary") {
       const span = [
         b.start && `from ${describeBoundaryAnchor(b.start)}`,
         b.end && `until ${describeBoundaryAnchor(b.end)}`,
-        b.context?.trim(),
       ]
         .filter(Boolean)
         .join(" ");
       const days = b.weekdays?.length ? describeDays(b.weekdays) : "";
-      return capitalize([days, span].filter(Boolean).join(", ") || "Every day");
+      return capitalize([days, span, b.context?.trim()].filter(Boolean).join(", ") || "Every day");
     }
   }
   return item.kind === "moment" ? "When the urge comes" : item.kind === "fallback" ? "If it falls through" : "Every day";
@@ -71,14 +72,21 @@ export function itemBehaviorIds(item: StrategyItem, strategyBehaviorIds: string[
   return ids.length ? [...new Set(ids)] : strategyBehaviorIds;
 }
 
+/** The tactic a carried-over plan is done with; its own words only say when. */
+export function linkedTacticId(item: StrategyItem): string | undefined {
+  if (item.what?.trim()) return undefined;
+  return item.bindings.flatMap((b) => (b.type === "trigger_plan" && b.linked ? b.tacticIds : []))[0];
+}
+
 /** A move's WHEN and WHAT: as written, or worked out for moves that predate them. */
 export function planOfItem(
   item: StrategyItem,
   behaviorNames: Record<string, string> = {},
+  tacticTitles: Record<string, string> = {},
 ): { when: string; what: string } {
   return {
     when: item.when?.trim() || whenFromBindings(item, behaviorNames),
-    what: item.what?.trim() || item.text,
+    what: item.what?.trim() || tacticTitles[linkedTacticId(item) ?? ""]?.trim() || item.text,
   };
 }
 
@@ -86,6 +94,7 @@ export function planOfItem(
 export function plansInForce(
   strategies: Array<Pick<Strategy, "status" | "onHold" | "items" | "behaviorIds" | "ordinal"> & { id: string }>,
   behaviorNames: Record<string, string> = {},
+  tacticTitles: Record<string, string> = {},
 ): PlanInForce[] {
   return strategies
     .filter((s) => s.status === "active" && !s.onHold)
@@ -96,7 +105,7 @@ export function plansInForce(
         .map((item) => ({
           strategyId: s.id,
           itemId: item.id,
-          ...planOfItem(item, behaviorNames),
+          ...planOfItem(item, behaviorNames, tacticTitles),
           kind: item.kind,
           behaviorIds: itemBehaviorIds(item, s.behaviorIds),
         })),
