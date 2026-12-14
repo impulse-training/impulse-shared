@@ -66,6 +66,16 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
     joinedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     role: z.ZodOptional<z.ZodEnum<["supported", "supporter"]>>;
     displayName: z.ZodOptional<z.ZodString>;
+    messagePrompts: z.ZodOptional<z.ZodObject<{
+        remindedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        freshPromptAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    }, "strip", z.ZodTypeAny, {
+        remindedAt?: import("../types").Timestamp | undefined;
+        freshPromptAt?: import("../types").Timestamp | undefined;
+    }, {
+        remindedAt?: import("../types").Timestamp | undefined;
+        freshPromptAt?: import("../types").Timestamp | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     userId: string;
     userProfile: {
@@ -92,6 +102,10 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
     } | undefined;
     joinedAt?: import("../types").Timestamp | undefined;
     displayName?: string | undefined;
+    messagePrompts?: {
+        remindedAt?: import("../types").Timestamp | undefined;
+        freshPromptAt?: import("../types").Timestamp | undefined;
+    } | undefined;
 }, {
     userId: string;
     userProfile: {
@@ -118,6 +132,10 @@ export declare const supportGroupMemberSchema: z.ZodObject<{
     } | undefined;
     joinedAt?: import("../types").Timestamp | undefined;
     displayName?: string | undefined;
+    messagePrompts?: {
+        remindedAt?: import("../types").Timestamp | undefined;
+        freshPromptAt?: import("../types").Timestamp | undefined;
+    } | undefined;
 }>;
 export declare const supportGroupTypeSchema: z.ZodEnum<["system", "social", "coach", "onboarding", "supporters", "alignment"]>;
 export type SupportGroupType = z.infer<typeof supportGroupTypeSchema>;
@@ -391,6 +409,16 @@ export declare const supportGroupSchema: z.ZodObject<{
         joinedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
         role: z.ZodOptional<z.ZodEnum<["supported", "supporter"]>>;
         displayName: z.ZodOptional<z.ZodString>;
+        messagePrompts: z.ZodOptional<z.ZodObject<{
+            remindedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+            freshPromptAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        }, "strip", z.ZodTypeAny, {
+            remindedAt?: import("../types").Timestamp | undefined;
+            freshPromptAt?: import("../types").Timestamp | undefined;
+        }, {
+            remindedAt?: import("../types").Timestamp | undefined;
+            freshPromptAt?: import("../types").Timestamp | undefined;
+        }>>;
     }, "strip", z.ZodTypeAny, {
         userId: string;
         userProfile: {
@@ -417,6 +445,10 @@ export declare const supportGroupSchema: z.ZodObject<{
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
         displayName?: string | undefined;
+        messagePrompts?: {
+            remindedAt?: import("../types").Timestamp | undefined;
+            freshPromptAt?: import("../types").Timestamp | undefined;
+        } | undefined;
     }, {
         userId: string;
         userProfile: {
@@ -443,6 +475,10 @@ export declare const supportGroupSchema: z.ZodObject<{
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
         displayName?: string | undefined;
+        messagePrompts?: {
+            remindedAt?: import("../types").Timestamp | undefined;
+            freshPromptAt?: import("../types").Timestamp | undefined;
+        } | undefined;
     }>>;
     memberIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     unreadMessageCountsById: z.ZodRecord<z.ZodString, z.ZodNumber>;
@@ -1051,6 +1087,16 @@ export declare const supportGroupSchema: z.ZodObject<{
         lastRecapDate?: string | undefined;
     }>>;
     lastMissNoticeDate: z.ZodOptional<z.ZodString>;
+    supportMessages: z.ZodOptional<z.ZodObject<{
+        enabled: z.ZodDefault<z.ZodBoolean>;
+        offSenderIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        enabled: boolean;
+        offSenderIds: string[];
+    }, {
+        enabled?: boolean | undefined;
+        offSenderIds?: string[] | undefined;
+    }>>;
     isOpen: z.ZodOptional<z.ZodBoolean>;
     maxMembers: z.ZodOptional<z.ZodNumber>;
     availableSlots: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -1111,6 +1157,10 @@ export declare const supportGroupSchema: z.ZodObject<{
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
         displayName?: string | undefined;
+        messagePrompts?: {
+            remindedAt?: import("../types").Timestamp | undefined;
+            freshPromptAt?: import("../types").Timestamp | undefined;
+        } | undefined;
     }>;
     isTemplate: boolean;
     ownerId: string;
@@ -1267,6 +1317,10 @@ export declare const supportGroupSchema: z.ZodObject<{
         lastRecapDate?: string | undefined;
     } | undefined;
     lastMissNoticeDate?: string | undefined;
+    supportMessages?: {
+        enabled: boolean;
+        offSenderIds: string[];
+    } | undefined;
     isOpen?: boolean | undefined;
     maxMembers?: number | undefined;
     availableSlots?: {
@@ -1308,6 +1362,10 @@ export declare const supportGroupSchema: z.ZodObject<{
         } | undefined;
         joinedAt?: import("../types").Timestamp | undefined;
         displayName?: string | undefined;
+        messagePrompts?: {
+            remindedAt?: import("../types").Timestamp | undefined;
+            freshPromptAt?: import("../types").Timestamp | undefined;
+        } | undefined;
     }>;
     ownerId: string;
     unreadMessageCountsById: Record<string, number>;
@@ -1465,6 +1523,10 @@ export declare const supportGroupSchema: z.ZodObject<{
         lastRecapDate?: string | undefined;
     } | undefined;
     lastMissNoticeDate?: string | undefined;
+    supportMessages?: {
+        enabled?: boolean | undefined;
+        offSenderIds?: string[] | undefined;
+    } | undefined;
     isOpen?: boolean | undefined;
     maxMembers?: number | undefined;
     availableSlots?: {
