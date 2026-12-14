@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { timestampSchema } from "../utils/timestampSchema";
 import { behaviorTopicIdSchema } from "./behaviorTopic";
 
@@ -18,6 +19,9 @@ import { behaviorTopicIdSchema } from "./behaviorTopic";
  */
 export const SUPPORT_MESSAGE_LIMITS = {
   voiceSeconds: 60,
+  videoSeconds: 60,
+  // Upload caps the app compresses to; WhatsApp media tops out at 16 MB.
+  videoMegabytes: 50,
   textChars: 500,
   captionChars: 200,
 } as const;
@@ -25,7 +29,7 @@ export const SUPPORT_MESSAGE_LIMITS = {
 /** How long a message rests after it plays. */
 export const SUPPORT_MESSAGE_REST_DAYS = 7;
 
-export const supportMessageFormatSchema = z.enum(["voice", "text", "photo"]);
+export const supportMessageFormatSchema = z.enum(["voice", "video", "text", "photo"]);
 export type SupportMessageFormat = z.infer<typeof supportMessageFormatSchema>;
 
 // new: waiting in Support until the person listens and keeps it.
@@ -43,6 +47,33 @@ export const supportMessageScreeningSchema = z.object({
   checkedAt: timestampSchema.optional(),
 });
 export type SupportMessageScreening = z.infer<typeof supportMessageScreeningSchema>;
+
+/**
+ * When a supporter wants a message to reach the person, as well as it being in
+ * the Impulse-button pool: once, or every week on a weekday, at a time in the
+ * person's timezone. It goes out as a push from the supporter and opens the
+ * same playback. Kept messages only; the person can turn a schedule off.
+ */
+export const supportMessageScheduleSchema = z
+  .object({
+    kind: z.enum(["once", "weekly"]),
+    // once: the person's local date (yyyy-MM-dd).
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    // weekly: 0 = Sunday.
+    weekday: z.number().int().min(0).max(6).optional(),
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+    // Turned off by the person.
+    off: z.boolean().default(false),
+    // The next delivery, computed by the server in the person's timezone;
+    // null once a one-off has gone out (or its time passed unkept).
+    nextAt: timestampSchema.nullable().optional(),
+    lastDeliveredAt: timestampSchema.nullable().optional(),
+  })
+  .refine((s) => (s.kind === "once" ? !!s.date : s.weekday != null), {
+    message: "A one-off needs a date; a weekly schedule needs a weekday",
+  });
+export type SupportMessageSchedule = z.infer<typeof supportMessageScheduleSchema>;
 
 // supporter: someone in the person's support group. peer: a vetted stranger.
 export const supportMessageSenderKindSchema = z.enum(["supporter", "peer"]);
@@ -75,12 +106,17 @@ const supportMessageObjectSchema = z.object({
   storagePath: z.string().optional(),
   mediaUrl: z.string().optional(),
   contentType: z.string().optional(),
+  // Voice and video length.
   durationSec: z.number().min(0).max(SUPPORT_MESSAGE_LIMITS.voiceSeconds + 1).optional(),
-  // Voice: what was said, when it could be transcribed (needs AI consent).
+  // Video: a still for the list.
+  thumbnailUrl: z.string().optional(),
+  // Voice and video: what was said, when it could be transcribed (needs AI
+  // consent). Never passed on beyond the call it plays before.
   transcript: z.string().nullable().optional(),
   // A note's words, or a photo's caption.
   text: z.string().max(SUPPORT_MESSAGE_LIMITS.textChars).optional(),
   status: supportMessageStatusSchema,
+  schedule: supportMessageScheduleSchema.optional(),
   screening: supportMessageScreeningSchema,
   // When the person first opened it to review.
   reviewedAt: timestampSchema.nullable().optional(),
@@ -186,4 +222,32 @@ export function reachedWhen(localHour: number): string {
   if (localHour >= 12 && localHour < 17) return "this afternoon";
   if (localHour >= 17 && localHour < 21) return "this evening";
   return "tonight";
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * The next time (epoch ms) a schedule delivers after `nowMs`, in the person's
+ * timezone; null for a one-off whose time has passed.
+ */
+export function nextScheduledDelivery(
+  schedule: Pick<SupportMessageSchedule, "kind" | "date" | "weekday" | "hour" | "minute">,
+  timezone: string,
+  nowMs: number,
+): number | null {
+  const time = `${pad(schedule.hour)}:${pad(schedule.minute)}:00`;
+  if (schedule.kind === "once") {
+    if (!schedule.date) return null;
+    const at = fromZonedTime(`${schedule.date}T${time}`, timezone).getTime();
+    return at > nowMs ? at : null;
+  }
+  if (schedule.weekday == null) return null;
+  const today = formatInTimeZone(new Date(nowMs), timezone, "yyyy-MM-dd");
+  for (let i = 0; i <= 7; i++) {
+    const date = new Date(Date.parse(`${today}T00:00:00Z`) + i * DAY_MS).toISOString().slice(0, 10);
+    if (new Date(`${date}T00:00:00Z`).getUTCDay() !== schedule.weekday) continue;
+    const at = fromZonedTime(`${date}T${time}`, timezone).getTime();
+    if (at > nowMs) return at;
+  }
+  return null;
 }

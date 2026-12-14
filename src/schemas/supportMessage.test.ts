@@ -2,6 +2,7 @@ import {
   SUPPORT_MESSAGE_LIMITS,
   SupportMessageCandidate,
   isPlayableSupportMessage,
+  nextScheduledDelivery,
   pickSupportMessage,
   reachedWhen,
   supportMessageSchema,
@@ -86,6 +87,28 @@ describe("supportMessageSchema", () => {
     expect(
       supportMessageSchema.safeParse({ ...noGroup, senderKind: "peer", format: "text", text: "hi" }).success,
     ).toBe(false);
+  });
+
+  it("accepts a video and a weekly schedule", () => {
+    const r = supportMessageSchema.safeParse({
+      ...base,
+      format: "video",
+      storagePath: "p",
+      durationSec: 40,
+      schedule: { kind: "weekly", weekday: 5, hour: 21, minute: 0 },
+    });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.schedule?.off).toBe(false);
+  });
+
+  it("rejects a one-off schedule without a date", () => {
+    const r = supportMessageSchema.safeParse({
+      ...base,
+      format: "text",
+      text: "hi",
+      schedule: { kind: "once", hour: 21, minute: 0 },
+    });
+    expect(r.success).toBe(false);
   });
 
   it("rejects an unknown status", () => {
@@ -183,5 +206,33 @@ describe("reachedWhen", () => {
     expect(reachedWhen(19)).toBe("this evening");
     expect(reachedWhen(23)).toBe("tonight");
     expect(reachedWhen(2)).toBe("tonight");
+  });
+});
+
+describe("nextScheduledDelivery", () => {
+  const tz = "America/Mexico_City"; // UTC-6, no DST
+  // Saturday 2026-12-12 15:00 local
+  const now = Date.parse("2026-12-12T21:00:00Z");
+
+  it("finds the next weekly slot in the person's timezone", () => {
+    // Friday 21:00 local → Fri 2026-12-18 03:00Z next day
+    expect(new Date(nextScheduledDelivery({ kind: "weekly", weekday: 5, hour: 21, minute: 0 }, tz, now)!).toISOString()).toBe(
+      "2026-12-19T03:00:00.000Z",
+    );
+    // Saturday later today
+    expect(new Date(nextScheduledDelivery({ kind: "weekly", weekday: 6, hour: 18, minute: 30 }, tz, now)!).toISOString()).toBe(
+      "2026-12-13T00:30:00.000Z",
+    );
+    // Saturday earlier today → next week
+    expect(new Date(nextScheduledDelivery({ kind: "weekly", weekday: 6, hour: 9, minute: 0 }, tz, now)!).toISOString()).toBe(
+      "2026-12-19T15:00:00.000Z",
+    );
+  });
+
+  it("gives a one-off its time, or null once it has passed", () => {
+    expect(new Date(nextScheduledDelivery({ kind: "once", date: "2026-12-14", hour: 8, minute: 0 }, tz, now)!).toISOString()).toBe(
+      "2026-12-14T14:00:00.000Z",
+    );
+    expect(nextScheduledDelivery({ kind: "once", date: "2026-12-12", hour: 8, minute: 0 }, tz, now)).toBeNull();
   });
 });
