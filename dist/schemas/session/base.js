@@ -154,6 +154,9 @@ exports.sessionBaseSchema = zod_1.z.object({
     completedPlanIds: zod_1.z.array(zod_1.z.string()).optional(),
     // ID of the active call log document (in users/{userId}/logs)
     activeCallLogId: zod_1.z.string().optional(),
+    // A message of support that played before this text chat opened
+    // (users/{userId}/supportMessages). Only which one: never its words.
+    supportMessageId: zod_1.z.string().optional(),
     // Coach guidance injected in real-time into a live voice session
     coachGuidanceItems: zod_1.z
         .array(zod_1.z.object({ id: zod_1.z.string(), text: zod_1.z.string(), sentAt: timestampSchema_1.timestampSchema }))

@@ -236,3 +236,11 @@ describe("nextScheduledDelivery", () => {
     expect(nextScheduledDelivery({ kind: "once", date: "2026-12-12", hour: 8, minute: 0 }, tz, now)).toBeNull();
   });
 });
+
+describe("a session that opened with a message of support", () => {
+  it("records which message played", () => {
+    const { sessionSchema } = require("./session");
+    const shape = (sessionSchema.options ?? [])[0]?.shape ?? sessionSchema.shape;
+    expect(Object.keys(shape)).toContain("supportMessageId");
+  });
+});

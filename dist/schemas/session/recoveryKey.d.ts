@@ -5408,6 +5408,7 @@ export declare const recoveryKeySessionSchema: z.ZodObject<{
     startedPlanIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     completedPlanIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     activeCallLogId: z.ZodOptional<z.ZodString>;
+    supportMessageId: z.ZodOptional<z.ZodString>;
     coachGuidanceItems: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         text: z.ZodString;
@@ -6137,6 +6138,7 @@ export declare const recoveryKeySessionSchema: z.ZodObject<{
     startedPlanIds?: string[] | undefined;
     completedPlanIds?: string[] | undefined;
     activeCallLogId?: string | undefined;
+    supportMessageId?: string | undefined;
     coachGuidanceItems?: {
         id: string;
         text: string;
@@ -6310,6 +6312,7 @@ export declare const recoveryKeySessionSchema: z.ZodObject<{
     startedPlanIds?: string[] | undefined;
     completedPlanIds?: string[] | undefined;
     activeCallLogId?: string | undefined;
+    supportMessageId?: string | undefined;
     coachGuidanceItems?: {
         id: string;
         text: string;
