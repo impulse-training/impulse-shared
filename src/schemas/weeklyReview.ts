@@ -10,6 +10,7 @@ import { timestampSchema } from "../utils/timestampSchema";
  * 1. Their week for the behavior they're working on, against the week before.
  * 2. One line from the coach.
  * 3. One decision.
+ * Below it, a running experiment on another behavior, with its own decision.
  */
 const urgeCountsSchema = z.object({
   caught: z.number(),
@@ -26,6 +27,32 @@ const urgeCountsSchema = z.object({
  */
 export const weeklyReviewDecisionIdSchema = z.enum(["keep", "adjust", "next", "drop", "extend", "start"]);
 export type WeeklyReviewDecisionId = z.infer<typeof weeklyReviewDecisionIdSchema>;
+
+const weeklyReviewDecisionSchema = z.object({
+  id: weeklyReviewDecisionIdSchema,
+  label: z.string(),
+});
+
+const weeklyReviewDecidedSchema = z.object({
+  id: weeklyReviewDecisionIdSchema,
+  at: timestampSchema,
+});
+
+/** An experiment as the review shows it. */
+export const weeklyReviewExperimentSchema = z.object({
+  strategyId: z.string(),
+  // The running trial, when there is one.
+  trialId: z.string().optional(),
+  title: z.string(),
+  // "Day 9 of 14", "Baseline, day 4 of 7", "Ended Dec 3".
+  progress: z.string().optional(),
+  // What it shows so far, in a sentence, when there is enough to say.
+  soFar: z.string().optional(),
+  // The trial's last day (yyyy-MM-dd), set when its verdict is due: the
+  // decisions are then the verdict.
+  endedOn: z.string().optional(),
+});
+export type WeeklyReviewExperiment = z.infer<typeof weeklyReviewExperimentSchema>;
 
 export const weeklyReviewSchema = z.object({
   weekOf: z.string(),
@@ -48,36 +75,23 @@ export const weeklyReviewSchema = z.object({
     })
     .optional(),
   // The experiment on this behavior, if one is running.
-  experiment: z
-    .object({
-      strategyId: z.string(),
-      // The running trial, when there is one.
-      trialId: z.string().optional(),
-      title: z.string(),
-      // "Day 9 of 14", "Baseline, day 4 of 7", "Ended Dec 3".
-      progress: z.string().optional(),
-      // What it shows so far, in a sentence, when there is enough to say.
-      soFar: z.string().optional(),
-      // The trial's last day (yyyy-MM-dd), set when its verdict is due: the
-      // decisions are then the verdict.
-      endedOn: z.string().optional(),
+  experiment: weeklyReviewExperimentSchema.optional(),
+  // A running experiment on another behavior (one the review is not about):
+  // a secondary section with its own decision, so it never stands in for the
+  // focus behavior's lines. Its decision does not close the review.
+  otherExperiment: weeklyReviewExperimentSchema
+    .extend({
+      behaviorId: z.string(),
+      behaviorName: z.string(),
+      decisions: z.array(weeklyReviewDecisionSchema),
+      decision: weeklyReviewDecidedSchema.optional(),
     })
     .optional(),
   // One or two sentences from the coach about the week.
   coachLine: z.string(),
   // The choices offered, in order (see weeklyReviewDecisionIdSchema).
-  decisions: z.array(
-    z.object({
-      id: weeklyReviewDecisionIdSchema,
-      label: z.string(),
-    }),
-  ),
-  decision: z
-    .object({
-      id: weeklyReviewDecisionIdSchema,
-      at: timestampSchema,
-    })
-    .optional(),
+  decisions: z.array(weeklyReviewDecisionSchema),
+  decision: weeklyReviewDecidedSchema.optional(),
   createdAt: timestampSchema.optional(),
   updatedAt: timestampSchema.optional(),
 });
