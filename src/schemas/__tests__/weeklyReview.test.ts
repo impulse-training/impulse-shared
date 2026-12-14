@@ -40,3 +40,38 @@ describe("weeklyReviewSchema", () => {
     expect(parsed.experiment).toMatchObject({ trialId: "t1", endedOn: "2026-12-03" });
   });
 });
+
+const review = { ...base, recaps: { done: 7, of: 7 }, decisions: [{ id: "next", label: "Pick something to try" }] };
+
+const other = {
+  strategyId: "kitchen",
+  trialId: "t1",
+  title: "Brush teeth after dinner",
+  progress: "Day 6 of 14",
+  behaviorId: "snacks",
+  behaviorName: "Late snacks",
+  decisions: [
+    { id: "keep", label: "Keep going" },
+    { id: "adjust", label: "Adjust it" },
+    { id: "drop", label: "Drop it" },
+  ],
+};
+
+describe("weeklyReviewSchema otherExperiment", () => {
+  it("keeps a running experiment on another behavior, with its own decisions", () => {
+    const parsed = weeklyReviewSchema.parse({ ...review, otherExperiment: other });
+    expect(parsed.otherExperiment).toEqual(other);
+  });
+
+  it("records its own decision apart from the review's", () => {
+    const at = new Date(0);
+    const parsed = weeklyReviewSchema.parse({ ...review, otherExperiment: { ...other, decision: { id: "drop", at } } });
+    expect(parsed.otherExperiment?.decision?.id).toBe("drop");
+    expect(parsed.decision).toBeUndefined();
+  });
+
+  it("names the behavior it is on", () => {
+    const { behaviorName: _omit, ...unnamed } = other;
+    expect(weeklyReviewSchema.safeParse({ ...review, otherExperiment: unnamed }).success).toBe(false);
+  });
+});
