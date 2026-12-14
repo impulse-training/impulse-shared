@@ -17,8 +17,8 @@ describe("guessBehaviorColor", () => {
         expect(color).toBe(behaviorColors_1.BEHAVIOR_COLOR_OPTIONS[1]); // ORANGE
     });
     it("wraps around if all preferred colors before it are taken", () => {
-        const allButPink = behaviorColors_1.BEHAVIOR_COLOR_OPTIONS.slice(0, -1);
-        const color = (0, behaviorColors_1.guessBehaviorColor)("Pornography", 0, allButPink);
+        const allButLast = behaviorColors_1.BEHAVIOR_COLOR_OPTIONS.slice(0, -1);
+        const color = (0, behaviorColors_1.guessBehaviorColor)("Pornography", 0, allButLast);
         expect(color).toBe(behaviorColors_1.BEHAVIOR_COLOR_OPTIONS[behaviorColors_1.BEHAVIOR_COLOR_OPTIONS.length - 1]);
     });
     it("falls back to the guessed color if every color is taken", () => {
@@ -34,6 +34,16 @@ describe("guessBehaviorColor", () => {
         const usedColor = behaviorColors_1.BEHAVIOR_COLOR_OPTIONS[0];
         const color = (0, behaviorColors_1.guessBehaviorColor)("Some Unknown Behavior", 0, [usedColor]);
         expect(color).not.toBe(usedColor);
+    });
+});
+describe("BEHAVIOR_COLOR_OPTIONS", () => {
+    it("offers no magenta: beside red it reads as the same dot", () => {
+        expect(behaviorColors_1.BEHAVIOR_COLOR_OPTIONS).not.toContain("#BE185D");
+    });
+    it("guesses only colours the palette offers", () => {
+        for (const name of ["Hair pulling", "Skin picking", "Nail biting", "Instagram"]) {
+            expect(behaviorColors_1.BEHAVIOR_COLOR_OPTIONS).toContain((0, behaviorColors_1.guessBehaviorColor)(name));
+        }
     });
 });
 describe("behaviorDisplayName", () => {

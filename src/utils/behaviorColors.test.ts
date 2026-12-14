@@ -24,8 +24,8 @@ describe("guessBehaviorColor", () => {
   });
 
   it("wraps around if all preferred colors before it are taken", () => {
-    const allButPink = BEHAVIOR_COLOR_OPTIONS.slice(0, -1);
-    const color = guessBehaviorColor("Pornography", 0, allButPink);
+    const allButLast = BEHAVIOR_COLOR_OPTIONS.slice(0, -1);
+    const color = guessBehaviorColor("Pornography", 0, allButLast);
     expect(color).toBe(BEHAVIOR_COLOR_OPTIONS[BEHAVIOR_COLOR_OPTIONS.length - 1]);
   });
 
@@ -44,6 +44,18 @@ describe("guessBehaviorColor", () => {
     const usedColor = BEHAVIOR_COLOR_OPTIONS[0];
     const color = guessBehaviorColor("Some Unknown Behavior", 0, [usedColor]);
     expect(color).not.toBe(usedColor);
+  });
+});
+
+describe("BEHAVIOR_COLOR_OPTIONS", () => {
+  it("offers no magenta: beside red it reads as the same dot", () => {
+    expect(BEHAVIOR_COLOR_OPTIONS).not.toContain("#BE185D");
+  });
+
+  it("guesses only colours the palette offers", () => {
+    for (const name of ["Hair pulling", "Skin picking", "Nail biting", "Instagram"]) {
+      expect(BEHAVIOR_COLOR_OPTIONS).toContain(guessBehaviorColor(name));
+    }
   });
 });
 
