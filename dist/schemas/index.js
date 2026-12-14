@@ -95,3 +95,4 @@ __exportStar(require("./userTimezones"), exports);
 __exportStar(require("./voiceEngine"), exports);
 var question_1 = require("./tactic/step/question");
 Object.defineProperty(exports, "isQuestionStepMode", { enumerable: true, get: function () { return question_1.isQuestionStepMode; } });
+__exportStar(require("./lifeMemory"), exports);
