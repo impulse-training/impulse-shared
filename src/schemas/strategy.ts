@@ -415,6 +415,13 @@ export const strategySchema = z.object({
    * strategy covers one or more behaviors and runs one trial at a time.
    */
   phase: strategyPhaseSchema.optional(),
+  /**
+   * Standing rules rather than a test: for a behavior the user holds steady
+   * or that comes rarely, a window would almost always end with nothing to
+   * judge. Started with no end date; the recap after each occurrence asks
+   * how the rules held (see openEndedReviewDate).
+   */
+  openEnded: z.literal(true).optional(),
   /** The comparison window: from the start of tracking until the first trial. */
   baseline: z
     .object({
@@ -536,7 +543,11 @@ export const strategyTrialSchema = z
       sessionId: z.string().optional(),
     }),
     /** The window the idea suggests, from how often the behavior happens. */
-    proposedWindowDays: windowDaysSchema,
+    proposedWindowDays: windowDaysSchema.optional(),
+    /** Runs with no window until changed; reviewed after each occurrence. */
+    openEnded: z.literal(true).optional(),
+    /** Open-ended: the last day already reviewed in a recap. */
+    reviewedThroughDateString: z.string().optional(),
     startedAt: timestampSchema.optional(),
     /** The first day of the trial, in the user's calendar. */
     startDateString: z.string().optional(),
@@ -578,8 +589,12 @@ export const strategyTrialSchema = z
     createdAt: timestampSchema,
     updatedAt: timestampSchema,
   })
-  .refine((t) => t.status === "idea" || t.status === "declined" || (t.startedAt && t.startDateString && t.windowDays), {
-    message: "A started trial needs startedAt, startDateString and windowDays",
+  .refine(
+    (t) => t.status === "idea" || t.status === "declined" || (t.startedAt && t.startDateString && (t.windowDays || t.openEnded)),
+    { message: "A started trial needs startedAt, startDateString and windowDays (or openEnded)" },
+  )
+  .refine((t) => t.status !== "idea" || t.proposedWindowDays || t.openEnded, {
+    message: "An idea needs proposedWindowDays (or openEnded)",
   })
   .refine((t) => t.status !== "decided" || t.verdict, {
     message: "A decided trial needs a verdict",
@@ -1142,6 +1157,52 @@ const daysBetween = (from: string, to: string): number =>
 
 type TrialClock = { startDateString: string; windowDays: number; extendedDays?: number };
 
+/** An open-ended trial: no end, reviewed after each occurrence. */
+export type OpenClock = { startDateString: string; openEnded: true; reviewedThroughDateString?: string };
+
+export const isOpenEndedClock = (t: TrialClock | OpenClock): t is OpenClock => "openEnded" in t && t.openEnded === true;
+
+/**
+ * The day an open-ended trial's review is due for: the first day the
+ * behavior happened after what's already reviewed (from the start on), up to
+ * today. Null when nothing has happened since.
+ */
+export const openEndedReviewDate = (
+  t: OpenClock,
+  occurrenceDateStrings: string[],
+  todayDateString: string,
+): string | null => {
+  const from = t.reviewedThroughDateString;
+  const due = occurrenceDateStrings
+    .filter((d) => d >= t.startDateString && (!from || d > from) && d <= todayDateString)
+    .sort();
+  return due[0] ?? null;
+};
+
+/** How far back runsOpenEnded looks, and the history it needs to call a behavior rare. */
+export const OPEN_ENDED_LOOKBACK_DAYS = 56;
+export const OPEN_ENDED_MIN_TRACKED_DAYS = 28;
+
+/**
+ * Whether a strategy for these behaviors runs as standing rules rather than a
+ * windowed trial: every behavior is held steady (maintenance) or comes less
+ * than once a week over enough history. One frequent behavior keeps the
+ * window, since it gives the trial something to judge; too little history is
+ * not evidence of rarity.
+ */
+export const runsOpenEnded = (
+  behaviors: { changeStage?: string | null; occurrenceDays?: number; trackedDays?: number }[],
+): boolean =>
+  behaviors.length > 0 &&
+  behaviors.every(
+    (b) =>
+      b.changeStage === "maintenance" ||
+      (b.trackedDays !== undefined &&
+        b.occurrenceDays !== undefined &&
+        b.trackedDays >= OPEN_ENDED_MIN_TRACKED_DAYS &&
+        (b.occurrenceDays / b.trackedDays) * 7 < 1),
+  );
+
 /** The trial's last day, extensions included. */
 export const trialEndDateString = (t: TrialClock): string =>
   addDays(t.startDateString, t.windowDays + (t.extendedDays ?? 0) - 1);
@@ -1153,8 +1214,9 @@ export const TRIAL_EXTENSION_DAYS = 7;
  * Whether "run 7 more" is still on offer: a trial runs to at most twice its
  * window, so slipped days can be made up but it always ends.
  */
-export const trialCanExtend = (t: { windowDays?: number; extendedDays?: number }): boolean =>
-  t.windowDays !== undefined && (t.extendedDays ?? 0) + TRIAL_EXTENSION_DAYS <= t.windowDays;
+export const trialCanExtend = (t: { windowDays?: number; extendedDays?: number; openEnded?: boolean }): boolean =>
+  t.openEnded === true ||
+  (t.windowDays !== undefined && (t.extendedDays ?? 0) + TRIAL_EXTENSION_DAYS <= t.windowDays);
 
 /** "Day N": 1 on the first day. */
 export const trialDayNumber = (t: Pick<TrialClock, "startDateString">, todayDateString: string): number =>
@@ -1189,7 +1251,7 @@ export function trialBoundaries(strategy: Pick<Strategy, "items">, trial: Pick<S
  * experiment.
  */
 export function trialDayOutcomes(input: {
-  trial: TrialClock;
+  trial: TrialClock | OpenClock;
   boundaries: { item: Pick<StrategyItem, "id">; binding: BoundaryBinding }[];
   days: Pick<StrategyDay, "dateString" | "boundaries">[];
   /** dateString -> behavior ids with any log that day. */
@@ -1199,9 +1261,19 @@ export function trialDayOutcomes(input: {
   const { trial, boundaries, todayDateString } = input;
   if (boundaries.length === 0) return null;
   const answers = new Map(input.days.map((d) => [d.dateString, d.boundaries]));
-  const end = trialEndDateString(trial) < todayDateString ? trialEndDateString(trial) : todayDateString;
+  // Open-ended: no end, and only the days since the last review count.
+  const first = isOpenEndedClock(trial)
+    ? trial.reviewedThroughDateString && trial.reviewedThroughDateString >= trial.startDateString
+      ? addDays(trial.reviewedThroughDateString, 1)
+      : trial.startDateString
+    : trial.startDateString;
+  const end = isOpenEndedClock(trial)
+    ? todayDateString
+    : trialEndDateString(trial) < todayDateString
+      ? trialEndDateString(trial)
+      : todayDateString;
   const out: TrialDay[] = [];
-  for (let date = trial.startDateString; date <= end; date = addDays(date, 1)) {
+  for (let date = first; date <= end; date = addDays(date, 1)) {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     const answered = answers.get(date) ?? {};
     const logged = input.loggedBehaviorIds[date] ?? [];

@@ -101,6 +101,14 @@ exports.userDataSchema = zod_1.z.object({
     // that act on a user's day. Absent means a full account; "Start your own"
     // removes it.
     accountType: zod_1.z.enum(["full", "supporter"]).optional(),
+    // Weekly boards (see board.ts): whether they joined, and where they are.
+    board: zod_1.z
+        .object({
+        optedIn: zod_1.z.boolean(),
+        boardId: zod_1.z.string().optional(),
+        level: zod_1.z.number().optional(),
+    })
+        .optional(),
     // Notification settings
     notificationsEnabled: zod_1.z.boolean().default(true),
     notifyOnSignUp: zod_1.z.boolean().optional(),
