@@ -8,6 +8,8 @@ const COLORS = {
   GREEN: "#16A34A",
   BLUE: "#1D4ED8",
   PURPLE: "#7C5CFC",
+  // Out of the palette since 2026-12-14: next to red it reads as the same
+  // dot. Kept here so behaviors that already have it still get a colour word.
   PINK: "#BE185D",
 } as const;
 
@@ -18,7 +20,6 @@ export const BEHAVIOR_COLOR_OPTIONS = [
   COLORS.GREEN,
   COLORS.BLUE,
   COLORS.PURPLE,
-  COLORS.PINK,
 ];
 
 const NAME_TO_COLOR: Record<string, string> = {
@@ -39,9 +40,9 @@ const NAME_TO_COLOR: Record<string, string> = {
   coffee: COLORS.BROWN,
   caffeine: COLORS.BROWN,
   // BFRBs
-  "hair pulling": COLORS.PINK,
-  "skin picking": COLORS.PINK,
-  "nail biting": COLORS.PINK,
+  "hair pulling": COLORS.PURPLE,
+  "skin picking": COLORS.PURPLE,
+  "nail biting": COLORS.PURPLE,
   // Avoidance
   procrastination: COLORS.ORANGE,
   "compulsive cleaning": COLORS.GREEN,
@@ -64,7 +65,7 @@ const NAME_TO_COLOR: Record<string, string> = {
   // Common custom names
   twitter: COLORS.BLUE,
   "twitter/videos": COLORS.ORANGE,
-  instagram: COLORS.PINK,
+  instagram: COLORS.BLUE,
   tiktok: COLORS.BLUE,
   reddit: COLORS.ORANGE,
   weed: COLORS.GREEN,
