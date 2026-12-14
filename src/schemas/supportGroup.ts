@@ -41,6 +41,15 @@ export const supportGroupMemberSchema = z.object({
   // The name the others in the group see: what the person asked to be
   // called, or the name a supporter gave.
   displayName: z.string().max(40).optional(),
+  // A supporter's prompts to leave a message of support (see supportMessage):
+  // the one reminder when they have sent nothing, and the occasional nudge to
+  // record a fresh one.
+  messagePrompts: z
+    .object({
+      remindedAt: timestampSchema.optional(),
+      freshPromptAt: timestampSchema.optional(),
+    })
+    .optional(),
 });
 
 // Support Group Type
@@ -103,6 +112,14 @@ export const supportGroupSchema = z.object({
   // The last day (the person's yyyy-MM-dd) supporters were told no recap
   // had come in by recap time, so it is told once.
   lastMissNoticeDate: z.string().optional(),
+  // "supporters" groups: messages of support (see supportMessage). Off as a
+  // whole, or per supporter (senderIds, including WhatsApp "wa_" senders).
+  supportMessages: z
+    .object({
+      enabled: z.boolean().default(true),
+      offSenderIds: z.array(z.string()).default([]),
+    })
+    .optional(),
   // Whether this group is open for new members to join
   isOpen: z.boolean().optional(),
   // Maximum number of members for this group
