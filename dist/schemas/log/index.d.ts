@@ -27451,6 +27451,8 @@ export declare const logSchemas: {
                 } | undefined;
             }>>;
             canExtend: z.ZodOptional<z.ZodBoolean>;
+            openEnded: z.ZodOptional<z.ZodLiteral<true>>;
+            occurredOn: z.ZodOptional<z.ZodString>;
             answer: z.ZodOptional<z.ZodEnum<["keep", "adjust", "drop", "extend"]>>;
             answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
         }, "strip", z.ZodTypeAny, {
@@ -27460,6 +27462,7 @@ export declare const logSchemas: {
             trialId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
             answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+            openEnded?: true | undefined;
             comparison?: {
                 behaviors: {
                     behaviorId: string;
@@ -27491,6 +27494,7 @@ export declare const logSchemas: {
                 } | undefined;
             } | undefined;
             canExtend?: boolean | undefined;
+            occurredOn?: string | undefined;
         }, {
             title: string;
             targetDateString: string;
@@ -27498,6 +27502,7 @@ export declare const logSchemas: {
             trialId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
             answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+            openEnded?: true | undefined;
             comparison?: {
                 behaviors: {
                     behaviorId: string;
@@ -27529,6 +27534,7 @@ export declare const logSchemas: {
                 } | undefined;
             } | undefined;
             canExtend?: boolean | undefined;
+            occurredOn?: string | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
         createdAt: import("../../types").Timestamp;
@@ -27546,6 +27552,7 @@ export declare const logSchemas: {
             trialId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
             answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+            openEnded?: true | undefined;
             comparison?: {
                 behaviors: {
                     behaviorId: string;
@@ -27577,6 +27584,7 @@ export declare const logSchemas: {
                 } | undefined;
             } | undefined;
             canExtend?: boolean | undefined;
+            occurredOn?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -27599,6 +27607,7 @@ export declare const logSchemas: {
             trialId: string;
             answeredAt?: import("../../types").Timestamp | undefined;
             answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+            openEnded?: true | undefined;
             comparison?: {
                 behaviors: {
                     behaviorId: string;
@@ -27630,6 +27639,7 @@ export declare const logSchemas: {
                 } | undefined;
             } | undefined;
             canExtend?: boolean | undefined;
+            occurredOn?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -58352,6 +58362,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             } | undefined;
         }>>;
         canExtend: z.ZodOptional<z.ZodBoolean>;
+        openEnded: z.ZodOptional<z.ZodLiteral<true>>;
+        occurredOn: z.ZodOptional<z.ZodString>;
         answer: z.ZodOptional<z.ZodEnum<["keep", "adjust", "drop", "extend"]>>;
         answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     }, "strip", z.ZodTypeAny, {
@@ -58361,6 +58373,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         trialId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
         answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+        openEnded?: true | undefined;
         comparison?: {
             behaviors: {
                 behaviorId: string;
@@ -58392,6 +58405,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             } | undefined;
         } | undefined;
         canExtend?: boolean | undefined;
+        occurredOn?: string | undefined;
     }, {
         title: string;
         targetDateString: string;
@@ -58399,6 +58413,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         trialId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
         answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+        openEnded?: true | undefined;
         comparison?: {
             behaviors: {
                 behaviorId: string;
@@ -58430,6 +58445,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             } | undefined;
         } | undefined;
         canExtend?: boolean | undefined;
+        occurredOn?: string | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -58447,6 +58463,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         trialId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
         answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+        openEnded?: true | undefined;
         comparison?: {
             behaviors: {
                 behaviorId: string;
@@ -58478,6 +58495,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             } | undefined;
         } | undefined;
         canExtend?: boolean | undefined;
+        occurredOn?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -58500,6 +58518,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         trialId: string;
         answeredAt?: import("../../types").Timestamp | undefined;
         answer?: "extend" | "keep" | "adjust" | "drop" | undefined;
+        openEnded?: true | undefined;
         comparison?: {
             behaviors: {
                 behaviorId: string;
@@ -58531,6 +58550,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             } | undefined;
         } | undefined;
         canExtend?: boolean | undefined;
+        occurredOn?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;

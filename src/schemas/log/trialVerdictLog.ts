@@ -19,6 +19,10 @@ export const trialVerdictLogSchema = logBaseSchema.extend({
     comparison: trialComparisonSchema.optional(),
     /** "Run 7 more" is offered: the trial has not reached twice its window. */
     canExtend: z.boolean().optional(),
+    /** Standing rules: asked after an occurrence, not at a window's end. */
+    openEnded: z.literal(true).optional(),
+    /** Open-ended: the day it came up, the first not yet reviewed. */
+    occurredOn: z.string().optional(),
     answer: trialDecisionSchema.optional(),
     answeredAt: timestampSchema.optional(),
   }),
