@@ -43,6 +43,9 @@ export const MODEL_PRICES: Record<string, ModelPrice> = {
   // 272K input tokens the whole request costs 2x input/cache and 1.5x output;
   // nothing here sends that much.
   "gpt-6.1-terra": { input: 1, cachedInput: 0.05, output: 5, source: PRICING_PAGE },
+  // Third-party listings (OpenRouter, pricepertoken), 2026-12-14; OpenAI's
+  // pricing page did not list it when checked.
+  "gpt-5.6-luna": { input: 0.2, cachedInput: 0.02, output: 1.2, source: PRICING_PAGE },
   "gpt-5.4": { input: 2.5, cachedInput: 0.25, output: 15, source: PRICING_PAGE },
   "gpt-5.4-mini": { input: 0.75, cachedInput: 0.075, output: 4.5, source: PRICING_PAGE },
   "gpt-4.1-mini": { input: 0.4, cachedInput: 0.1, output: 1.6, source: PRICING_PAGE },
