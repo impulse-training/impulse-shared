@@ -39,6 +39,10 @@ export interface RealtimeModelPrice {
 }
 
 export const MODEL_PRICES: Record<string, ModelPrice> = {
+  // https://openai.com/index/introducing-gpt-6-1-terra/ (2026-12-14). Above
+  // 272K input tokens the whole request costs 2x input/cache and 1.5x output;
+  // nothing here sends that much.
+  "gpt-6.1-terra": { input: 1, cachedInput: 0.05, output: 5, source: PRICING_PAGE },
   "gpt-5.4": { input: 2.5, cachedInput: 0.25, output: 15, source: PRICING_PAGE },
   "gpt-5.4-mini": { input: 0.75, cachedInput: 0.075, output: 4.5, source: PRICING_PAGE },
   "gpt-4.1-mini": { input: 0.4, cachedInput: 0.1, output: 1.6, source: PRICING_PAGE },
