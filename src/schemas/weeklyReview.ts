@@ -17,7 +17,14 @@ const urgeCountsSchema = z.object({
   acted: z.number(),
 });
 
-export const weeklyReviewDecisionIdSchema = z.enum(["keep", "adjust", "next"]);
+/**
+ * keep / adjust / next: the everyday choices ("Keep going", "Adjust it",
+ * "Try the next idea" / "Pick something to try", "Not this week").
+ * When the experiment's window has ended, keep / adjust / extend / drop are
+ * its verdict (the same TrialDecision the verdict card records).
+ * start: a baseline that has run its week drafts its first experiment.
+ */
+export const weeklyReviewDecisionIdSchema = z.enum(["keep", "adjust", "next", "drop", "extend", "start"]);
 export type WeeklyReviewDecisionId = z.infer<typeof weeklyReviewDecisionIdSchema>;
 
 export const weeklyReviewSchema = z.object({
@@ -29,27 +36,36 @@ export const weeklyReviewSchema = z.object({
   recaps: z.object({ done: z.number(), of: z.number() }),
   // Urges the person reported this week (moments), and the week before.
   urges: urgeCountsSchema.extend({ previous: urgeCountsSchema.optional() }),
-  // The behavior's total this week and last, in its own unit ("1h 20m", "3 cups").
+  // The behavior's total this week and last, in its own unit ("1h 20m", "3 cups"),
+  // over days with a confirmed recap only. When the two weeks cover a different
+  // number of recorded days, each string says so ("1h 5m in 2 days").
   totals: z
     .object({
       thisWeek: z.string(),
       lastWeek: z.string().optional(),
+      // Recorded (confirmed) days behind each total.
+      days: z.object({ thisWeek: z.number(), lastWeek: z.number().optional() }).optional(),
     })
     .optional(),
   // The experiment on this behavior, if one is running.
   experiment: z
     .object({
       strategyId: z.string(),
+      // The running trial, when there is one.
+      trialId: z.string().optional(),
       title: z.string(),
-      // "Day 9 of 14", "Baseline, day 4 of 7".
+      // "Day 9 of 14", "Baseline, day 4 of 7", "Ended Dec 3".
       progress: z.string().optional(),
       // What it shows so far, in a sentence, when there is enough to say.
       soFar: z.string().optional(),
+      // The trial's last day (yyyy-MM-dd), set when its verdict is due: the
+      // decisions are then the verdict.
+      endedOn: z.string().optional(),
     })
     .optional(),
   // One or two sentences from the coach about the week.
   coachLine: z.string(),
-  // The choices offered (keep going, adjust, try the next idea), in order.
+  // The choices offered, in order (see weeklyReviewDecisionIdSchema).
   decisions: z.array(
     z.object({
       id: weeklyReviewDecisionIdSchema,
