@@ -172,6 +172,10 @@ export const sessionBaseSchema = z.object({
   // ID of the active call log document (in users/{userId}/logs)
   activeCallLogId: z.string().optional(),
 
+  // A message of support that played before this text chat opened
+  // (users/{userId}/supportMessages). Only which one: never its words.
+  supportMessageId: z.string().optional(),
+
   // Coach guidance injected in real-time into a live voice session
   coachGuidanceItems: z
     .array(z.object({ id: z.string(), text: z.string(), sentAt: timestampSchema }))
