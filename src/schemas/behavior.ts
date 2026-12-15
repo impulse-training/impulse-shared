@@ -492,6 +492,17 @@ export const behaviorSchema = behaviorTemplateBase
     // behavior with an eliminate goal. Absent means ask; only an explicit
     // false turns it off (the server then counts the day from midnight).
     askRecapFirstLast: z.boolean().optional(),
+    // Monitor only: something they are wary of and want the coach to know
+    // about, without a target. Monitor, reduce and eliminate are the three
+    // stances; a behavior is never something to build. A monitored behavior
+    // has no goal, so no streak and no clean-day framing ("28 days free" is
+    // wrong for an occasional drink with friends). The daily recap leaves it
+    // out unless it was logged; a day without a log is no data, not a clean
+    // day. Read through `behaviorIsMonitorOnly`.
+    monitorOnly: z.boolean().optional(),
+    // For a monitored behavior: ask about it once a week, in the weekly
+    // review, instead of never. Ignored unless monitorOnly.
+    weeklyCheckIn: z.boolean().optional(),
     // Stage of Change for this behavior (Transtheoretical Model). Gates which
     // reflective recap questions are surfaced. Absent = unknown → no stage
     // gating applied. Seeded by onboarding, editable by the user, and kept
