@@ -32,6 +32,12 @@ export const sessionBaseSchema = z.object({
   type: sessionTypeSchema.default("general"),
   title: z.string(),
   behaviorIds: z.array(z.string()).optional(),
+  /**
+   * The urge this conversation is about (users/{uid}/moments/{id}), set by the
+   * server once it has found or opened one. A conversation is not the moment:
+   * several can share one, and most have none.
+   */
+  momentId: z.string().optional(),
   date: timestampSchema,
   dateString: z.string(),
   userId: z.string(),
@@ -82,6 +88,13 @@ export const sessionBaseSchema = z.object({
    * session look freshly active and re-enqueue itself forever.
    */
   summarizeClaimedAt: timestampSchema.optional(),
+  /**
+   * The after-session sweeps (functions `sessionSweeps`) still to run against
+   * the current summary. Set to every sweep that applies when a summary is
+   * written; each one removes its name when it finishes, so a retried task
+   * runs only the sweeps that failed. Never written alongside `updatedAt`.
+   */
+  sweepsOwed: z.array(z.string()).optional(),
   reflectRequestedAt: timestampSchema.optional(),
 
   // Where the session was created from. "ring": a press on a wearable button
@@ -158,6 +171,10 @@ export const sessionBaseSchema = z.object({
 
   // ID of the active call log document (in users/{userId}/logs)
   activeCallLogId: z.string().optional(),
+
+  // A message of support that played before this text chat opened
+  // (users/{userId}/supportMessages). Only which one: never its words.
+  supportMessageId: z.string().optional(),
 
   // Coach guidance injected in real-time into a live voice session
   coachGuidanceItems: z

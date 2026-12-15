@@ -96,6 +96,19 @@ exports.userDataSchema = zod_1.z.object({
     createdViaSimulator: zod_1.z.boolean().optional(),
     // User role
     role: zod_1.z.enum(["user", "coach", "support"]).default("user"),
+    // "supporter": signed up only to follow someone's recaps. No behaviors,
+    // coach or experiment; left out of user metrics, outreach and the jobs
+    // that act on a user's day. Absent means a full account; "Start your own"
+    // removes it.
+    accountType: zod_1.z.enum(["full", "supporter"]).optional(),
+    // Weekly boards (see board.ts): whether they joined, and where they are.
+    board: zod_1.z
+        .object({
+        optedIn: zod_1.z.boolean(),
+        boardId: zod_1.z.string().optional(),
+        level: zod_1.z.number().optional(),
+    })
+        .optional(),
     // Notification settings
     notificationsEnabled: zod_1.z.boolean().default(true),
     notifyOnSignUp: zod_1.z.boolean().optional(),

@@ -188,6 +188,14 @@ export const impulseSessionSchema = sessionBaseSchema.extend({
    * stays out of catch-rate and the day's impulse tally.
    */
   retrospective: z.boolean().optional(),
+  /**
+   * How a call made from this session helps. "accompany": the coach does the
+   * next small thing with the user, one step at a time, and has no tactic
+   * offer tools. Absent: the coach offers tactics from the library. Stamped
+   * when the call is prepared, so the prompt and the tools agree for the whole
+   * session and the two styles can be compared afterwards.
+   */
+  callStyle: z.enum(["accompany"]).optional(),
   /** The behavior log a retrospective moment was recorded for. */
   sourceLogId: z.string().optional(),
 });

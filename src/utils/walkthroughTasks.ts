@@ -63,6 +63,10 @@ export const WALKTHROUGH_EXCLUDED_TASK_TYPES: ReadonlySet<string> = new Set([
   "propose_goal",
   // Recap-only confirm card, raised by streak recomputes.
   "propose_change_stage",
+  // A slip's guard on the rest of that day, carried by that day's calls. It
+  // outlives the day as an open task until the next slip, and surfaced as
+  // "1 thing to work through" days later (2026-12-13).
+  "protect_next_window",
 ]);
 
 /**

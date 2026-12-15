@@ -91,6 +91,20 @@ export declare const userDataSchema: z.ZodObject<{
     llmProvider: z.ZodOptional<z.ZodEnum<["openai", "anthropic"]>>;
     createdViaSimulator: z.ZodOptional<z.ZodBoolean>;
     role: z.ZodDefault<z.ZodEnum<["user", "coach", "support"]>>;
+    accountType: z.ZodOptional<z.ZodEnum<["full", "supporter"]>>;
+    board: z.ZodOptional<z.ZodObject<{
+        optedIn: z.ZodBoolean;
+        boardId: z.ZodOptional<z.ZodString>;
+        level: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        optedIn: boolean;
+        level?: number | undefined;
+        boardId?: string | undefined;
+    }, {
+        optedIn: boolean;
+        level?: number | undefined;
+        boardId?: string | undefined;
+    }>>;
     notificationsEnabled: z.ZodDefault<z.ZodBoolean>;
     notifyOnSignUp: z.ZodOptional<z.ZodBoolean>;
     notifyOnCoachingApplication: z.ZodOptional<z.ZodBoolean>;
@@ -294,7 +308,7 @@ export declare const userDataSchema: z.ZodObject<{
         notifyOnReturn: boolean;
         armedAt: import("../types").Timestamp;
     }>>;
-    latestSupportGroupMessages: z.ZodOptional<z.ZodRecord<z.ZodEnum<["system", "social", "coach", "onboarding", "alignment"]>, z.ZodObject<{
+    latestSupportGroupMessages: z.ZodOptional<z.ZodRecord<z.ZodEnum<["system", "social", "coach", "onboarding", "supporters", "alignment"]>, z.ZodObject<{
         senderId: z.ZodString;
         message: z.ZodString;
         sentAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
@@ -459,6 +473,7 @@ export declare const userDataSchema: z.ZodObject<{
             prompt?: string | undefined;
         } | undefined;
     } | undefined;
+    pseudonym?: string | undefined;
     lastActive?: import("../types").Timestamp | undefined;
     lastLogin?: import("../types").Timestamp | undefined;
     lastVisit?: import("../types").Timestamp | undefined;
@@ -476,6 +491,12 @@ export declare const userDataSchema: z.ZodObject<{
     } | undefined;
     llmProvider?: "openai" | "anthropic" | undefined;
     createdViaSimulator?: boolean | undefined;
+    accountType?: "full" | "supporter" | undefined;
+    board?: {
+        optedIn: boolean;
+        level?: number | undefined;
+        boardId?: string | undefined;
+    } | undefined;
     notifyOnSignUp?: boolean | undefined;
     notifyOnCoachingApplication?: boolean | undefined;
     tacticPreferences?: {
@@ -518,7 +539,7 @@ export declare const userDataSchema: z.ZodObject<{
         notifyOnReturn: boolean;
         armedAt: import("../types").Timestamp;
     } | undefined;
-    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social", {
+    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social" | "supporters", {
         message: string;
         sentAt: import("../types").Timestamp;
         senderId: string;
@@ -554,7 +575,6 @@ export declare const userDataSchema: z.ZodObject<{
         endTime: string;
     }[] | undefined;
     concurrentUserAccountIds?: string[] | undefined;
-    pseudonym?: string | undefined;
     onboardingCompleted?: boolean | undefined;
     coachInstructions?: string | undefined;
     ongoingSupport?: {
@@ -601,6 +621,7 @@ export declare const userDataSchema: z.ZodObject<{
     } | undefined;
     theme?: "system" | "light" | "dark" | undefined;
     notificationsEnabled?: boolean | undefined;
+    pseudonym?: string | undefined;
     lastActive?: import("../types").Timestamp | undefined;
     lastLogin?: import("../types").Timestamp | undefined;
     lastVisit?: import("../types").Timestamp | undefined;
@@ -619,6 +640,12 @@ export declare const userDataSchema: z.ZodObject<{
     defaultSessionMode?: "text" | "voice" | undefined;
     llmProvider?: "openai" | "anthropic" | undefined;
     createdViaSimulator?: boolean | undefined;
+    accountType?: "full" | "supporter" | undefined;
+    board?: {
+        optedIn: boolean;
+        level?: number | undefined;
+        boardId?: string | undefined;
+    } | undefined;
     notifyOnSignUp?: boolean | undefined;
     notifyOnCoachingApplication?: boolean | undefined;
     expoPushToken?: string | null | undefined;
@@ -669,7 +696,7 @@ export declare const userDataSchema: z.ZodObject<{
         notifyOnReturn: boolean;
         armedAt: import("../types").Timestamp;
     } | undefined;
-    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social", {
+    latestSupportGroupMessages?: Partial<Record<"system" | "onboarding" | "coach" | "alignment" | "social" | "supporters", {
         message: string;
         sentAt: import("../types").Timestamp;
         senderId: string;
@@ -705,7 +732,6 @@ export declare const userDataSchema: z.ZodObject<{
         endTime: string;
     }[] | undefined;
     concurrentUserAccountIds?: string[] | undefined;
-    pseudonym?: string | undefined;
     onboardingCompleted?: boolean | undefined;
     coachInstructions?: string | undefined;
     ongoingSupport?: {
