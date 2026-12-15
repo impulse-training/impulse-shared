@@ -128,6 +128,10 @@ import {
   maskBehaviorProposalLogSchema,
 } from "./maskBehaviorProposalLog";
 import {
+  BehaviorLogProposalLog,
+  behaviorLogProposalLogSchema,
+} from "./behaviorLogProposalLog";
+import {
   ShortcutSetupIntroLog,
   shortcutSetupIntroLogSchema,
 } from "./shortcutSetupIntroLog";
@@ -207,6 +211,7 @@ export const logSchemas = {
   photo: photoLogSchema,
   merge_behaviors_proposal: mergeBehaviorsProposalLogSchema,
   mask_behavior_proposal: maskBehaviorProposalLogSchema,
+  behavior_log_proposal: behaviorLogProposalLogSchema,
   shortcut_setup_intro: shortcutSetupIntroLogSchema,
   tactic_suggestions: tacticSuggestionsLogSchema,
   coach_booking_prompt: coachBookingPromptLogSchema,
@@ -265,6 +270,7 @@ export type Log =
   | PhotoLog
   | MergeBehaviorsProposalLog
   | MaskBehaviorProposalLog
+  | BehaviorLogProposalLog
   | ShortcutSetupIntroLog
   | TacticSuggestionsLog
   | CoachBookingPromptLog
@@ -318,6 +324,7 @@ export * from "./imageLog";
 export * from "./photoLog";
 export * from "./mergeBehaviorsProposalLog";
 export * from "./maskBehaviorProposalLog";
+export * from "./behaviorLogProposalLog";
 export * from "./shortcutSetupIntroLog";
 export * from "./tacticSuggestionsLog";
 export * from "./coachBookingPromptLog";
@@ -373,6 +380,7 @@ export const logSchema = z.discriminatedUnion("type", [
   photoLogSchema,
   mergeBehaviorsProposalLogSchema,
   maskBehaviorProposalLogSchema,
+  behaviorLogProposalLogSchema,
   shortcutSetupIntroLogSchema,
   tacticSuggestionsLogSchema,
   coachBookingPromptLogSchema,
@@ -691,6 +699,11 @@ export const logIsMaskBehaviorProposalLog = (
   value: Omit<Log, "id">,
 ): value is MaskBehaviorProposalLog =>
   value.type === "mask_behavior_proposal";
+
+export const logIsBehaviorLogProposalLog = (
+  value: Omit<Log, "id">,
+): value is BehaviorLogProposalLog =>
+  value.type === "behavior_log_proposal";
 
 export const logIsShortcutSetupIntroLog = (
   value: Omit<Log, "id">,

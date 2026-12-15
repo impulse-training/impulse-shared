@@ -4,6 +4,7 @@ import {
   Log,
   logIsAssistantMessageLog,
   logIsBehaviorLog,
+  logIsBehaviorLogProposalLog,
   logIsCallLog,
   logIsDayTotalsPromptLog,
   logIsDebriefQuestionLog,
@@ -340,6 +341,25 @@ export function getGptPayload(
           log.data.status === "accepted"
             ? `<SYSTEM>The user ACCEPTED the proposed goal change ${label} — the behavior's goal has been updated. Acknowledge briefly and move the conversation forward (the next prepared item, or winding down); do not re-explain or re-pitch the goal.</SYSTEM>`
             : `<SYSTEM>The user DECLINED the proposed goal change ${label}. Respect the decision without persuasion and move on.</SYSTEM>`,
+      },
+    ];
+  }
+
+  // A "Log 1 glass of Water?" card (proposeBehaviorLog). The coach never
+  // logs the entry itself — the member's tap does — so the model is told
+  // where the card stands and must not add the entry again.
+  if (logIsBehaviorLogProposalLog(log)) {
+    const { behaviorName, value, unit, status } = log.data;
+    const amount = `${value}${unit ? ` ${unit}` : ""} of ${behaviorName}`;
+    return [
+      {
+        role: "user",
+        content:
+          status === "logged"
+            ? `<SYSTEM>The user confirmed the card and ${amount} is now logged. Do not log it again.</SYSTEM>`
+            : status === "dismissed"
+              ? `<SYSTEM>The user chose not to log ${amount} (tapped "Not now" on the card). Nothing was logged; do not log it or ask again.</SYSTEM>`
+              : `<SYSTEM>A card is on screen asking the user to confirm logging ${amount}. Nothing is logged until they tap it; do not log it yourself.</SYSTEM>`,
       },
     ];
   }

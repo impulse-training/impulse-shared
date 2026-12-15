@@ -15,7 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.logIsRecapTimePreferenceLog = exports.isValidMetricLog = exports.logIsMetricLog = exports.isValidHumanSupportEscalationLog = exports.logIsHumanSupportEscalationLog = exports.isValidResumeRecapRemindersCtaLog = exports.logIsResumeRecapRemindersCtaLog = exports.isValidEnableNotificationsCtaLog = exports.logIsEnableNotificationsCtaLog = exports.isValidSupportGroupDaySummaryLog = exports.logIsSupportGroupDaySummaryLog = exports.isValidBreathingLog = exports.logIsBreathingLog = exports.isValidLinkLog = exports.logIsLinkLog = exports.isValidSummaryLog = exports.logIsSummaryLog = exports.isValidPlansLog = exports.logIsPlansLog = exports.isValidUserMessageLog = exports.logIsVoiceTurn = exports.logIsUserMessageLog = exports.tacticChoiceIsOpen = exports.isValidTacticChoiceLog = exports.logIsTacticChoiceLog = exports.isValidTacticLog = exports.logIsTacticLog = exports.isValidWidgetSetupLog = exports.logIsWidgetSetupLog = exports.isValidToolCallLog = exports.logIsToolCallLog = exports.isValidCallLog = exports.logIsCallLog = exports.isValidBehaviorLog = exports.logIsBehaviorLog = exports.isValidSharedMomentLog = exports.logIsSharedMomentLog = exports.isValidNotifySupportGroupLog = exports.logIsNotifySupportGroupLog = exports.isValidSystemMessageLog = exports.logIsSystemMessageLog = exports.isValidAssistantMessageLog = exports.logIsAssistantMessageLog = exports.isValidVoiceOfferLog = exports.logIsVoiceOfferLog = exports.isValidScheduledCheckInLog = exports.logIsScheduledCheckInLog = exports.logSchema = exports.logTypes = exports.logSchemas = void 0;
-exports.logIsPlanHistoryEntryLog = exports.logIsDebriefQuestionLog = exports.logIsCoachBookingPromptLog = exports.logIsTacticSuggestionsLog = exports.logIsShortcutSetupIntroLog = exports.logIsMaskBehaviorProposalLog = exports.logIsMergeBehaviorsProposalLog = exports.logIsPhotoLog = exports.logIsImageLog = exports.logIsRecoveryKeyLog = exports.logIsCrisisResourceLog = exports.logIsTagsUpdatedLog = exports.logIsProposedStrategyModificationLog = exports.logIsSetupModeChoiceLog = exports.isValidTacticReviewLog = exports.logIsTacticReviewLog = exports.isValidTriggerSelectionLog = exports.logIsTriggerSelectionLog = exports.isValidRequestPermissionsLog = exports.logIsRequestPermissionsLog = exports.isValidImpulseStartedLog = exports.logIsImpulseStartedLog = exports.logIsProposedChangeStageLog = exports.logIsStrategyProposalLog = exports.isValidProposedGoalChangeLog = exports.logIsProposedGoalChangeLog = exports.isValidWeekOverviewLog = exports.logIsWeekOverviewLog = exports.isValidDayTotalsPromptLog = exports.logIsDayTotalsPromptLog = exports.isValidRecapTimePreferenceLog = void 0;
+exports.logIsPlanHistoryEntryLog = exports.logIsDebriefQuestionLog = exports.logIsCoachBookingPromptLog = exports.logIsTacticSuggestionsLog = exports.logIsShortcutSetupIntroLog = exports.logIsBehaviorLogProposalLog = exports.logIsMaskBehaviorProposalLog = exports.logIsMergeBehaviorsProposalLog = exports.logIsPhotoLog = exports.logIsImageLog = exports.logIsRecoveryKeyLog = exports.logIsCrisisResourceLog = exports.logIsTagsUpdatedLog = exports.logIsProposedStrategyModificationLog = exports.logIsSetupModeChoiceLog = exports.isValidTacticReviewLog = exports.logIsTacticReviewLog = exports.isValidTriggerSelectionLog = exports.logIsTriggerSelectionLog = exports.isValidRequestPermissionsLog = exports.logIsRequestPermissionsLog = exports.isValidImpulseStartedLog = exports.logIsImpulseStartedLog = exports.logIsProposedChangeStageLog = exports.logIsStrategyProposalLog = exports.isValidProposedGoalChangeLog = exports.logIsProposedGoalChangeLog = exports.isValidWeekOverviewLog = exports.logIsWeekOverviewLog = exports.isValidDayTotalsPromptLog = exports.logIsDayTotalsPromptLog = exports.isValidRecapTimePreferenceLog = void 0;
 const zod_1 = require("zod");
 const behaviorLog_1 = require("./behaviorLog");
 const breathingLog_1 = require("./breathingLog");
@@ -59,6 +59,7 @@ const imageLog_1 = require("./imageLog");
 const photoLog_1 = require("./photoLog");
 const mergeBehaviorsProposalLog_1 = require("./mergeBehaviorsProposalLog");
 const maskBehaviorProposalLog_1 = require("./maskBehaviorProposalLog");
+const behaviorLogProposalLog_1 = require("./behaviorLogProposalLog");
 const shortcutSetupIntroLog_1 = require("./shortcutSetupIntroLog");
 const tacticSuggestionsLog_1 = require("./tacticSuggestionsLog");
 const coachBookingPromptLog_1 = require("./coachBookingPromptLog");
@@ -114,6 +115,7 @@ exports.logSchemas = {
     photo: photoLog_1.photoLogSchema,
     merge_behaviors_proposal: mergeBehaviorsProposalLog_1.mergeBehaviorsProposalLogSchema,
     mask_behavior_proposal: maskBehaviorProposalLog_1.maskBehaviorProposalLogSchema,
+    behavior_log_proposal: behaviorLogProposalLog_1.behaviorLogProposalLogSchema,
     shortcut_setup_intro: shortcutSetupIntroLog_1.shortcutSetupIntroLogSchema,
     tactic_suggestions: tacticSuggestionsLog_1.tacticSuggestionsLogSchema,
     coach_booking_prompt: coachBookingPromptLog_1.coachBookingPromptLogSchema,
@@ -168,6 +170,7 @@ __exportStar(require("./imageLog"), exports);
 __exportStar(require("./photoLog"), exports);
 __exportStar(require("./mergeBehaviorsProposalLog"), exports);
 __exportStar(require("./maskBehaviorProposalLog"), exports);
+__exportStar(require("./behaviorLogProposalLog"), exports);
 __exportStar(require("./shortcutSetupIntroLog"), exports);
 __exportStar(require("./tacticSuggestionsLog"), exports);
 __exportStar(require("./coachBookingPromptLog"), exports);
@@ -222,6 +225,7 @@ exports.logSchema = zod_1.z.discriminatedUnion("type", [
     photoLog_1.photoLogSchema,
     mergeBehaviorsProposalLog_1.mergeBehaviorsProposalLogSchema,
     maskBehaviorProposalLog_1.maskBehaviorProposalLogSchema,
+    behaviorLogProposalLog_1.behaviorLogProposalLogSchema,
     shortcutSetupIntroLog_1.shortcutSetupIntroLogSchema,
     tacticSuggestionsLog_1.tacticSuggestionsLogSchema,
     coachBookingPromptLog_1.coachBookingPromptLogSchema,
@@ -445,6 +449,8 @@ const logIsMergeBehaviorsProposalLog = (value) => value.type === "merge_behavior
 exports.logIsMergeBehaviorsProposalLog = logIsMergeBehaviorsProposalLog;
 const logIsMaskBehaviorProposalLog = (value) => value.type === "mask_behavior_proposal";
 exports.logIsMaskBehaviorProposalLog = logIsMaskBehaviorProposalLog;
+const logIsBehaviorLogProposalLog = (value) => value.type === "behavior_log_proposal";
+exports.logIsBehaviorLogProposalLog = logIsBehaviorLogProposalLog;
 const logIsShortcutSetupIntroLog = (value) => value.type === "shortcut_setup_intro";
 exports.logIsShortcutSetupIntroLog = logIsShortcutSetupIntroLog;
 const logIsTacticSuggestionsLog = (value) => value.type === "tactic_suggestions";
