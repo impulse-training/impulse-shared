@@ -4,6 +4,12 @@ export declare const sessionBaseSchema: z.ZodObject<{
     type: z.ZodDefault<z.ZodEnum<["impulse", "general", "onboarding", "recap", "behavior", "dayRecap", "timePlan", "locationPlan", "adjustment", "alignment", "welcome", "tactic", "recoveryKey", "tasks", "demo", "milestone", "toolkitPlanning", "zaraCheckIn"]>>;
     title: z.ZodString;
     behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * The urge this conversation is about (users/{uid}/moments/{id}), set by the
+     * server once it has found or opened one. A conversation is not the moment:
+     * several can share one, and most have none.
+     */
+    momentId: z.ZodOptional<z.ZodString>;
     date: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
     dateString: z.ZodString;
     userId: z.ZodString;
@@ -5383,6 +5389,13 @@ export declare const sessionBaseSchema: z.ZodObject<{
      * session look freshly active and re-enqueue itself forever.
      */
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    /**
+     * The after-session sweeps (functions `sessionSweeps`) still to run against
+     * the current summary. Set to every sweep that applies when a summary is
+     * written; each one removes its name when it finishes, so a retried task
+     * runs only the sweeps that failed. Never written alongside `updatedAt`.
+     */
+    sweepsOwed: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
@@ -5421,6 +5434,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedPlanIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     completedPlanIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     activeCallLogId: z.ZodOptional<z.ZodString>;
+    supportMessageId: z.ZodOptional<z.ZodString>;
     coachGuidanceItems: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         text: z.ZodString;
@@ -5456,7 +5470,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     deletingError: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    type: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "milestone" | "toolkitPlanning" | "zaraCheckIn";
+    type: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "milestone" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "toolkitPlanning" | "zaraCheckIn";
     date: import("../../types").Timestamp;
     userId: string;
     dateString: string;
@@ -5482,6 +5496,8 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
         createdAt: import("../../types").Timestamp;
@@ -6128,8 +6144,8 @@ export declare const sessionBaseSchema: z.ZodObject<{
     aiSummary?: string | undefined;
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
+    sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6146,6 +6162,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedPlanIds?: string[] | undefined;
     completedPlanIds?: string[] | undefined;
     activeCallLogId?: string | undefined;
+    supportMessageId?: string | undefined;
     coachGuidanceItems?: {
         id: string;
         text: string;
@@ -6171,7 +6188,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     id?: string | undefined;
     createdAt?: import("../../types").Timestamp | undefined;
     updatedAt?: import("../../types").Timestamp | undefined;
-    type?: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "milestone" | "toolkitPlanning" | "zaraCheckIn" | undefined;
+    type?: "onboarding" | "behavior" | "impulse" | "general" | "tactic" | "recap" | "dayRecap" | "timePlan" | "locationPlan" | "adjustment" | "milestone" | "alignment" | "welcome" | "recoveryKey" | "tasks" | "demo" | "toolkitPlanning" | "zaraCheckIn" | undefined;
     source?: "morningCheckIn" | "adjustment" | undefined;
     behaviorIds?: string[] | undefined;
     tags?: Record<string, string[]> | undefined;
@@ -6186,6 +6203,8 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedDeletingAt?: import("../../types").Timestamp | undefined;
     triggerId?: string | null | undefined;
     strategyId?: string | undefined;
+    momentId?: string | undefined;
+    origin?: "native" | "mac" | "ring" | undefined;
     voiceEnabled?: boolean | undefined;
     currentTactic?: {
         createdAt: import("../../types").Timestamp;
@@ -6299,8 +6318,8 @@ export declare const sessionBaseSchema: z.ZodObject<{
     aiSummary?: string | undefined;
     summaryRequestedAt?: import("../../types").Timestamp | undefined;
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
+    sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
-    origin?: "native" | "mac" | "ring" | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6317,6 +6336,7 @@ export declare const sessionBaseSchema: z.ZodObject<{
     startedPlanIds?: string[] | undefined;
     completedPlanIds?: string[] | undefined;
     activeCallLogId?: string | undefined;
+    supportMessageId?: string | undefined;
     coachGuidanceItems?: {
         id: string;
         text: string;

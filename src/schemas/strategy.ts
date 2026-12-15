@@ -23,8 +23,10 @@ import { getDateString } from "../utils/dates";
  *     setup checklist...). An item with no bindings is framing: shown, not
  *     tracked. Bindings are implementation; the user never accepts a binding.
  *   - Negotiation is free text. Each round produces a new `revision`: edited
- *     and added items go back to "proposed"; untouched items keep their review
- *     state and text byte-for-byte (see applyStrategyRevision).
+ *     and added items are "proposed"; untouched items keep their review state
+ *     and text byte-for-byte. While a strategy runs, an accepted item stays in
+ *     force as it is and its new version waits beside it (`replaces`) for the
+ *     user's yes (see applyStrategyRevision, decideStrategyItems).
  *   - Accepting is applied server-side: the client flips `userReview`, the
  *     server compiles accepted bindings into triggers / plans / goals and
  *     stamps the created ids back onto the binding.
@@ -245,6 +247,13 @@ export const strategyItemSchema = z.object({
   id: z.string().min(1),
   /** The move in the strategy's own words, second person. */
   text: z.string().min(1),
+  /**
+   * The move as a plan the user reads and edits: WHEN it applies and WHAT they
+   * do then, each in their words. Absent on moves written before 2026-12-12;
+   * read both through planOfItem (utils/plansInForce), which works them out.
+   */
+  when: z.string().min(1).optional(),
+  what: z.string().min(1).optional(),
   why: z.string().optional(),
   kind: strategyItemKindSchema,
   bindings: z.array(strategyBindingSchema).default([]),
@@ -256,6 +265,13 @@ export const strategyItemSchema = z.object({
   userReviewedAt: timestampSchema.optional(),
   /** Revision that introduced the current text. */
   textRevision: z.number().int().positive(),
+  /**
+   * A proposed item that takes an accepted item's place once the user says
+   * yes; until then the accepted one stays in force. "edit": the same move
+   * reworded, so it takes over that item's id (and with it the day record).
+   * "swap": a different move in its place, which keeps its own id.
+   */
+  replaces: z.object({ itemId: z.string().min(1), as: z.enum(["edit", "swap"]) }).optional(),
 });
 export type StrategyItem = z.infer<typeof strategyItemSchema>;
 
@@ -331,6 +347,8 @@ export const strategySchema = z.object({
     prose: z.string().optional(),
     model: z.string().optional(),
     sessionId: z.string().optional(),
+    /** A system-drafted experiment's rung on the change ladder (utils/changeLadder). */
+    rung: z.enum(["later", "less", "without"]).optional(),
   }),
   /** Where the user put it among their strategies (Strategy tab order). */
   ordinal: z.number().optional(),
@@ -353,6 +371,38 @@ export const strategySchema = z.object({
     })
     .optional(),
   /**
+   * What the user settled on in a chat, read from the transcript after the
+   * session (functions sessionSweeps "planAgreements"), recaps and morning
+   * calls included.
+   *
+   * A change to this strategy holds for the day it was made; their next recap
+   * asks whether to keep it, revises the strategy if so, and the recap's own
+   * sweep clears it.
+   *
+   * A commitment is a step they agreed to take that is not a line of the
+   * strategy ("see the GP on Monday before stopping"). It stays until its day
+   * (`dueDateString`; with none, until their next recap): the coach keeps it in
+   * mind until then and brings it up on the day, and the recap of that day
+   * asks how it went and clears it.
+   */
+  chatAgreements: z
+    .array(
+      z.object({
+        sessionId: z.string(),
+        dateString: z.string(),
+        /** "commitment" for a step outside the strategy's lines; absent for a change. */
+        kind: z.enum(["change", "commitment"]).optional(),
+        /** The line it changes, when it changes one. */
+        itemId: z.string().optional(),
+        /** What they settled on, close to their words. */
+        agreement: z.string(),
+        /** A commitment's day (YYYY-MM-DD, their local date), when they named one. */
+        dueDateString: z.string().optional(),
+        at: timestampSchema,
+      }),
+    )
+    .optional(),
+  /**
    * A proposal waiting for the user, offered in an evening recap: each offer
    * and their answer. "go_through" put it in front of them in that recap;
    * "not_now" left it waiting. A second "not now" retires it.
@@ -365,6 +415,13 @@ export const strategySchema = z.object({
    * strategy covers one or more behaviors and runs one trial at a time.
    */
   phase: strategyPhaseSchema.optional(),
+  /**
+   * Standing rules rather than a test: for a behavior the user holds steady
+   * or that comes rarely, a window would almost always end with nothing to
+   * judge. Started with no end date; the recap after each occurrence asks
+   * how the rules held (see openEndedReviewDate).
+   */
+  openEnded: z.literal(true).optional(),
   /** The comparison window: from the start of tracking until the first trial. */
   baseline: z
     .object({
@@ -375,6 +432,25 @@ export const strategySchema = z.object({
     .optional(),
   /** The one outcome measure every trial is judged on (users/{uid}/metrics/{id}). */
   outcomeMetricId: z.string().optional(),
+  /**
+   * The last change the user asked for, which is saved as soon as it is
+   * written: what it replaced, so the app can offer an undo
+   * (undoStrategyChange). Good only while `revision` is still this one.
+   */
+  lastChange: z
+    .object({
+      revision: z.number().int().positive(),
+      at: timestampSchema,
+      /** The moves it reworded or took out, as they were. */
+      before: z.array(strategyItemSchema),
+      /** Every move's id in order, before the change. */
+      order: z.array(z.string()),
+      /** Routines the change switched off, switched on again by an undo. */
+      pausedPlanIds: z.array(z.string()).optional(),
+      /** The suggestion it took in from another strategy, put back by an undo. */
+      idea: z.object({ strategyId: z.string(), item: strategyItemSchema }).optional(),
+    })
+    .optional(),
   /** The trial running (phase "trial") or last kept (phase "kept"). */
   currentTrialId: z.string().optional(),
   createdAt: timestampSchema,
@@ -467,7 +543,11 @@ export const strategyTrialSchema = z
       sessionId: z.string().optional(),
     }),
     /** The window the idea suggests, from how often the behavior happens. */
-    proposedWindowDays: windowDaysSchema,
+    proposedWindowDays: windowDaysSchema.optional(),
+    /** Runs with no window until changed; reviewed after each occurrence. */
+    openEnded: z.literal(true).optional(),
+    /** Open-ended: the last day already reviewed in a recap. */
+    reviewedThroughDateString: z.string().optional(),
     startedAt: timestampSchema.optional(),
     /** The first day of the trial, in the user's calendar. */
     startDateString: z.string().optional(),
@@ -509,8 +589,12 @@ export const strategyTrialSchema = z
     createdAt: timestampSchema,
     updatedAt: timestampSchema,
   })
-  .refine((t) => t.status === "idea" || t.status === "declined" || (t.startedAt && t.startDateString && t.windowDays), {
-    message: "A started trial needs startedAt, startDateString and windowDays",
+  .refine(
+    (t) => t.status === "idea" || t.status === "declined" || (t.startedAt && t.startDateString && (t.windowDays || t.openEnded)),
+    { message: "A started trial needs startedAt, startDateString and windowDays (or openEnded)" },
+  )
+  .refine((t) => t.status !== "idea" || t.proposedWindowDays || t.openEnded, {
+    message: "An idea needs proposedWindowDays (or openEnded)",
   })
   .refine((t) => t.status !== "decided" || t.verdict, {
     message: "A decided trial needs a verdict",
@@ -577,6 +661,12 @@ export const strategyRequestSchema = z.object({
   strategyId: z.string().optional(),
   /** revise: the user's pushback, close to their words. */
   feedback: z.string().optional(),
+  /**
+   * revise: the coach's own idea rather than something they asked for. It is
+   * offered, and joins the strategy only with their yes. Absent: they asked,
+   * so it is saved as soon as it is written.
+   */
+  asIdea: z.boolean().optional(),
   status: z.enum(["pending", "running", "done", "failed"]),
   /**
    * build: where a running build is, for the progress the app shows. ideas:
@@ -635,6 +725,32 @@ export const acceptedStrategyItems = (strategy: Pick<Strategy, "items">) =>
 /** Moves still waiting for a yes or no (framing is never decided). */
 export const undecidedStrategyItems = <T extends Pick<StrategyItem, "userReview" | "kind">>(items: T[]): T[] =>
   items.filter((i) => (i.userReview ?? "proposed") === "proposed" && i.kind !== "framing");
+
+/**
+ * The items after the user's yes or no to some of them. A yes to an item that
+ * `replaces` another puts it in that one's place; a no removes it, and the one
+ * it would have replaced stands as it was. Any other item is decided in place.
+ */
+export function decideStrategyItems(
+  items: StrategyItem[],
+  itemIds: string[],
+  decision: "accepted" | "declined",
+  at: StrategyItem["userReviewedAt"],
+): StrategyItem[] {
+  return itemIds.reduce((current, id) => {
+    const item = current.find((i) => i.id === id);
+    if (!item) return current;
+    const { replaces, ...rest } = item;
+    const decided: StrategyItem = { ...rest, userReview: decision, userReviewedAt: at };
+    if (!replaces || !current.some((i) => i.id === replaces.itemId)) {
+      return current.map((i) => (i.id === id ? decided : i));
+    }
+    const others = current.filter((i) => i.id !== id);
+    if (decision === "declined") return others;
+    const inPlace = replaces.as === "edit" ? { ...decided, id: replaces.itemId } : decided;
+    return others.map((i) => (i.id === replaces.itemId ? inPlace : i));
+  }, items);
+}
 
 /**
  * Two strategies overlap when they cover a behavior in common. A behavior has
@@ -769,7 +885,12 @@ export type StrategyRevisionOp =
   | { op: "keep"; itemId: string }
   | { op: "drop"; itemId: string }
   | { op: "edit"; itemId: string; item: Omit<StrategyItem, "id" | "userReview" | "userReviewedAt" | "textRevision"> }
-  | { op: "add"; item: Omit<StrategyItem, "userReview" | "userReviewedAt" | "textRevision"> };
+  | {
+      op: "add";
+      item: Omit<StrategyItem, "userReview" | "userReviewedAt" | "textRevision">;
+      /** The item this one takes the place of. */
+      replacesItemId?: string;
+    };
 
 export interface StrategyRevision {
   ops: StrategyRevisionOp[];
@@ -781,35 +902,75 @@ export interface StrategyRevision {
 /**
  * Apply one negotiation round. The guarantee that makes per-item acceptance
  * meaningful: an item no op edits or drops comes through unchanged, review
- * state included. Edited and added items return to "proposed" at the new
- * revision, since the user hasn't seen that text. Items with no op are kept
- * (a reviser that forgets an item must not delete it).
+ * state included. Edited and added items are "proposed" at the new revision,
+ * since the user hasn't seen that text. Items with no op are kept (a reviser
+ * that forgets an item must not delete it).
+ *
+ * While the strategy runs, what the user agreed to holds until they agree to
+ * something else: an accepted item stays as it is and its edit (or the added
+ * item taking its place) waits beside it, marked with `replaces`. A draft has
+ * nothing in force, so its items are edited in place.
  */
-export function applyStrategyRevision<T extends Pick<Strategy, "items" | "revision" | "rationale" | "rounds">>(
-  strategy: T,
-  revision: StrategyRevision,
-  at: StrategyDay["createdAt"],
-): T {
+export function applyStrategyRevision<
+  T extends Pick<Strategy, "items" | "revision" | "rationale" | "rounds"> & Partial<Pick<Strategy, "status">>,
+>(strategy: T, revision: StrategyRevision, at: StrategyDay["createdAt"]): T {
   const next = strategy.revision + 1;
-  const existingIds = new Set(strategy.items.map((i) => i.id));
+  const byId = new Map(strategy.items.map((i) => [i.id, i]));
+  const inForce = (id: string) =>
+    strategy.status === "active" && byId.get(id)?.userReview === "accepted" && byId.get(id)?.kind !== "framing";
   const dropped = new Set<string>();
+  const held = new Set<string>();
   const edits = new Map<string, StrategyItem>();
   const added: StrategyItem[] = [];
 
   for (const op of revision.ops) {
     if (op.op === "keep") continue;
     if (op.op === "add") {
-      if (existingIds.has(op.item.id)) throw new Error(`add: item ${op.item.id} already exists`);
-      added.push({ ...op.item, userReview: "proposed", textRevision: next });
+      if (byId.has(op.item.id)) throw new Error(`add: item ${op.item.id} already exists`);
+      const swap = op.replacesItemId && inForce(op.replacesItemId) ? op.replacesItemId : undefined;
+      if (swap) held.add(swap);
+      added.push({
+        ...op.item,
+        userReview: "proposed",
+        textRevision: next,
+        ...(swap ? { replaces: { itemId: swap, as: "swap" as const } } : {}),
+      });
       continue;
     }
-    if (!existingIds.has(op.itemId)) throw new Error(`${op.op}: unknown item ${op.itemId}`);
-    if (op.op === "drop") dropped.add(op.itemId);
-    else edits.set(op.itemId, { ...op.item, id: op.itemId, userReview: "proposed", textRevision: next });
+    const current = byId.get(op.itemId);
+    if (!current) throw new Error(`${op.op}: unknown item ${op.itemId}`);
+    if (op.op === "drop") {
+      dropped.add(op.itemId);
+    } else if (inForce(op.itemId) && op.item.kind !== "framing") {
+      held.add(op.itemId);
+      added.push({
+        ...op.item,
+        id: `${op.itemId}~r${next}`,
+        userReview: "proposed",
+        textRevision: next,
+        replaces: { itemId: op.itemId, as: "edit" },
+      });
+    } else {
+      edits.set(op.itemId, {
+        ...op.item,
+        id: op.itemId,
+        userReview: "proposed",
+        textRevision: next,
+        ...(current.replaces ? { replaces: current.replaces } : {}),
+      });
+    }
   }
 
+  // An item with a new version this round stays until the user decides; an
+  // older version still waiting for it gives way. One dropped outright takes
+  // whatever was waiting for it along.
+  const gone = (i: StrategyItem) => {
+    const target = i.replaces?.itemId;
+    if (dropped.has(i.id) && !held.has(i.id)) return true;
+    return !!target && (held.has(target) || dropped.has(target));
+  };
   const items = strategy.items
-    .filter((i) => !dropped.has(i.id))
+    .filter((i) => !gone(i))
     .map((i) => edits.get(i.id) ?? i)
     .concat(added);
 
@@ -823,6 +984,57 @@ export function applyStrategyRevision<T extends Pick<Strategy, "items" | "revisi
       { revision: next, userFeedback: revision.userFeedback, coachReply: revision.coachReply, at },
     ],
   };
+}
+
+/** The moves a requested change wrote or reworded (see Strategy.lastChange). */
+export const lastChangedItems = (strategy: Pick<Strategy, "items" | "lastChange" | "revision">): StrategyItem[] =>
+  strategy.lastChange && strategy.lastChange.revision === strategy.revision
+    ? strategy.items.filter((i) => i.textRevision === strategy.revision && i.kind !== "framing")
+    : [];
+
+/**
+ * Save a change the user asked for: asking is the yes, so every move the
+ * revision wrote is in, in the place of the one it replaces. `lastChange`
+ * keeps what it replaced, for undo.
+ */
+export function saveRequestedRevision<T extends Pick<Strategy, "items" | "revision">>(
+  before: Pick<Strategy, "items">,
+  revised: T,
+  at: Strategy["updatedAt"],
+): T & Pick<Strategy, "lastChange"> {
+  const written = revised.items.filter((i) => i.textRevision === revised.revision && i.kind !== "framing");
+  const items = decideStrategyItems(revised.items, written.map((i) => i.id), "accepted", at);
+  const now = new Map(items.map((i) => [i.id, i]));
+  return {
+    ...revised,
+    items,
+    lastChange: {
+      revision: revised.revision,
+      at,
+      before: before.items.filter((i) => now.get(i.id)?.textRevision !== i.textRevision),
+      order: before.items.map((i) => i.id),
+    },
+  };
+}
+
+/**
+ * Put back what the last requested change replaced, as a new revision, so the
+ * app stops carrying the undone moves and carries the old ones again. Nothing
+ * to undo once the strategy has moved on.
+ */
+export function undoStrategyChange<T extends Pick<Strategy, "items" | "revision" | "lastChange">>(
+  strategy: T,
+): T | undefined {
+  const change = strategy.lastChange;
+  if (!change || change.revision !== strategy.revision) return undefined;
+  const revision = strategy.revision + 1;
+  const back = new Set(change.before.map((i) => i.id));
+  const place = new Map(change.order.map((id, i) => [id, i]));
+  const items = strategy.items
+    .filter((i) => i.textRevision !== change.revision && !back.has(i.id))
+    .concat(change.before.map((i) => ({ ...i, textRevision: revision })))
+    .sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) || 0);
+  return { ...strategy, items, revision, lastChange: undefined };
 }
 
 export const isStrategy = (value: unknown): value is Strategy =>
@@ -945,6 +1157,52 @@ const daysBetween = (from: string, to: string): number =>
 
 type TrialClock = { startDateString: string; windowDays: number; extendedDays?: number };
 
+/** An open-ended trial: no end, reviewed after each occurrence. */
+export type OpenClock = { startDateString: string; openEnded: true; reviewedThroughDateString?: string };
+
+export const isOpenEndedClock = (t: TrialClock | OpenClock): t is OpenClock => "openEnded" in t && t.openEnded === true;
+
+/**
+ * The day an open-ended trial's review is due for: the first day the
+ * behavior happened after what's already reviewed (from the start on), up to
+ * today. Null when nothing has happened since.
+ */
+export const openEndedReviewDate = (
+  t: OpenClock,
+  occurrenceDateStrings: string[],
+  todayDateString: string,
+): string | null => {
+  const from = t.reviewedThroughDateString;
+  const due = occurrenceDateStrings
+    .filter((d) => d >= t.startDateString && (!from || d > from) && d <= todayDateString)
+    .sort();
+  return due[0] ?? null;
+};
+
+/** How far back runsOpenEnded looks, and the history it needs to call a behavior rare. */
+export const OPEN_ENDED_LOOKBACK_DAYS = 56;
+export const OPEN_ENDED_MIN_TRACKED_DAYS = 28;
+
+/**
+ * Whether a strategy for these behaviors runs as standing rules rather than a
+ * windowed trial: every behavior is held steady (maintenance) or comes less
+ * than once a week over enough history. One frequent behavior keeps the
+ * window, since it gives the trial something to judge; too little history is
+ * not evidence of rarity.
+ */
+export const runsOpenEnded = (
+  behaviors: { changeStage?: string | null; occurrenceDays?: number; trackedDays?: number }[],
+): boolean =>
+  behaviors.length > 0 &&
+  behaviors.every(
+    (b) =>
+      b.changeStage === "maintenance" ||
+      (b.trackedDays !== undefined &&
+        b.occurrenceDays !== undefined &&
+        b.trackedDays >= OPEN_ENDED_MIN_TRACKED_DAYS &&
+        (b.occurrenceDays / b.trackedDays) * 7 < 1),
+  );
+
 /** The trial's last day, extensions included. */
 export const trialEndDateString = (t: TrialClock): string =>
   addDays(t.startDateString, t.windowDays + (t.extendedDays ?? 0) - 1);
@@ -956,8 +1214,9 @@ export const TRIAL_EXTENSION_DAYS = 7;
  * Whether "run 7 more" is still on offer: a trial runs to at most twice its
  * window, so slipped days can be made up but it always ends.
  */
-export const trialCanExtend = (t: { windowDays?: number; extendedDays?: number }): boolean =>
-  t.windowDays !== undefined && (t.extendedDays ?? 0) + TRIAL_EXTENSION_DAYS <= t.windowDays;
+export const trialCanExtend = (t: { windowDays?: number; extendedDays?: number; openEnded?: boolean }): boolean =>
+  t.openEnded === true ||
+  (t.windowDays !== undefined && (t.extendedDays ?? 0) + TRIAL_EXTENSION_DAYS <= t.windowDays);
 
 /** "Day N": 1 on the first day. */
 export const trialDayNumber = (t: Pick<TrialClock, "startDateString">, todayDateString: string): number =>
@@ -1000,7 +1259,7 @@ export function trialBoundaries(strategy: Pick<Strategy, "items">, trial: Pick<S
  * day of the experiment.
  */
 export function trialDayOutcomes(input: {
-  trial: TrialClock;
+  trial: TrialClock | OpenClock;
   boundaries: { item: Pick<StrategyItem, "id">; binding: BoundaryBinding }[];
   days: (Pick<StrategyDay, "dateString" | "boundaries"> & Partial<Pick<StrategyDay, "prefilled">>)[];
   /** dateString -> behavior ids with any log that day. */
@@ -1010,9 +1269,19 @@ export function trialDayOutcomes(input: {
   const { trial, boundaries, todayDateString } = input;
   if (boundaries.length === 0) return null;
   const answers = new Map(input.days.map((d) => [d.dateString, d]));
-  const end = trialEndDateString(trial) < todayDateString ? trialEndDateString(trial) : todayDateString;
+  // Open-ended: no end, and only the days since the last review count.
+  const first = isOpenEndedClock(trial)
+    ? trial.reviewedThroughDateString && trial.reviewedThroughDateString >= trial.startDateString
+      ? addDays(trial.reviewedThroughDateString, 1)
+      : trial.startDateString
+    : trial.startDateString;
+  const end = isOpenEndedClock(trial)
+    ? todayDateString
+    : trialEndDateString(trial) < todayDateString
+      ? trialEndDateString(trial)
+      : todayDateString;
   const out: TrialDay[] = [];
-  for (let date = trial.startDateString; date <= end; date = addDays(date, 1)) {
+  for (let date = first; date <= end; date = addDays(date, 1)) {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     const day = answers.get(date);
     const answered = day?.boundaries ?? {};

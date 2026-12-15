@@ -213,6 +213,25 @@ export interface MaskedTermGroup {
   terms: string[];
 }
 
+/**
+ * Compiling these patterns is the slow part (about 5 ms each in the app, paid
+ * for every line of text on a screen), and the terms hardly ever change. Every
+ * user's terms pass through the server, so the cache is emptied when full.
+ */
+const compiled = new Map<string, RegExp | null>();
+const MAX_COMPILED = 200;
+
+function compiledRegex(terms: string[]): RegExp | null {
+  const key = JSON.stringify(terms);
+  let regex = compiled.get(key);
+  if (regex === undefined) {
+    regex = buildMaskedTermRegex(terms);
+    if (compiled.size >= MAX_COMPILED) compiled.clear();
+    compiled.set(key, regex);
+  }
+  return regex;
+}
+
 /** Where a group's term was found in the text. */
 export interface MaskedTermMatch {
   id: string;
@@ -234,10 +253,11 @@ export function findMaskedTerms(
 
   const found: MaskedTermMatch[] = [];
   for (const group of groups) {
-    const regex = buildMaskedTermRegex(group.terms);
+    const regex = compiledRegex(group.terms);
     if (!regex) continue;
-    for (const match of text.matchAll(regex)) {
-      if (match.index === undefined) continue;
+    // exec, not matchAll: matchAll copies the regex, which compiles it again.
+    regex.lastIndex = 0;
+    for (let match = regex.exec(text); match; match = regex.exec(text)) {
       found.push({
         id: group.id,
         start: match.index,

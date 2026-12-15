@@ -1,0 +1,72 @@
+import { firstExperiment, firstExperimentLabel, usualPerDay } from "./changeLadder";
+
+const counter = (usual: number, extra: Record<string, unknown> = {}) => ({
+  trackingType: "counter",
+  state: { trackingWindows: { medium: { averageMeasured: usual, sampleCount: 18 } } },
+  ...extra,
+});
+
+describe("usualPerDay", () => {
+  it("reads the tracked month when it has enough days", () => {
+    expect(usualPerDay(counter(1.06))).toBeCloseTo(1.06);
+  });
+
+  it("falls back to what they said at sign-up while tracking is thin", () => {
+    const thin = { state: { trackingWindows: { medium: { averageMeasured: 3, sampleCount: 2 } } } };
+    expect(usualPerDay({ ...thin, initialUsage: { value: 14, period: "weekly" } })).toBe(2);
+    expect(usualPerDay({ ...thin, initialUsage: { value: 4, period: "daily" } })).toBe(4);
+    expect(usualPerDay(thin)).toBeUndefined();
+  });
+});
+
+describe("firstExperiment", () => {
+  it("makes each one smaller for about one a day", () => {
+    expect(firstExperiment([counter(1.03)], [])).toEqual({ kind: "smaller" });
+  });
+
+  it("takes one off the usual day for several a day", () => {
+    expect(firstExperiment([counter(3.2)], [])).toEqual({ kind: "fewer", target: 2 });
+    expect(firstExperiment([counter(1.6)], [])).toEqual({ kind: "fewer", target: 1 });
+  });
+
+  it("goes without once a smaller step has been run", () => {
+    expect(firstExperiment([counter(1.03)], ["less"])).toEqual({ kind: "without" });
+  });
+
+  it("steps down again when going without is what was tried", () => {
+    expect(firstExperiment([counter(1.03)], ["without"])).toEqual({ kind: "smaller" });
+  });
+
+  it("offers less when nothing is known yet about a counted habit", () => {
+    // Day one: no tracking and no stated usage (coffee replay HCxdjtZqqln5gKxVzudp).
+    expect(firstExperiment([{ trackingType: "counter" }], [])).toEqual({ kind: "smaller" });
+  });
+
+  it("goes without when there is no usual day to step down from", () => {
+    expect(firstExperiment([counter(0.2)], [])).toEqual({ kind: "without" });
+    expect(firstExperiment([{ ...counter(45), trackingType: "timer" }], [])).toEqual({ kind: "without" });
+    expect(firstExperiment([counter(2), counter(3)], [])).toEqual({ kind: "without" });
+  });
+
+  it("offers a withdrawal-risk behavior the week without once a step down has run", () => {
+    // Stopping is a destination the app supports; the step down comes first.
+    expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["later"])).toEqual({ kind: "without" });
+    expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["less"])).toEqual({ kind: "without" });
+  });
+
+  it("starts a withdrawal-risk behavior later, whatever its usual day", () => {
+    expect(firstExperiment([counter(13, { withdrawalRisk: true })], [])).toEqual({ kind: "later" });
+    expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["without"])).toEqual({ kind: "later" });
+    expect(firstExperiment([counter(1), counter(13, { withdrawalRisk: true })], [])).toEqual({ kind: "later" });
+  });
+});
+
+describe("firstExperimentLabel", () => {
+  it("names the experiment on offer", () => {
+    expect(firstExperimentLabel("primary", "coffee", "smaller")).toBe("Try a week of less coffee");
+    expect(firstExperimentLabel("secondary", "coffee", "fewer")).toBe("Or try a week of less coffee");
+    expect(firstExperimentLabel("quiet", "coffee", "smaller")).toBe("Curious how a week of less coffee would feel?");
+    expect(firstExperimentLabel("primary", "coffee", "without")).toBe("Try a week without coffee");
+    expect(firstExperimentLabel("quiet", "alcohol", "later")).toBe("Curious how starting alcohol later would feel?");
+  });
+});

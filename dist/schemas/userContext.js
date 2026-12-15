@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isUserContext = exports.isTacticContext = exports.isBehaviorContext = exports.userContextSchema = exports.userBrainMirrorSchema = exports.brainMemorySchema = exports.brainMemoryCategorySchema = exports.impulseUsageStatsSchema = exports.catchRateWindowSchema = exports.activeExperimentContextSchema = exports.tacticContextSchema = exports.behaviorContextSchema = void 0;
+exports.isUserContext = exports.isTacticContext = exports.isBehaviorContext = exports.userContextSchema = exports.COACH_NOTES_DOC_ID = exports.coachNotesSchema = exports.userBrainMirrorSchema = exports.brainMemorySchema = exports.brainMemoryCategorySchema = exports.impulseUsageStatsSchema = exports.catchRateWindowSchema = exports.activeExperimentContextSchema = exports.tacticContextSchema = exports.behaviorContextSchema = void 0;
 const zod_1 = require("zod");
 const behavior_1 = require("./behavior");
 const timestampSchema_1 = require("../utils/timestampSchema");
@@ -107,6 +107,16 @@ exports.brainMemorySchema = zod_1.z.object({
     question: zod_1.z.string().optional(),
     /** ISO date-time the memory was captured in the brain. */
     createdAt: zod_1.z.string(),
+    /**
+     * The statement as one short line for a list ("Waiting on a slow tool late
+     * at night"). Written with the insight; older memories get one from the
+     * backfill, and a memory without one is shown by its statement.
+     */
+    headline: zod_1.z.string().optional(),
+    /** The dated observations the memory rests on, second person. */
+    evidence: zod_1.z.array(zod_1.z.string()).optional(),
+    /** ISO date-time the user said this one is right, on the Me tab. */
+    confirmedAt: zod_1.z.string().optional(),
 });
 /**
  * Firestore mirror of what the impulse-brain holds about this user — the
@@ -120,11 +130,24 @@ exports.userBrainMirrorSchema = zod_1.z.object({
     summary: zod_1.z.string(),
     /** Active (non-superseded) memories, newest first, capped. */
     memories: zod_1.z.array(exports.brainMemorySchema),
+    /**
+     * The same profile, written about one behavior at a time, keyed by behavior
+     * id. Only behaviors with enough memories to say something get one.
+     */
+    behaviorSummaries: zod_1.z.record(zod_1.z.string()).optional(),
     /** When the mirror was last rewritten from the brain. */
     syncedAt: timestampSchema_1.timestampSchema,
     /** ISO date-time of the last completed insight derivation, if known. */
     derivedAt: zod_1.z.string().optional(),
 });
+/**
+ * `users/{uid}/coachNotes/current`: the copy of the brain mirror the user
+ * reads on the Me tab. Same shape as `userContexts/{uid}.brain` and written
+ * with it by syncBrainToUserContext; it exists because `userContexts` holds
+ * prompt material the app has no business reading.
+ */
+exports.coachNotesSchema = exports.userBrainMirrorSchema;
+exports.COACH_NOTES_DOC_ID = "current";
 exports.userContextSchema = zod_1.z.object({
     behaviors: zod_1.z.record(exports.behaviorContextSchema),
     tactics: zod_1.z.record(exports.tacticContextSchema),

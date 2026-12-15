@@ -57,9 +57,10 @@ const DEFAULT_GUIDANCE =
   "What the user has logged in the last few hours, newest first. These have " +
   "already happened. The most recent entry is part of what is going on for " +
   "them right now, so this moment has context even when their message does " +
-  "not: unless they have already brought it up in this conversation, name it " +
-  "— what it was, how much, and how long ago — and let it lead what you ask " +
-  "next.";
+  "not. Name it once — what it was, how much, and how long ago — and let it " +
+  "lead what you ask next. Once it has come up in this conversation, from " +
+  "them or from you, it is known to both of you: go on from it, the way you " +
+  "would from anything else they have told you.";
 
 const OUTCOME_LABEL: Record<
   NonNullable<BehaviorLog["data"]["debriefOutcome"]>,
