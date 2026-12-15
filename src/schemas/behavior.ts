@@ -492,6 +492,11 @@ export const behaviorSchema = behaviorTemplateBase
     // behavior with an eliminate goal. Absent means ask; only an explicit
     // false turns it off (the server then counts the day from midnight).
     askRecapFirstLast: z.boolean().optional(),
+    // Opt-in "time each one" tracking for a counter or occurrence behavior
+    // (drinks, say): Progress offers a one-tap log that records one at the
+    // moment it happens, and shows the time of the day's first one. Absent
+    // means off; logging is otherwise unchanged.
+    timeEachLog: z.boolean().optional(),
     // Stage of Change for this behavior (Transtheoretical Model). Gates which
     // reflective recap questions are surfaced. Absent = unknown → no stage
     // gating applied. Seeded by onboarding, editable by the user, and kept
