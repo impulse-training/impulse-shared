@@ -60,6 +60,25 @@ export interface TacticScoringContext {
  * recency penalty, small enough that a strong tag/topic match still competes. */
 export const PINNED_TACTIC_BONUS = 3;
 
+/** Ranking boost for a tactic the user made themselves (see
+ * `tacticIsUserOwned`). The thing they told us helps should outrank a generic
+ * catalog tactic that matches the moment about as well; a strong tag/topic
+ * match on a catalog tactic still competes. Smaller than a pin: a pin is an
+ * explicit human call about THIS moment's fit, ownership is a standing prior. */
+export const OWNED_TACTIC_BONUS = 2;
+
+/**
+ * True for a tactic the user made themselves: it lives in their library
+ * (`users/{uid}/tactics/...`) and is not a kept copy of a catalog tactic.
+ * `createdByUid` can't answer this: copying a catalog tactic stamps it too.
+ * Only `sourceRefPath` (set on every kept copy) tells the two apart.
+ */
+export function tacticIsUserOwned(
+  tactic: Pick<TacticWithMeta, "path" | "sourceRefPath">,
+): boolean {
+  return tactic.path.startsWith("users/") && !tactic.sourceRefPath;
+}
+
 // ── Tag group lookup builder ─────────────────────────────────────────────────
 
 export function buildTagGroupLookup(
@@ -209,6 +228,11 @@ export function scoreTactic(
     score += PINNED_TACTIC_BONUS;
   }
 
+  // 8a. The user's own tactic (standing prior, see OWNED_TACTIC_BONUS)
+  if (tacticIsUserOwned(tactic)) {
+    score += OWNED_TACTIC_BONUS;
+  }
+
   // 9. Recency penalty -- most recent 3 completed tactics are penalized
   const recencyIndex = recentTacticIds.indexOf(tactic.id);
   if (recencyIndex !== -1 && recencyIndex < 3) {
@@ -257,7 +281,15 @@ export function selectBestTacticsPerPhase(
         context,
       );
       if (score === null) continue;
-      if (!best || score > best.score) {
+      // Ties go to the user's own tactic. Catalog tactics are loaded first, so
+      // a plain `>` handed every tie to the catalog.
+      if (
+        !best ||
+        score > best.score ||
+        (score === best.score &&
+          tacticIsUserOwned(tactic) &&
+          !tacticIsUserOwned(best.tactic))
+      ) {
         best = { tactic, score };
       }
     }
