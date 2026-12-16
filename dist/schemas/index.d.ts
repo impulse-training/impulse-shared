@@ -78,3 +78,4 @@ export * from "./userTimezones";
 export * from "./voiceEngine";
 export { isQuestionStepMode } from "./tactic/step/question";
 export * from "./lifeMemory";
+export * from "./tacticCandidate";

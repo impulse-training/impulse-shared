@@ -51,6 +51,19 @@ export interface TacticScoringContext {
 /** Ranking boost applied to a pinned tactic. Large enough to clear a tactic's
  * recency penalty, small enough that a strong tag/topic match still competes. */
 export declare const PINNED_TACTIC_BONUS = 3;
+/** Ranking boost for a tactic the user made themselves (see
+ * `tacticIsUserOwned`). The thing they told us helps should outrank a generic
+ * catalog tactic that matches the moment about as well; a strong tag/topic
+ * match on a catalog tactic still competes. Smaller than a pin: a pin is an
+ * explicit human call about THIS moment's fit, ownership is a standing prior. */
+export declare const OWNED_TACTIC_BONUS = 2;
+/**
+ * True for a tactic the user made themselves: it lives in their library
+ * (`users/{uid}/tactics/...`) and is not a kept copy of a catalog tactic.
+ * `createdByUid` can't answer this: copying a catalog tactic stamps it too.
+ * Only `sourceRefPath` (set on every kept copy) tells the two apart.
+ */
+export declare function tacticIsUserOwned(tactic: Pick<TacticWithMeta, "path" | "sourceRefPath">): boolean;
 export declare function buildTagGroupLookup(tagGroups: Array<{
     id: string;
     data: TagGroup;

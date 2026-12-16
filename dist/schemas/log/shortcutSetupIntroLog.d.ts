@@ -18,20 +18,23 @@ export declare const shortcutSetupIntroLogSchema: z.ZodObject<{
         shortcutType: z.ZodEnum<["back_tap", "lock_screen_widget"]>;
         message: z.ZodString;
         respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
-        choice: z.ZodOptional<z.ZodEnum<["voice", "text", "skip"]>>;
+        choice: z.ZodOptional<z.ZodEnum<["voice", "text", "skip", "index-ring"]>>;
         returning: z.ZodOptional<z.ZodBoolean>;
+        offersIndexRing: z.ZodOptional<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     }, {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -45,9 +48,10 @@ export declare const shortcutSetupIntroLogSchema: z.ZodObject<{
     data: {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -66,9 +70,10 @@ export declare const shortcutSetupIntroLogSchema: z.ZodObject<{
     data: {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;

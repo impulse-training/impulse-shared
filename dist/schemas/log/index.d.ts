@@ -13726,6 +13726,8 @@ export declare const logSchemas: {
             }>>>;
             rating: z.ZodOptional<z.ZodEnum<["helpful", "not_helpful"]>>;
             ratedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+            ratingSource: z.ZodOptional<z.ZodEnum<["user", "transcript"]>>;
+            ratingSaid: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             tacticRefPath: string;
             tactic: {
@@ -14396,6 +14398,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         }, {
             tacticRefPath: string;
             tactic: {
@@ -14532,6 +14536,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
         createdAt: import("../../types").Timestamp;
@@ -15212,6 +15218,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -15363,6 +15371,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -20904,6 +20914,8 @@ export declare const logSchemas: {
             }>>>;
             rating: z.ZodOptional<z.ZodEnum<["helpful", "not_helpful"]>>;
             ratedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+            ratingSource: z.ZodOptional<z.ZodEnum<["user", "transcript"]>>;
+            ratingSaid: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             tacticRefPath: string;
             tactic: {
@@ -21574,6 +21586,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         }, {
             tacticRefPath: string;
             tactic: {
@@ -21710,6 +21724,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
         createdAt: import("../../types").Timestamp;
@@ -22390,6 +22406,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -22541,6 +22559,8 @@ export declare const logSchemas: {
             }> | undefined;
             rating?: "helpful" | "not_helpful" | undefined;
             ratedAt?: import("../../types").Timestamp | undefined;
+            ratingSource?: "user" | "transcript" | undefined;
+            ratingSaid?: string | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -37098,20 +37118,23 @@ export declare const logSchemas: {
             shortcutType: z.ZodEnum<["back_tap", "lock_screen_widget"]>;
             message: z.ZodString;
             respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
-            choice: z.ZodOptional<z.ZodEnum<["voice", "text", "skip"]>>;
+            choice: z.ZodOptional<z.ZodEnum<["voice", "text", "skip", "index-ring"]>>;
             returning: z.ZodOptional<z.ZodBoolean>;
+            offersIndexRing: z.ZodOptional<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             message: string;
             shortcutType: "back_tap" | "lock_screen_widget";
-            choice?: "text" | "voice" | "skip" | undefined;
+            choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
             returning?: boolean | undefined;
+            offersIndexRing?: boolean | undefined;
         }, {
             message: string;
             shortcutType: "back_tap" | "lock_screen_widget";
-            choice?: "text" | "voice" | "skip" | undefined;
+            choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
             returning?: boolean | undefined;
+            offersIndexRing?: boolean | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
         createdAt: import("../../types").Timestamp;
@@ -37125,9 +37148,10 @@ export declare const logSchemas: {
         data: {
             message: string;
             shortcutType: "back_tap" | "lock_screen_widget";
-            choice?: "text" | "voice" | "skip" | undefined;
+            choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
             returning?: boolean | undefined;
+            offersIndexRing?: boolean | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -37146,9 +37170,10 @@ export declare const logSchemas: {
         data: {
             message: string;
             shortcutType: "back_tap" | "lock_screen_widget";
-            choice?: "text" | "voice" | "skip" | undefined;
+            choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
             returning?: boolean | undefined;
+            offersIndexRing?: boolean | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -51838,6 +51863,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }>>>;
         rating: z.ZodOptional<z.ZodEnum<["helpful", "not_helpful"]>>;
         ratedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        ratingSource: z.ZodOptional<z.ZodEnum<["user", "transcript"]>>;
+        ratingSaid: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         tacticRefPath: string;
         tactic: {
@@ -52508,6 +52535,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     }, {
         tacticRefPath: string;
         tactic: {
@@ -52644,6 +52673,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -53324,6 +53355,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -53475,6 +53508,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -67932,20 +67967,23 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         shortcutType: z.ZodEnum<["back_tap", "lock_screen_widget"]>;
         message: z.ZodString;
         respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
-        choice: z.ZodOptional<z.ZodEnum<["voice", "text", "skip"]>>;
+        choice: z.ZodOptional<z.ZodEnum<["voice", "text", "skip", "index-ring"]>>;
         returning: z.ZodOptional<z.ZodBoolean>;
+        offersIndexRing: z.ZodOptional<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     }, {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -67959,9 +67997,10 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     data: {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -67980,9 +68019,10 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     data: {
         message: string;
         shortcutType: "back_tap" | "lock_screen_widget";
-        choice?: "text" | "voice" | "skip" | undefined;
+        choice?: "text" | "voice" | "skip" | "index-ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
         returning?: boolean | undefined;
+        offersIndexRing?: boolean | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;

@@ -5548,6 +5548,8 @@ export declare const tacticLogSchema: z.ZodObject<{
         }>>>;
         rating: z.ZodOptional<z.ZodEnum<["helpful", "not_helpful"]>>;
         ratedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        ratingSource: z.ZodOptional<z.ZodEnum<["user", "transcript"]>>;
+        ratingSaid: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         tacticRefPath: string;
         tactic: {
@@ -6218,6 +6220,8 @@ export declare const tacticLogSchema: z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     }, {
         tacticRefPath: string;
         tactic: {
@@ -6354,6 +6358,8 @@ export declare const tacticLogSchema: z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -7034,6 +7040,8 @@ export declare const tacticLogSchema: z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -7185,6 +7193,8 @@ export declare const tacticLogSchema: z.ZodObject<{
         }> | undefined;
         rating?: "helpful" | "not_helpful" | undefined;
         ratedAt?: import("../../types").Timestamp | undefined;
+        ratingSource?: "user" | "transcript" | undefined;
+        ratingSaid?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
