@@ -46,6 +46,13 @@ export const tacticLogSchema = logBaseSchema.extend({
     // User rating of how helpful the tactic was
     rating: z.enum(["helpful", "not_helpful"]).optional(),
     ratedAt: timestampSchema.optional(),
+    // Where the rating came from: the user rating it in the app, or what they
+    // said about it in the conversation, read after the session
+    // (impulse-functions sessionSweeps/tacticOutcomes). Unset on older ratings,
+    // which were all the user's own.
+    ratingSource: z.enum(["user", "transcript"]).optional(),
+    // For a transcript rating: the user's words it was read from, quoted.
+    ratingSaid: z.string().optional(),
   }),
 });
 
