@@ -22,3 +22,35 @@ describe("tacticCandidateSchema", () => {
     expect(tacticCandidateSchema.safeParse({ ...base, title: "" }).success).toBe(false);
   });
 });
+
+describe("tacticLogSchema transcript recording", () => {
+  const { tacticLogSchema } = require("../log/tacticLog");
+  const ts = { toDate: () => new Date(), toMillis: () => 0, seconds: 0, nanoseconds: 0 };
+  const base = {
+    type: "tactic",
+    isDisplayable: false,
+    createdAt: ts,
+    updatedAt: ts,
+    timestamp: ts,
+    userId: "u",
+    sessionId: "s",
+    dateString: "2026-12-17",
+  };
+  const tactic = { title: "Put phone outside room", steps: [{ mode: "default", text: "Phone off at the entrance" }] };
+
+  it("accepts a use recorded from the transcript", () => {
+    const r = tacticLogSchema.safeParse({
+      ...base,
+      data: { tactic, tacticRefPath: "users/u/tactics/t", recordedFrom: "transcript", recordedSaid: "Yeah, I can do that." },
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("rejects any other recordedFrom", () => {
+    const r = tacticLogSchema.safeParse({
+      ...base,
+      data: { tactic, tacticRefPath: "users/u/tactics/t", recordedFrom: "guess" },
+    });
+    expect(r.success).toBe(false);
+  });
+});
