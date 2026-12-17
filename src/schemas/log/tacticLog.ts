@@ -53,6 +53,14 @@ export const tacticLogSchema = logBaseSchema.extend({
     ratingSource: z.enum(["user", "transcript"]).optional(),
     // For a transcript rating: the user's words it was read from, quoted.
     ratingSaid: z.string().optional(),
+    // Read after the session from the conversation rather than tapped: the
+    // coach named this tactic and the user took it up in words ("phone off at
+    // the entrance" / "yeah, I can do that"), or said they did a tactic whose
+    // card they never ticked. A log created this way is hidden from the
+    // transcript (isDisplayable false); it exists so the use counts.
+    recordedFrom: z.literal("transcript").optional(),
+    // The user's words taking it up, quoted.
+    recordedSaid: z.string().optional(),
   }),
 });
 
