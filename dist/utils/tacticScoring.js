@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PINNED_TACTIC_BONUS = void 0;
+exports.OWNED_TACTIC_BONUS = exports.PINNED_TACTIC_BONUS = void 0;
+exports.tacticIsUserOwned = tacticIsUserOwned;
 exports.buildTagGroupLookup = buildTagGroupLookup;
 exports.scoreTactic = scoreTactic;
 exports.selectBestTacticsPerPhase = selectBestTacticsPerPhase;
@@ -9,6 +10,21 @@ const tacticOrdering_1 = require("./tacticOrdering");
 /** Ranking boost applied to a pinned tactic. Large enough to clear a tactic's
  * recency penalty, small enough that a strong tag/topic match still competes. */
 exports.PINNED_TACTIC_BONUS = 3;
+/** Ranking boost for a tactic the user made themselves (see
+ * `tacticIsUserOwned`). The thing they told us helps should outrank a generic
+ * catalog tactic that matches the moment about as well; a strong tag/topic
+ * match on a catalog tactic still competes. Smaller than a pin: a pin is an
+ * explicit human call about THIS moment's fit, ownership is a standing prior. */
+exports.OWNED_TACTIC_BONUS = 2;
+/**
+ * True for a tactic the user made themselves: it lives in their library
+ * (`users/{uid}/tactics/...`) and is not a kept copy of a catalog tactic.
+ * `createdByUid` can't answer this: copying a catalog tactic stamps it too.
+ * Only `sourceRefPath` (set on every kept copy) tells the two apart.
+ */
+function tacticIsUserOwned(tactic) {
+    return tactic.path.startsWith("users/") && !tactic.sourceRefPath;
+}
 // ── Tag group lookup builder ─────────────────────────────────────────────────
 function buildTagGroupLookup(tagGroups) {
     const byName = new Map();
@@ -118,6 +134,10 @@ function scoreTactic(tactic, sessionTags, recentTacticIds, tacticRatings, lookup
     if (pinnedTacticIds === null || pinnedTacticIds === void 0 ? void 0 : pinnedTacticIds.includes(tactic.id)) {
         score += exports.PINNED_TACTIC_BONUS;
     }
+    // 8a. The user's own tactic (standing prior, see OWNED_TACTIC_BONUS)
+    if (tacticIsUserOwned(tactic)) {
+        score += exports.OWNED_TACTIC_BONUS;
+    }
     // 9. Recency penalty -- most recent 3 completed tactics are penalized
     const recencyIndex = recentTacticIds.indexOf(tactic.id);
     if (recencyIndex !== -1 && recencyIndex < 3) {
@@ -147,7 +167,13 @@ function selectBestTacticsPerPhase(allTactics, sessionTags, recentTacticIds, tac
             const score = scoreTactic(tactic, sessionTags, recentTacticIds, tacticRatings, lookup, context);
             if (score === null)
                 continue;
-            if (!best || score > best.score) {
+            // Ties go to the user's own tactic. Catalog tactics are loaded first, so
+            // a plain `>` handed every tie to the catalog.
+            if (!best ||
+                score > best.score ||
+                (score === best.score &&
+                    tacticIsUserOwned(tactic) &&
+                    !tacticIsUserOwned(best.tactic))) {
                 best = { tactic, score };
             }
         }
