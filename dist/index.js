@@ -81,6 +81,7 @@ __exportStar(require("./utils/changeLadder"), exports);
 __exportStar(require("./utils/changeStage"), exports);
 __exportStar(require("./utils/weekOverviewCardHasSignal"), exports);
 __exportStar(require("./utils/tacticFit"), exports);
+__exportStar(require("./utils/tacticPhoneAway"), exports);
 __exportStar(require("./utils/tacticScoring"), exports);
 __exportStar(require("./utils/planScoring"), exports);
 __exportStar(require("./utils/tacticOrdering"), exports);

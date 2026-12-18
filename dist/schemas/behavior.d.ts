@@ -1548,6 +1548,7 @@ export declare const behaviorSchema: z.ZodObject<{
     behaviorTopicId: z.ZodOptional<z.ZodEnum<[string, ...string[]]>>;
     needsBaselineData: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
     askRecapFirstLast: z.ZodOptional<z.ZodBoolean>;
+    timeEachLog: z.ZodOptional<z.ZodBoolean>;
     monitorOnly: z.ZodOptional<z.ZodBoolean>;
     weeklyCheckIn: z.ZodOptional<z.ZodBoolean>;
     changeStage: z.ZodOptional<z.ZodEnum<["precontemplation", "contemplation", "preparation", "action", "maintenance", "relapse"]>>;
@@ -2593,6 +2594,7 @@ export declare const behaviorSchema: z.ZodObject<{
     behaviorTemplateId?: string | undefined;
     behaviorTopicId?: string | undefined;
     askRecapFirstLast?: boolean | undefined;
+    timeEachLog?: boolean | undefined;
     monitorOnly?: boolean | undefined;
     weeklyCheckIn?: boolean | undefined;
     changeStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;
@@ -2861,6 +2863,7 @@ export declare const behaviorSchema: z.ZodObject<{
     behaviorTopicId?: string | undefined;
     needsBaselineData?: boolean | undefined;
     askRecapFirstLast?: boolean | undefined;
+    timeEachLog?: boolean | undefined;
     monitorOnly?: boolean | undefined;
     weeklyCheckIn?: boolean | undefined;
     changeStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;

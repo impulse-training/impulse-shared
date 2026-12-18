@@ -492,6 +492,11 @@ export const behaviorSchema = behaviorTemplateBase
     // behavior with an eliminate goal. Absent means ask; only an explicit
     // false turns it off (the server then counts the day from midnight).
     askRecapFirstLast: z.boolean().optional(),
+    // Opt-in "time each one" tracking for a counter or occurrence behavior
+    // (drinks, say): Progress offers a one-tap log that records one at the
+    // moment it happens, and shows the time of the day's first one. Absent
+    // means off; logging is otherwise unchanged.
+    timeEachLog: z.boolean().optional(),
     // Monitor only: something they are wary of and want the coach to know
     // about, without a target. Monitor, reduce and eliminate are the three
     // stances; a behavior is never something to build. A monitored behavior

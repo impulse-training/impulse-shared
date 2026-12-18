@@ -501,6 +501,55 @@ describe("shouldRespondToLogWithAI — tactic completion", () => {
     ).toBe(true);
   });
 
+  // Decided 2026-12-14: a phone-away tactic is done once started, and the
+  // debrief comes later. A reply now is one they can only read by picking the
+  // phone back up.
+  it("stays quiet when a phone-away tactic completes", () => {
+    const phoneAway = (completed: boolean) =>
+      ({
+        type: "tactic",
+        data: {
+          tactic: {
+            id: "dock",
+            title: "Dock the phone across the room",
+            steps: [{ text: "Dock the phone across the room" }],
+          },
+          tacticRefPath: "tactics/dock",
+          completed,
+        },
+      }) as unknown as Log;
+    for (const before of [undefined, phoneAway(false)]) {
+      expect(
+        shouldRespondToLogWithAI(activeImpulseSession, before, phoneAway(true), assistantLog),
+      ).toBe(false);
+    }
+  });
+
+  it("stays quiet when a plan ending on a phone-away tactic completes", () => {
+    const plansLog = (title: string, completedAt?: unknown) =>
+      ({
+        type: "plans",
+        data: {
+          plans: [
+            {
+              planId: "p1",
+              ...(completedAt ? { completedAt } : {}),
+              plan: {
+                type: "time",
+                tactics: [{ path: "tactics/t" }],
+                tacticsByPath: { "tactics/t": { id: "t", title, steps: [{ text: title }] } },
+              },
+            },
+          ],
+        },
+      }) as unknown as Log;
+    const routine = { id: "s", type: "timePlan", planId: "p1" } as unknown as WithId<Session>;
+    const answers = (title: string) =>
+      shouldRespondToLogWithAI(routine, plansLog(title), plansLog(title, {}), undefined);
+    expect(answers("Leave your phone in the kitchen")).toBe(false);
+    expect(answers("Take 50 Steps")).toBe(true);
+  });
+
   it("does not respond when an incomplete tactic card is created (AI suggestion)", () => {
     expect(
       shouldRespondToLogWithAI(
