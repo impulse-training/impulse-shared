@@ -37,6 +37,7 @@ export * from "./utils/withId";
 export * from "./utils/formatBehaviorGoal";
 export * from "./utils/formatStretchDuration";
 export * from "./utils/getBehaviorStreakLabel";
+export * from "./utils/behaviorIsMonitorOnly";
 export * from "./utils/withdrawalRisk";
 export * from "./utils/changeLadder";
 export * from "./utils/changeStage";

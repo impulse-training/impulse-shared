@@ -1549,6 +1549,8 @@ export declare const behaviorSchema: z.ZodObject<{
     needsBaselineData: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
     askRecapFirstLast: z.ZodOptional<z.ZodBoolean>;
     timeEachLog: z.ZodOptional<z.ZodBoolean>;
+    monitorOnly: z.ZodOptional<z.ZodBoolean>;
+    weeklyCheckIn: z.ZodOptional<z.ZodBoolean>;
     changeStage: z.ZodOptional<z.ZodEnum<["precontemplation", "contemplation", "preparation", "action", "maintenance", "relapse"]>>;
     changeStageUpdatedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     changeStageSource: z.ZodOptional<z.ZodEnum<["onboarding", "user", "proposal", "auto"]>>;
@@ -2593,6 +2595,8 @@ export declare const behaviorSchema: z.ZodObject<{
     behaviorTopicId?: string | undefined;
     askRecapFirstLast?: boolean | undefined;
     timeEachLog?: boolean | undefined;
+    monitorOnly?: boolean | undefined;
+    weeklyCheckIn?: boolean | undefined;
     changeStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;
     changeStageUpdatedAt?: import("../types").Timestamp | undefined;
     changeStageSource?: "user" | "onboarding" | "proposal" | "auto" | undefined;
@@ -2860,6 +2864,8 @@ export declare const behaviorSchema: z.ZodObject<{
     needsBaselineData?: boolean | undefined;
     askRecapFirstLast?: boolean | undefined;
     timeEachLog?: boolean | undefined;
+    monitorOnly?: boolean | undefined;
+    weeklyCheckIn?: boolean | undefined;
     changeStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;
     changeStageUpdatedAt?: import("../types").Timestamp | undefined;
     changeStageSource?: "user" | "onboarding" | "proposal" | "auto" | undefined;
