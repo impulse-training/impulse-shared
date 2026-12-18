@@ -41,6 +41,7 @@ export * from "./utils/changeLadder";
 export * from "./utils/changeStage";
 export * from "./utils/weekOverviewCardHasSignal";
 export * from "./utils/tacticFit";
+export * from "./utils/tacticPhoneAway";
 export * from "./utils/tacticScoring";
 export * from "./utils/planScoring";
 export * from "./utils/tacticOrdering";

@@ -35,6 +35,7 @@ import {
 } from "../schemas/log";
 import { isPostDebriefPhase } from "../schemas/session/phase";
 import { fieldChanged } from "./fields";
+import { planEndsPhoneAway, tacticPutsPhoneAway } from "./tacticPhoneAway";
 import { WithId } from "./withId";
 
 function hasNewlyCompletedPlan(
@@ -180,6 +181,23 @@ export function shouldRespondToLogWithAI(
     (!beforeData ||
       !logIsTacticLog(beforeData) ||
       beforeData.data.completed !== true);
+
+  // A tactic that has the user put the phone away counts as done once started,
+  // and they are away from the screen: no acknowledgement and no question now.
+  // The scheduled debrief is what follows it up, later. The same goes for a
+  // plan that ended on one: its plans log is stamped complete by the same tap.
+  const completedPlans =
+    afterData && logIsPlansLog(afterData) && Array.isArray(afterData.data.plans)
+      ? afterData.data.plans.filter((p) => p.completedAt)
+      : [];
+  const isPhoneAwayDone =
+    (isTacticCompleted && tacticPutsPhoneAway(afterData.data.tactic)) ||
+    (completedPlans.length > 0 &&
+      completedPlans.every((p) => planEndsPhoneAway(p.plan)));
+  if (isPhoneAwayDone) {
+    console.log("Phone-away tactic started. Not responding with AI.");
+    return false;
+  }
 
   // The user accepted/declined a proposed goal change card — an inline
   // interaction with no user message, so it must bypass the "latest is
