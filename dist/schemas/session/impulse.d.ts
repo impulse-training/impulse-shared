@@ -6673,6 +6673,9 @@ export declare const impulseSessionSchema: z.ZodObject<{
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     sweepsOwed: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    followUpPending: z.ZodOptional<z.ZodBoolean>;
+    followUpSentAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    debriefCombinedIntoSessionId: z.ZodOptional<z.ZodString>;
     origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
     morningCheckIn: z.ZodOptional<z.ZodObject<{
@@ -8738,6 +8741,10 @@ export declare const impulseSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -8769,7 +8776,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
-    debriefAfter?: import("../../types").Timestamp | undefined;
     debriefBefore?: import("../../types").Timestamp | undefined;
     debriefUrgeLogInsertedAt?: import("../../types").Timestamp | null | undefined;
     inferredOutcome?: {
@@ -9173,6 +9179,10 @@ export declare const impulseSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -9204,7 +9214,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
-    debriefAfter?: import("../../types").Timestamp | undefined;
     debriefBefore?: import("../../types").Timestamp | undefined;
     debriefUrgeLogInsertedAt?: import("../../types").Timestamp | null | undefined;
     inferredOutcome?: {
