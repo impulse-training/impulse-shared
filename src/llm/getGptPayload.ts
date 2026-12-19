@@ -716,6 +716,16 @@ export function getGptPayload(
 
   // Handle DayTotalsPromptLog with confirmedAt (day totals confirmed)
   if (logIsDayTotalsPromptLog(log) && log.data.confirmedAt) {
+    // An ordinary conversation that picked up the day: its prompt says what
+    // happened and how to land it, and none of the recap's own beats apply.
+    if (options?.sessionType === "general") {
+      return [
+        {
+          role: "user",
+          content: "<CONTEXT>The user has just checked the day's amounts on screen and confirmed the day.</CONTEXT>",
+        },
+      ];
+    }
     return [
       {
         role: "user",
