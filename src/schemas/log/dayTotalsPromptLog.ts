@@ -39,6 +39,11 @@ export const dayTotalsPromptLogSchema = logBaseSchema.extend({
      * it, the day is confirmed (confirmedAt) without a separate read-back.
      */
     confirmedBehaviorIds: z.array(z.string()).optional(),
+    /**
+     * The conversation the day was confirmed in, when it was not this one: the
+     * day's recap session is settled to match, and has nothing to say about it.
+     */
+    confirmedInSessionId: z.string().optional(),
     /** Set when the user requests a late-recap discussion with the AI */
     discussRequestedAt: timestampSchema.optional(),
   }),
