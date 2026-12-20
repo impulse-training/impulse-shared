@@ -17,9 +17,9 @@ const base = {
 };
 
 describe("ring order", () => {
-  it("costs $99 and covers Pebble's whole sizes 6 to 13", () => {
+  it("costs $99 and covers the whole sizes 7 to 13 (Pebble's size 6 is gold only)", () => {
     expect(RING_PRICE_CENTS).toBe(9900);
-    expect([...RING_SIZES]).toEqual([6, 7, 8, 9, 10, 11, 12, 13]);
+    expect([...RING_SIZES]).toEqual([7, 8, 9, 10, 11, 12, 13]);
   });
 
   it("accepts an order awaiting payment", () => {
@@ -29,6 +29,7 @@ describe("ring order", () => {
   it("rejects a size Pebble does not sell", () => {
     expect(ringOrderSchema.safeParse({ ...base, ringSize: 12.5 }).success).toBe(false);
     expect(ringOrderSchema.safeParse({ ...base, ringSize: 15 }).success).toBe(false);
+    expect(ringOrderSchema.safeParse({ ...base, ringSize: 6 }).success).toBe(false);
   });
 
   it("takes a shipping address once paid", () => {

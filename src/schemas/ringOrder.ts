@@ -5,8 +5,11 @@ import { timestampSchema } from "../utils/timestampSchema";
 export const RING_PRICE_CENTS = 9900;
 export const RING_CURRENCY = "usd";
 
-/** Pebble Index 01 whole sizes we sell (US sizing). */
-export const RING_SIZES = [6, 7, 8, 9, 10, 11, 12, 13] as const;
+/**
+ * Whole US sizes we sell. Pebble makes 6 to 13 but size 6 in gold only, and our
+ * ring is not gold; 14 and 15 are not made.
+ */
+export const RING_SIZES = [7, 8, 9, 10, 11, 12, 13] as const;
 
 /**
  * Where an order is. `awaiting_payment` until Stripe confirms; then we flash
