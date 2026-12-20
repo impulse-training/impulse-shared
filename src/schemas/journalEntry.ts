@@ -126,6 +126,14 @@ export const decisionEntrySchema = entryBaseSchema.extend({
     status: decisionStatusSchema,
     /** Its day (YYYY-MM-DD, their local date), when they named one. */
     dueDateString: z.string().optional(),
+    /**
+     * The situation it waits for, in their words ("when I get home late"),
+     * when it is for whenever that comes up and not for a day. Nobody asks how
+     * it went until `cameUpOn` says the situation did come up.
+     */
+    when: z.string().optional(),
+    /** The last day (YYYY-MM-DD) they told of that situation coming up. */
+    cameUpOn: z.string().optional(),
     resolvedAt: timestampSchema.optional(),
     /** The follow-up row that settled it. */
     followUpEntryId: z.string().optional(),
@@ -166,6 +174,10 @@ export type FollowUpEntry = z.infer<typeof followUpEntrySchema>;
 export type JournalEntry = z.infer<typeof journalEntrySchema>;
 export type JournalEntryKind = JournalEntry["kind"];
 export type JournalEntryOrigin = JournalEntry["origin"];
+
+/** Still waiting for its situation to come up, so there is nothing to ask about yet. */
+export const decisionAwaitsItsMoment = (d: Pick<DecisionEntry["data"], "when" | "cameUpOn">): boolean =>
+  Boolean(d.when && !d.cameUpOn);
 
 /** Which kinds a rebuild may rewrite ("derived") and which it must leave alone ("original"). */
 export const journalEntryOrigins: Record<JournalEntryKind, JournalEntryOrigin> = {
