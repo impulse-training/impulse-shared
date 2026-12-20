@@ -34,6 +34,7 @@ export * from "./metricState";
 export * from "./milestoneAchievement";
 export * from "./notification";
 export * from "./paymentToken";
+export * from "./ringOrder";
 export * from "./plan";
 export * from "./planEffectiveness";
 export * from "./question/answerSpec";

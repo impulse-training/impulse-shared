@@ -27119,6 +27119,7 @@ export declare const logSchemas: {
                 formattedValue?: string | undefined;
             }>, "many">>;
             confirmedBehaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            confirmedInSessionId: z.ZodOptional<z.ZodString>;
             discussRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
         }, "strip", z.ZodTypeAny, {
             targetDateString: string;
@@ -27130,6 +27131,7 @@ export declare const logSchemas: {
                 formattedValue?: string | undefined;
             }[] | undefined;
             confirmedBehaviorIds?: string[] | undefined;
+            confirmedInSessionId?: string | undefined;
             discussRequestedAt?: import("../../types").Timestamp | undefined;
         }, {
             targetDateString: string;
@@ -27141,6 +27143,7 @@ export declare const logSchemas: {
                 formattedValue?: string | undefined;
             }[] | undefined;
             confirmedBehaviorIds?: string[] | undefined;
+            confirmedInSessionId?: string | undefined;
             discussRequestedAt?: import("../../types").Timestamp | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
@@ -27162,6 +27165,7 @@ export declare const logSchemas: {
                 formattedValue?: string | undefined;
             }[] | undefined;
             confirmedBehaviorIds?: string[] | undefined;
+            confirmedInSessionId?: string | undefined;
             discussRequestedAt?: import("../../types").Timestamp | undefined;
         };
         id?: string | undefined;
@@ -27188,6 +27192,7 @@ export declare const logSchemas: {
                 formattedValue?: string | undefined;
             }[] | undefined;
             confirmedBehaviorIds?: string[] | undefined;
+            confirmedInSessionId?: string | undefined;
             discussRequestedAt?: import("../../types").Timestamp | undefined;
         };
         id?: string | undefined;
@@ -58053,6 +58058,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             formattedValue?: string | undefined;
         }>, "many">>;
         confirmedBehaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        confirmedInSessionId: z.ZodOptional<z.ZodString>;
         discussRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     }, "strip", z.ZodTypeAny, {
         targetDateString: string;
@@ -58064,6 +58070,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     }, {
         targetDateString: string;
@@ -58075,6 +58082,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
@@ -58096,6 +58104,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     };
     id?: string | undefined;
@@ -58122,6 +58131,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     };
     id?: string | undefined;
