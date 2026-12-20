@@ -2771,6 +2771,7 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
     title: string;
     debriefOutcome: "acted" | "resisted";
     category: "zara" | "deterministic";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -2779,7 +2780,6 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;
@@ -2814,6 +2814,7 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
     userId: string;
     title: string;
     debriefOutcome: "acted" | "resisted";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -2822,7 +2823,6 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;
@@ -7874,6 +7874,7 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     title: string;
     debriefOutcome: "acted" | "resisted";
     category: "zara" | "deterministic";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -7882,7 +7883,6 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;
@@ -7917,6 +7917,7 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     userId: string;
     title: string;
     debriefOutcome: "acted" | "resisted";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -7925,7 +7926,6 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;

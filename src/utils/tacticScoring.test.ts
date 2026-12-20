@@ -1,5 +1,8 @@
 import {
+  OWNED_TACTIC_BONUS,
   PINNED_TACTIC_BONUS,
+  selectBestTacticsPerPhase,
+  tacticIsUserOwned,
   buildTagGroupLookup,
   TacticScoringContext,
   TacticWithMeta,
@@ -281,5 +284,53 @@ describe("selectBestTacticsPerPhase keeps a device-restart tactic last", () => {
       "talk",
       "turn-off-phone",
     ]);
+  });
+});
+
+describe("the user's own tactics", () => {
+  const own = (id: string, over: Partial<TacticWithMeta> = {}) =>
+    makeTactic({ id, path: `users/u1/tactics/${id}`, ...over });
+
+  it("recognises a tactic the user made, not a kept catalog copy", () => {
+    expect(tacticIsUserOwned(own("untangle"))).toBe(true);
+    expect(
+      tacticIsUserOwned(own("4-7-8", { sourceRefPath: "tactics/4-7-8" })),
+    ).toBe(false);
+    expect(tacticIsUserOwned(makeTactic({ id: "catalog" }))).toBe(false);
+  });
+
+  it("adds the owned bonus to the user's own tactic only", () => {
+    expect(score(own("untangle"))).toBe(1 + OWNED_TACTIC_BONUS);
+    expect(score(own("copy", { sourceRefPath: "tactics/copy" }))).toBe(1);
+  });
+
+  it("breaks a per-phase tie toward the user's own tactic even when the catalog loads first", () => {
+    // Equal scores: the catalog tactic carries an indication worth exactly the bonus.
+    const lookup = buildTagGroupLookup([
+      {
+        id: "emotion",
+        data: {
+          name: "Feeling",
+          options: [{ id: "bored", label: "bored" }],
+        } as any,
+      },
+    ]);
+    const catalog = makeTactic({
+      id: "catalog-walk",
+      indications: {
+        tags: [
+          { tagGroupName: "emotion", optionLabels: ["bored"], weight: OWNED_TACTIC_BONUS },
+        ],
+      },
+    });
+    const mine = own("untangle");
+    const picked = selectBestTacticsPerPhase(
+      [catalog, mine],
+      { emotion: ["bored"] },
+      [],
+      new Map(),
+      lookup,
+    );
+    expect(picked.map((t) => t.id)).toEqual(["untangle"]);
   });
 });
