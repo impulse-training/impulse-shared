@@ -37,6 +37,8 @@ export type RingShippingAddress = z.infer<typeof ringShippingAddressSchema>;
 
 /** `users/{userId}/ringOrders/{orderId}`. */
 export const ringOrderSchema = z.object({
+  /** The doc id, filled in when read (WithId). */
+  id: z.string().optional(),
   userId: z.string(),
   ringSize: z
     .number()
