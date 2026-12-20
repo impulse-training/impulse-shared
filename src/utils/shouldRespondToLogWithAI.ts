@@ -510,6 +510,8 @@ export function shouldRespondToLogWithAI(
   // Case: Day totals confirmed — the day_totals_prompt log is updated with confirmedAt.
   // Trigger experiment reflection. Only respond if within the recap deadline (10am next day).
   if (isDayTotalsConfirmed && logIsDayTotalsPromptLog(afterData)) {
+    // Confirmed in another conversation, which is the one that answers.
+    if (afterData.data.confirmedInSessionId) return false;
     const dateStr = afterData.data.targetDateString;
     // testNowMs (session tests only) pins "now" to the scenario's own clock, the
     // same way the recap system prompt does — a scenario seeded on a past recap

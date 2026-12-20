@@ -5371,6 +5371,10 @@ export declare const generalSessionSchema: z.ZodObject<{
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     sweepsOwed: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    debriefAfter: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    followUpPending: z.ZodOptional<z.ZodBoolean>;
+    followUpSentAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    debriefCombinedIntoSessionId: z.ZodOptional<z.ZodString>;
     origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
     morningCheckIn: z.ZodOptional<z.ZodObject<{
@@ -5446,6 +5450,48 @@ export declare const generalSessionSchema: z.ZodObject<{
 } & {
     type: z.ZodLiteral<"general">;
     intensity: z.ZodOptional<z.ZodNumber>;
+    openRecapDateString: z.ZodOptional<z.ZodString>;
+    recapDateString: z.ZodOptional<z.ZodString>;
+    recapDayFacts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        behaviorId: z.ZodString;
+        behaviorName: z.ZodString;
+        salience: z.ZodOptional<z.ZodNumber>;
+        goalStatus: z.ZodEnum<["met", "missed", "no_goal", "unknown"]>;
+        event: z.ZodEnum<["relapse", "slip", "relapse_aftermath", "over_goal", "milestone", "streak_continues", "none"]>;
+        streakDays: z.ZodOptional<z.ZodNumber>;
+        streakStartDate: z.ZodOptional<z.ZodString>;
+        daysIntoRelapse: z.ZodOptional<z.ZodNumber>;
+        relapseStartDate: z.ZodOptional<z.ZodString>;
+        milestoneLabel: z.ZodOptional<z.ZodString>;
+        daysOverGoal: z.ZodOptional<z.ZodNumber>;
+        amountVsUsual: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        behaviorId: string;
+        behaviorName: string;
+        event: "relapse" | "none" | "slip" | "milestone" | "relapse_aftermath" | "over_goal" | "streak_continues";
+        goalStatus: "unknown" | "missed" | "met" | "no_goal";
+        salience?: number | undefined;
+        streakDays?: number | undefined;
+        streakStartDate?: string | undefined;
+        daysIntoRelapse?: number | undefined;
+        relapseStartDate?: string | undefined;
+        milestoneLabel?: string | undefined;
+        daysOverGoal?: number | undefined;
+        amountVsUsual?: number | undefined;
+    }, {
+        behaviorId: string;
+        behaviorName: string;
+        event: "relapse" | "none" | "slip" | "milestone" | "relapse_aftermath" | "over_goal" | "streak_continues";
+        goalStatus: "unknown" | "missed" | "met" | "no_goal";
+        salience?: number | undefined;
+        streakDays?: number | undefined;
+        streakStartDate?: string | undefined;
+        daysIntoRelapse?: number | undefined;
+        relapseStartDate?: string | undefined;
+        milestoneLabel?: string | undefined;
+        daysOverGoal?: number | undefined;
+        amountVsUsual?: number | undefined;
+    }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     type: "general";
     date: import("../../types").Timestamp;
@@ -6123,6 +6169,10 @@ export declare const generalSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6154,7 +6204,23 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
+    recapDayFacts?: {
+        behaviorId: string;
+        behaviorName: string;
+        event: "relapse" | "none" | "slip" | "milestone" | "relapse_aftermath" | "over_goal" | "streak_continues";
+        goalStatus: "unknown" | "missed" | "met" | "no_goal";
+        salience?: number | undefined;
+        streakDays?: number | undefined;
+        streakStartDate?: string | undefined;
+        daysIntoRelapse?: number | undefined;
+        relapseStartDate?: string | undefined;
+        milestoneLabel?: string | undefined;
+        daysOverGoal?: number | undefined;
+        amountVsUsual?: number | undefined;
+    }[] | undefined;
     intensity?: number | undefined;
+    openRecapDateString?: string | undefined;
+    recapDateString?: string | undefined;
 }, {
     type: "general";
     date: import("../../types").Timestamp;
@@ -6298,6 +6364,10 @@ export declare const generalSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6329,6 +6399,22 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
+    recapDayFacts?: {
+        behaviorId: string;
+        behaviorName: string;
+        event: "relapse" | "none" | "slip" | "milestone" | "relapse_aftermath" | "over_goal" | "streak_continues";
+        goalStatus: "unknown" | "missed" | "met" | "no_goal";
+        salience?: number | undefined;
+        streakDays?: number | undefined;
+        streakStartDate?: string | undefined;
+        daysIntoRelapse?: number | undefined;
+        relapseStartDate?: string | undefined;
+        milestoneLabel?: string | undefined;
+        daysOverGoal?: number | undefined;
+        amountVsUsual?: number | undefined;
+    }[] | undefined;
     intensity?: number | undefined;
+    openRecapDateString?: string | undefined;
+    recapDateString?: string | undefined;
 }>;
 export type GeneralSession = z.infer<typeof generalSessionSchema>;
