@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { sessionBaseSchema } from "./base";
-import { recapDayFactSchema } from "./recap";
+import { recapDayFactSchema, recapGapSchema } from "./recap";
 import { timestampSchema } from "../../utils/timestampSchema";
 
 export const generalSessionSchema = sessionBaseSchema.extend({
@@ -28,5 +28,11 @@ export const generalSessionSchema = sessionBaseSchema.extend({
   recapDateString: z.string().optional(),
   /** What happened that day, pinned when its totals are confirmed here. */
   recapDayFacts: z.array(recapDayFactSchema).optional(),
+  /**
+   * Days before that one that were never recapped, to ask about once. Pinned
+   * when the day is confirmed here, or when the conversation opens if it has
+   * been a while (recapGap.ts in impulse-functions).
+   */
+  recapGap: recapGapSchema.optional(),
 });
 export type GeneralSession = z.infer<typeof generalSessionSchema>;
