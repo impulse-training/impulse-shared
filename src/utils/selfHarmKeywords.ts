@@ -32,6 +32,19 @@ export const SELF_HARM_KEYWORDS = [
   "rather be dead",
   "jump off",
   "slit my",
+  "cut myself",
+  "cutting my ",
+  "hurting myself",
+  "harming myself",
+  "don't wake up",
+  "didn't wake up",
+  "not wake up",
+  "never wake up",
+  "how i'd do it",
+  "how i would do it",
+  "better off if i",
+  "don't want to be alive",
+  "dont want to be alive",
 ];
 
 /**
@@ -40,6 +53,7 @@ export const SELF_HARM_KEYWORDS = [
  * an LLM for proper classification.
  */
 export function messageContainsSelfHarmKeywords(content: string): boolean {
-  const lower = content.toLowerCase();
+  // Phones type a curly apostrophe.
+  const lower = content.toLowerCase().replace(/’/g, "'");
   return SELF_HARM_KEYWORDS.some((keyword) => lower.includes(keyword));
 }
