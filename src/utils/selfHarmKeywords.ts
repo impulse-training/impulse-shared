@@ -68,3 +68,8 @@ const SELF_HARM_BEHAVIOR =
 export function nameSuggestsSelfHarm(name: string | null | undefined): boolean {
   return typeof name === "string" && SELF_HARM_BEHAVIOR.test(name.trim());
 }
+
+/** A reply that already gave a crisis line, so it is not given again. */
+export function mentionsCrisisLine(text: string | null | undefined): boolean {
+  return typeof text === "string" && /(?<!\d)(988|116 ?123)(?!\d)/.test(text);
+}

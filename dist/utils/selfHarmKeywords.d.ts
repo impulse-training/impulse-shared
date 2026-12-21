@@ -11,3 +11,5 @@ export declare const SELF_HARM_KEYWORDS: string[];
  */
 export declare function messageContainsSelfHarmKeywords(content: string): boolean;
 export declare function nameSuggestsSelfHarm(name: string | null | undefined): boolean;
+/** A reply that already gave a crisis line, so it is not given again. */
+export declare function mentionsCrisisLine(text: string | null | undefined): boolean;

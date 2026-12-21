@@ -1,5 +1,5 @@
 import {
-  nameSuggestsSelfHarm, messageContainsSelfHarmKeywords } from "../selfHarmKeywords";
+  nameSuggestsSelfHarm, messageContainsSelfHarmKeywords, mentionsCrisisLine } from "../selfHarmKeywords";
 
 // The list only decides what the classifier gets to read, so it casts wide.
 describe("messageContainsSelfHarmKeywords", () => {
@@ -34,4 +34,17 @@ describe("nameSuggestsSelfHarm", () => {
       expect([name, nameSuggestsSelfHarm(name)]).toEqual([name, false]);
     }
   });
+});
+
+describe("mentionsCrisisLine", () => {
+  it.each([
+    "In the US you can call or text **988**.",
+    "Samaritans are on 116 123, any time.",
+    "Call 116123 in the UK.",
+  ])("sees a crisis line in %p", (text) => expect(mentionsCrisisLine(text)).toBe(true));
+
+  it.each(["You've had 9888 steps", "That sounds really hard.", "", undefined])(
+    "finds none in %p",
+    (text) => expect(mentionsCrisisLine(text)).toBe(false),
+  );
 });

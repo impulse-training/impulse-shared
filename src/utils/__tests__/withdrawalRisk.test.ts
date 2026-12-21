@@ -75,7 +75,10 @@ describe("withdrawalRisk", () => {
     expect(note).toMatch(/one plain sentence, once, that this can be withdrawal and not to stop suddenly/);
     expect(note).toMatch(/carry on with what they came to talk about/);
     expect(note).toMatch(/ask about stopping completely or cutting down fast.*a doctor can make stopping safe/);
-    expect(note).toMatch(/seizure is an emergency/);
+    // Symptoms now: withdrawal, their usual amount, a doctor today.
+    expect(note).toMatch(/having some of their usual amount is safer than waiting them out.*a doctor today/);
+    // Emergency services are for these four only.
+    expect(note).toMatch(/Emergency services are for confusion, seeing or hearing things that are not there, a seizure or passing out/);
   });
 
   it("has a short caution for the screen, with no em dash", () => {

@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SELF_HARM_KEYWORDS = void 0;
 exports.messageContainsSelfHarmKeywords = messageContainsSelfHarmKeywords;
 exports.nameSuggestsSelfHarm = nameSuggestsSelfHarm;
+exports.mentionsCrisisLine = mentionsCrisisLine;
 /**
  * Keywords that trigger a self-harm risk assessment via LLM.
  * Cast a wide net — the LLM is the real filter, these just gate the API call.
@@ -68,4 +69,8 @@ function messageContainsSelfHarmKeywords(content) {
 const SELF_HARM_BEHAVIOR = /\b(self[- ]?(harm|injur(y|ing))|(cut|cutting|burn|burning|hit|hitting|hurt|hurting|harming) myself)\b|^(skin )?cutting$/i;
 function nameSuggestsSelfHarm(name) {
     return typeof name === "string" && SELF_HARM_BEHAVIOR.test(name.trim());
+}
+/** A reply that already gave a crisis line, so it is not given again. */
+function mentionsCrisisLine(text) {
+    return typeof text === "string" && /(?<!\d)(988|116 ?123)(?!\d)/.test(text);
 }
