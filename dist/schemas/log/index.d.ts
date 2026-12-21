@@ -37292,16 +37292,22 @@ export declare const logSchemas: {
         isDisplayable: z.ZodLiteral<true>;
         data: z.ZodObject<{
             reason: z.ZodEnum<["region", "android"]>;
+            region: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            platform: z.ZodOptional<z.ZodString>;
             respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
             choice: z.ZodOptional<z.ZodEnum<["waitlist", "have_ring"]>>;
         }, "strip", z.ZodTypeAny, {
             reason: "android" | "region";
+            platform?: string | undefined;
             choice?: "waitlist" | "have_ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
+            region?: string | null | undefined;
         }, {
             reason: "android" | "region";
+            platform?: string | undefined;
             choice?: "waitlist" | "have_ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
+            region?: string | null | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
         createdAt: import("../../types").Timestamp;
@@ -37314,8 +37320,10 @@ export declare const logSchemas: {
         isDisplayable: true;
         data: {
             reason: "android" | "region";
+            platform?: string | undefined;
             choice?: "waitlist" | "have_ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
+            region?: string | null | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -37333,8 +37341,10 @@ export declare const logSchemas: {
         isDisplayable: true;
         data: {
             reason: "android" | "region";
+            platform?: string | undefined;
             choice?: "waitlist" | "have_ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
+            region?: string | null | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -68290,16 +68300,22 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     isDisplayable: z.ZodLiteral<true>;
     data: z.ZodObject<{
         reason: z.ZodEnum<["region", "android"]>;
+        region: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        platform: z.ZodOptional<z.ZodString>;
         respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
         choice: z.ZodOptional<z.ZodEnum<["waitlist", "have_ring"]>>;
     }, "strip", z.ZodTypeAny, {
         reason: "android" | "region";
+        platform?: string | undefined;
         choice?: "waitlist" | "have_ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
+        region?: string | null | undefined;
     }, {
         reason: "android" | "region";
+        platform?: string | undefined;
         choice?: "waitlist" | "have_ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
+        region?: string | null | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -68312,8 +68328,10 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     isDisplayable: true;
     data: {
         reason: "android" | "region";
+        platform?: string | undefined;
         choice?: "waitlist" | "have_ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
+        region?: string | null | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -68331,8 +68349,10 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     isDisplayable: true;
     data: {
         reason: "android" | "region";
+        platform?: string | undefined;
         choice?: "waitlist" | "have_ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
+        region?: string | null | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
