@@ -45,6 +45,16 @@ describe("withdrawalRisk", () => {
     expect(note).toMatch(/start from yes: say that stopping is worth doing/);
   });
 
+  // Michael, 2026-12-21: never "Impulse can't help, go to a doctor". Impulse
+  // is a way forward of its own, with the doctor alongside.
+  it("offers its own way forward, and asks about seizures before the first step", () => {
+    const note = withdrawalSafetyNote(["Beer"]);
+    expect(note).toMatch(/you are a way forward yourself/);
+    expect(note).toMatch(/make a plan together to cut down/);
+    expect(note).toMatch(/ask once whether they have had a seizure.*A yes means a doctor comes before any step/);
+    expect(note).not.toMatch(/the way there starts with a doctor/);
+  });
+
   // 2026-12-06 live draws: a weekend drinker who wanted to stop was still
   // read the daily-use caution, because "say once" applied to everyone.
   it("keeps the say-once caution for someone who has it every day or nearly", () => {
