@@ -4950,6 +4950,8 @@ export declare const daySummarySchema: z.ZodObject<{
         lastAtConfirmed?: boolean | undefined;
     }>>>;
     dayTotalsConfirmedAt: z.ZodNullable<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** The conversation the day was confirmed in: what the journal opens for it. */
+    recapSessionId: z.ZodOptional<z.ZodString>;
     recapStartedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     recapCutoffTime: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     supportGroupNotificationSentAtById: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>>;
@@ -5311,6 +5313,7 @@ export declare const daySummarySchema: z.ZodObject<{
         firstAtConfirmed?: boolean | undefined;
         lastAtConfirmed?: boolean | undefined;
     }> | undefined;
+    recapSessionId?: string | undefined;
     recapStartedAt?: import("../types").Timestamp | undefined;
     recapCutoffTime?: import("../types").Timestamp | undefined;
     supportGroupNotificationSentAtById?: Record<string, import("../types").Timestamp> | undefined;
@@ -5670,6 +5673,7 @@ export declare const daySummarySchema: z.ZodObject<{
         firstAtConfirmed?: boolean | undefined;
         lastAtConfirmed?: boolean | undefined;
     }> | undefined;
+    recapSessionId?: string | undefined;
     recapStartedAt?: import("../types").Timestamp | undefined;
     recapCutoffTime?: import("../types").Timestamp | undefined;
     supportGroupNotificationSentAtById?: Record<string, import("../types").Timestamp> | undefined;

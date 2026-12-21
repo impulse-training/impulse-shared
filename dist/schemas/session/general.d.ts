@@ -5494,6 +5494,72 @@ export declare const generalSessionSchema: z.ZodObject<{
         daysOverGoal?: number | undefined;
         amountVsUsual?: number | undefined;
     }>, "many">>;
+    recapGap: z.ZodOptional<z.ZodObject<{
+        lastRecappedDate: z.ZodOptional<z.ZodString>;
+        ranges: z.ZodArray<z.ZodObject<{
+            startDate: z.ZodString;
+            endDate: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            startDate: string;
+            endDate: string;
+        }, {
+            startDate: string;
+            endDate: string;
+        }>, "many">;
+        dayCount: z.ZodNumber;
+        behaviors: z.ZodArray<z.ZodObject<{
+            behaviorId: z.ZodString;
+            behaviorName: z.ZodString;
+            openDates: z.ZodArray<z.ZodString, "many">;
+            streakDays: z.ZodNumber;
+            answer: z.ZodOptional<z.ZodEnum<["clean", "slipped", "not_sure"]>>;
+            answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        }, "strip", z.ZodTypeAny, {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }, {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }>, "many">;
+    }, "strip", z.ZodTypeAny, {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    }, {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     type: "general";
     date: import("../../types").Timestamp;
@@ -6221,6 +6287,22 @@ export declare const generalSessionSchema: z.ZodObject<{
         daysOverGoal?: number | undefined;
         amountVsUsual?: number | undefined;
     }[] | undefined;
+    recapGap?: {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    } | undefined;
     intensity?: number | undefined;
     openRecapDateString?: string | undefined;
     recapRequestedDateString?: string | undefined;
@@ -6418,6 +6500,22 @@ export declare const generalSessionSchema: z.ZodObject<{
         daysOverGoal?: number | undefined;
         amountVsUsual?: number | undefined;
     }[] | undefined;
+    recapGap?: {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    } | undefined;
     intensity?: number | undefined;
     openRecapDateString?: string | undefined;
     recapRequestedDateString?: string | undefined;

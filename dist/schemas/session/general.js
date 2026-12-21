@@ -30,4 +30,10 @@ exports.generalSessionSchema = base_1.sessionBaseSchema.extend({
     recapDateString: zod_1.z.string().optional(),
     /** What happened that day, pinned when its totals are confirmed here. */
     recapDayFacts: zod_1.z.array(recap_1.recapDayFactSchema).optional(),
+    /**
+     * Days before that one that were never recapped, to ask about once. Pinned
+     * when the day is confirmed here, or when the conversation opens if it has
+     * been a while (recapGap.ts in impulse-functions).
+     */
+    recapGap: recap_1.recapGapSchema.optional(),
 });
