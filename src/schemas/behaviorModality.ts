@@ -16,13 +16,15 @@ export type BehaviorModalityKind = z.infer<typeof behaviorModalityKindSchema>;
 
 /**
  * What they answered before a first cut in something with withdrawal risk.
- * Two answers, not one: "no seizures" says nothing about Xanax.
+ * Separate answers: "no seizures" says nothing about Xanax.
  */
 export const withdrawalCheckSchema = z.object({
   /** A seizure, or seeing or hearing things, when going without. Epilepsy counts. */
   seizure: z.boolean().optional(),
-  /** Takes a benzodiazepine or similar sedative. */
+  /** Takes a benzodiazepine, similar sedative or opioid. */
   sedatives: z.boolean().optional(),
+  /** Pregnant, 65 or over, or a serious health condition. */
+  health: z.boolean().optional(),
   answeredAt: timestampSchema.optional(),
 });
 export type WithdrawalCheck = z.infer<typeof withdrawalCheckSchema>;

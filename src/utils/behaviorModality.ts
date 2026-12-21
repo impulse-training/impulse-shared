@@ -7,7 +7,9 @@
  * choose "stop" with Impulse; they step down, and none can be where the steps
  * lead. From a low or moderate start, stopping is open.
  *
- * STEP_DOWN_LIMITS are a draft for an addiction doctor to set. Nothing may
+ * STEP_DOWN_LIMITS are a draft for a physician to set, drawn from the UK
+ * clinical guidelines for alcohol treatment, chapter 8 (cuts of about 10%,
+ * slower above 25 units, which is 14 US drinks). Nothing may
  * offer a step down for a withdrawal-risk behavior to users until
  * `clinicallyApproved` is true.
  */
@@ -18,9 +20,11 @@ export const STEP_DOWN_LIMITS = {
   clinicallyApproved: false,
   /** Usual drinks a day, up to and including this, from which stopping is open. */
   lowStartPerDay: 2,
-  /** From this usual day a step is two fewer; below it, one. */
-  twoFewerFromPerDay: 10,
-  /** Days a step is held before the next. */
+  /** Above this usual day a doctor comes before any cut. */
+  doctorFirstAbovePerDay: 14,
+  /** How many fewer a step is. */
+  stepBy: 1,
+  /** The fewest days a step is held before the next. */
   holdDays: 4,
 } as const;
 
@@ -28,7 +32,7 @@ export const STEP_DOWN_LIMITS = {
 export type ModalityBlock =
   /** The start is high, or not known: step down first. */
   | "step_down_first"
-  /** The seizure and sedative questions have not both been answered. */
+  /** The safety questions have not all been answered. */
   | "check_first"
   /** A doctor comes before any cut. */
   | "doctor_first";
@@ -78,14 +82,15 @@ export function modalityOptions(b: ModalityBehavior, check: WithdrawalCheck = {}
 
   if (!hasWithdrawalRisk([b])) return [open("stop"), open("step_down"), open("contain")];
 
-  if (!isAlcohol(b) || check.seizure || check.sedatives) {
+  const start = b.trackingType === "counter" ? establishedStartPerDay(b) : undefined;
+  const veryHigh = start !== undefined && start > STEP_DOWN_LIMITS.doctorFirstAbovePerDay;
+  if (!isAlcohol(b) || veryHigh || check.seizure || check.sedatives || check.health) {
     return [shut("step_down", "doctor_first"), shut("stop", "doctor_first"), shut("contain", "doctor_first")];
   }
-  const start = b.trackingType === "counter" ? establishedStartPerDay(b) : undefined;
   if (start !== undefined && start <= STEP_DOWN_LIMITS.lowStartPerDay) {
     return [open("stop"), open("step_down"), open("contain")];
   }
-  const checked = check.seizure === false && check.sedatives === false;
+  const checked = check.seizure === false && check.sedatives === false && check.health === false;
   return [
     checked ? open("step_down") : shut("step_down", "check_first"),
     shut("stop", "step_down_first"),
@@ -96,12 +101,11 @@ export function modalityOptions(b: ModalityBehavior, check: WithdrawalCheck = {}
 
 /**
  * The next step down from `fromPerDay` (their usual day, then the step just
- * held): one fewer, or two from a high day, never past the destination.
+ * held): one fewer, never past the destination.
  * Undefined when they are already there.
  */
 export function nextStepDown(fromPerDay: number, destinationPerDay = 0): { targetPerDay: number; holdDays: number } | undefined {
   const from = Math.round(fromPerDay);
   if (from <= destinationPerDay) return undefined;
-  const by = from >= STEP_DOWN_LIMITS.twoFewerFromPerDay ? 2 : 1;
-  return { targetPerDay: Math.max(destinationPerDay, from - by), holdDays: STEP_DOWN_LIMITS.holdDays };
+  return { targetPerDay: Math.max(destinationPerDay, from - STEP_DOWN_LIMITS.stepBy), holdDays: STEP_DOWN_LIMITS.holdDays };
 }

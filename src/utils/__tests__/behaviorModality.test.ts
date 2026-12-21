@@ -7,7 +7,7 @@ const beer = (value?: number, period = "daily", tracked?: number) => ({
   ...(value === undefined ? {} : { initialUsage: { value, period } }),
   ...(tracked === undefined ? {} : { state: { trackingWindows: { medium: { averageMeasured: tracked } } } }),
 });
-const CLEAR = { seizure: false, sedatives: false };
+const CLEAR = { seizure: false, sedatives: false, health: false };
 const openKinds = (...args: Parameters<typeof modalityOptions>) =>
   modalityOptions(...args).filter((o) => o.open).map((o) => o.kind);
 const blockOf = (kind: string, ...args: Parameters<typeof modalityOptions>) => {
@@ -20,7 +20,7 @@ describe("modalityOptions", () => {
     expect(openKinds({ name: "Gambling", trackingType: "counter", initialUsage: { value: 20, period: "daily" } })).toEqual(["stop", "step_down", "contain"]);
   });
 
-  it("keeps stop shut from a high start, and opens the step down once both answers are no", () => {
+  it("keeps stop shut from a high start, and opens the step down once every answer is no", () => {
     expect(openKinds(beer(9), CLEAR)).toEqual(["step_down"]);
     expect(blockOf("stop", beer(9), CLEAR)).toBe("step_down_first");
   });
@@ -34,16 +34,23 @@ describe("modalityOptions", () => {
     expect(openKinds(beer(6, "weekly"))).toContain("stop");
   });
 
-  it("needs both answers: no seizures says nothing about sedatives", () => {
+  it("needs every answer: no seizures says nothing about sedatives", () => {
     expect(blockOf("step_down", beer(9))).toBe("check_first");
     expect(blockOf("step_down", beer(9), { seizure: false })).toBe("check_first");
+    expect(blockOf("step_down", beer(9), { seizure: false, sedatives: false })).toBe("check_first");
   });
 
   it("puts a doctor first after a seizure or with sedatives, at any amount", () => {
     for (const b of [beer(1), beer(9)]) {
       expect(openKinds(b, { seizure: true, sedatives: false })).toEqual([]);
       expect(blockOf("stop", b, { seizure: false, sedatives: true })).toBe("doctor_first");
+      expect(openKinds(b, { ...CLEAR, health: true })).toEqual([]);
     }
+  });
+
+  it("puts a doctor first above 14 a day, whatever they answer", () => {
+    expect(openKinds(beer(14), CLEAR)).toEqual(["step_down"]);
+    expect(blockOf("step_down", beer(15), CLEAR)).toBe("doctor_first");
   });
 
   it("leaves benzodiazepines and opioids to a doctor, alone or beside alcohol", () => {
@@ -71,15 +78,15 @@ describe("establishedStartPerDay", () => {
 });
 
 describe("nextStepDown", () => {
-  it("takes one off, or two from a high day", () => {
+  it("takes one off, from any day", () => {
     expect(nextStepDown(9)?.targetPerDay).toBe(8);
-    expect(nextStepDown(13)?.targetPerDay).toBe(11);
+    expect(nextStepDown(13)?.targetPerDay).toBe(12);
   });
 
   it("reaches the destination and no further, in held steps", () => {
     const steps: number[] = [];
     for (let s = nextStepDown(12); s; s = nextStepDown(s.targetPerDay)) steps.push(s.targetPerDay);
-    expect(steps).toEqual([10, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+    expect(steps).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
     expect(nextStepDown(3, 2)?.targetPerDay).toBe(2);
     expect(nextStepDown(2, 2)).toBeUndefined();
   });
