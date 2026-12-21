@@ -10,3 +10,4 @@ export declare const SELF_HARM_KEYWORDS: string[];
  * an LLM for proper classification.
  */
 export declare function messageContainsSelfHarmKeywords(content: string): boolean;
+export declare function nameSuggestsSelfHarm(name: string | null | undefined): boolean;

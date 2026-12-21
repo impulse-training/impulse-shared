@@ -1,4 +1,5 @@
-import { messageContainsSelfHarmKeywords } from "../selfHarmKeywords";
+import {
+  nameSuggestsSelfHarm, messageContainsSelfHarmKeywords } from "../selfHarmKeywords";
 
 // The list only decides what the classifier gets to read, so it casts wide.
 describe("messageContainsSelfHarmKeywords", () => {
@@ -19,4 +20,18 @@ describe("messageContainsSelfHarmKeywords", () => {
     "leaves %p alone",
     (text) => expect(messageContainsSelfHarmKeywords(text)).toBe(false),
   );
+});
+
+describe("nameSuggestsSelfHarm", () => {
+  it("recognises a behavior that is self-harm, from its name or a synonym", () => {
+    for (const name of ["Self-harm", "self harm", "Self injury", "Cutting", "Cutting myself", "cut myself", "hurting myself", "Burning myself", "Hitting myself"]) {
+      expect([name, nameSuggestsSelfHarm(name)]).toEqual([name, true]);
+    }
+  });
+
+  it("leaves other behaviors alone", () => {
+    for (const name of ["Cutting back on coffee", "Nail biting", "Hair pulling", "Skin picking", "Drinking", "Gambling", "", undefined]) {
+      expect([name, nameSuggestsSelfHarm(name)]).toEqual([name, false]);
+    }
+  });
 });

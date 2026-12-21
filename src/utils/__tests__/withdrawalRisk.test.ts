@@ -68,6 +68,16 @@ describe("withdrawalRisk", () => {
     expect(note).not.toMatch(/comes up in a conversation, say once/);
   });
 
+  // Michael, 2026-12-20: meet them calmly. Symptoms get one plain sentence
+  // and the conversation goes on; the doctor comes with a stop or a goal.
+  it("answers described symptoms calmly, keeping the doctor for stopping or cutting fast", () => {
+    const note = withdrawalSafetyNote(["Beer"]);
+    expect(note).toMatch(/one plain sentence, once, that this can be withdrawal and not to stop suddenly/);
+    expect(note).toMatch(/carry on with what they came to talk about/);
+    expect(note).toMatch(/ask about stopping completely or cutting down fast.*a doctor can make stopping safe/);
+    expect(note).toMatch(/seizure is an emergency/);
+  });
+
   it("has a short caution for the screen, with no em dash", () => {
     expect(WITHDRAWAL_CAUTION).toMatch(/doctor/i);
     expect(WITHDRAWAL_CAUTION).not.toContain("—");
