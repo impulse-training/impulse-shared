@@ -45,7 +45,7 @@ export const AI_DATA_CONSENT_HOW_ITS_USED: string[] = [
   "These companies process it only to generate the coach's replies and voice, then return them to Impulse.",
   "Your content is not used to train their models.",
   "Voice recordings are not kept. Call transcripts are deleted from ElevenLabs within a day.",
-  "You can use Impulse without the AI coach, and you can withdraw consent at any time in Settings.",
+  "Impulse needs this to work. You can withdraw consent at any time in Settings, which stops the app until you agree again.",
 ];
 
 export const AI_DATA_CONSENT_AGREE_LABEL =
