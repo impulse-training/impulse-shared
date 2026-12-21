@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { sessionBaseSchema } from "./base";
 import { recapDayFactSchema } from "./recap";
+import { timestampSchema } from "../../utils/timestampSchema";
 
 export const generalSessionSchema = sessionBaseSchema.extend({
   type: z.literal("general"),
@@ -11,6 +12,14 @@ export const generalSessionSchema = sessionBaseSchema.extend({
    * nothing is open. The prompt and showDayTotals both read it.
    */
   openRecapDateString: z.string().optional(),
+  /**
+   * The day this conversation was opened to recap (the Recap button, a recap
+   * reminder), YYYY-MM-DD. It stays the open day until it is confirmed,
+   * whatever day it is by then.
+   */
+  recapRequestedDateString: z.string().optional(),
+  /** When the reminder that opens this conversation was pushed. */
+  recapPromptNotifiedAt: timestampSchema.nullable().optional(),
   /**
    * The day this conversation recapped, or is recapping: set when the coach
    * puts its totals card up (showDayTotals). Unlike `dateString`, which is the
