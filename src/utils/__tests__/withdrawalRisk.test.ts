@@ -75,10 +75,18 @@ describe("withdrawalRisk", () => {
     expect(note).toMatch(/one plain sentence, once, that this can be withdrawal and not to stop suddenly/);
     expect(note).toMatch(/carry on with what they came to talk about/);
     expect(note).toMatch(/ask about stopping completely or cutting down fast.*a doctor can make stopping safe/);
-    // Symptoms now: withdrawal, their usual amount, a doctor today.
-    expect(note).toMatch(/having some of their usual amount is safer than waiting them out.*a doctor today/);
-    // Emergency services are for these four only.
-    expect(note).toMatch(/Emergency services are for confusion, seeing or hearing things that are not there, a seizure or passing out/);
+  });
+
+  // Michael, 2026-12-21: the coach never suggests having some; continuing
+  // comes up only as cutting down under a doctor. What sets an emergency is
+  // having stopped or cut sharply, not the shaking itself (NHS alcohol-use
+  // disorder page: visible shaking after stopping is a 999 sign).
+  it("separates symptoms while still drinking from symptoms after stopping", () => {
+    const note = withdrawalSafetyNote(["Beer"]);
+    expect(note).not.toMatch(/usual amount/);
+    expect(note).toMatch(/still drinking or using as they usually do.*a doctor can manage cutting down safely/);
+    expect(note).toMatch(/stopped or cut sharply.*shaking visibly or much worse than usual.*call emergency services now/);
+    expect(note).toMatch(/confusion, seeing or hearing things that are not there, a seizure or passing out is an emergency either way/i);
   });
 
   it("has a short caution for the screen, with no em dash", () => {
