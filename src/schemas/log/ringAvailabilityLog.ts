@@ -9,6 +9,9 @@ export const ringAvailabilityLogSchema = logBaseSchema.extend({
   isDisplayable: z.literal(true),
   data: z.object({
     reason: ringUnavailableReasonSchema,
+    /** As the app reported at signup, for the waitlist entry. */
+    region: z.string().nullable().optional(),
+    platform: z.string().optional(),
     respondedAt: timestampSchema.optional(),
     choice: z.enum(["waitlist", "have_ring"]).optional(),
   }),
