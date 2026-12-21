@@ -5451,6 +5451,8 @@ export declare const generalSessionSchema: z.ZodObject<{
     type: z.ZodLiteral<"general">;
     intensity: z.ZodOptional<z.ZodNumber>;
     openRecapDateString: z.ZodOptional<z.ZodString>;
+    recapRequestedDateString: z.ZodOptional<z.ZodString>;
+    recapPromptNotifiedAt: z.ZodOptional<z.ZodNullable<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>>;
     recapDateString: z.ZodOptional<z.ZodString>;
     recapDayFacts: z.ZodOptional<z.ZodArray<z.ZodObject<{
         behaviorId: z.ZodString;
@@ -6204,6 +6206,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
+    recapPromptNotifiedAt?: import("../../types").Timestamp | null | undefined;
     recapDayFacts?: {
         behaviorId: string;
         behaviorName: string;
@@ -6220,6 +6223,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     }[] | undefined;
     intensity?: number | undefined;
     openRecapDateString?: string | undefined;
+    recapRequestedDateString?: string | undefined;
     recapDateString?: string | undefined;
 }, {
     type: "general";
@@ -6399,6 +6403,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
+    recapPromptNotifiedAt?: import("../../types").Timestamp | null | undefined;
     recapDayFacts?: {
         behaviorId: string;
         behaviorName: string;
@@ -6415,6 +6420,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     }[] | undefined;
     intensity?: number | undefined;
     openRecapDateString?: string | undefined;
+    recapRequestedDateString?: string | undefined;
     recapDateString?: string | undefined;
 }>;
 export type GeneralSession = z.infer<typeof generalSessionSchema>;
