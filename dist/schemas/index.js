@@ -52,6 +52,7 @@ __exportStar(require("./metricState"), exports);
 __exportStar(require("./milestoneAchievement"), exports);
 __exportStar(require("./notification"), exports);
 __exportStar(require("./paymentToken"), exports);
+__exportStar(require("./ringOrder"), exports);
 __exportStar(require("./plan"), exports);
 __exportStar(require("./planEffectiveness"), exports);
 __exportStar(require("./question/answerSpec"), exports);
