@@ -8,7 +8,12 @@ export const ringOfferLogSchema = logBaseSchema.extend({
   isDisplayable: z.literal(true),
   data: z.object({
     respondedAt: timestampSchema.optional(),
-    choice: z.enum(["order", "later"]).optional(),
+    /** "pair": they already have one. */
+    choice: z.enum(["order", "pair", "later"]).optional(),
+    /** The second showing, after "Later". */
+    pushback: z.boolean().optional(),
+    /** False where the ring doesn't ship: no order button. */
+    canOrder: z.boolean().optional(),
   }),
 });
 

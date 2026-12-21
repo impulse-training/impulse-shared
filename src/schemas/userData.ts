@@ -1,5 +1,6 @@
 import { voiceEngineOverridesSchema } from "./voiceEngine";
 import { z } from "zod";
+import { ringUnavailableReasonSchema } from "./ringWaitlist";
 import { documentReferenceSchema } from "../utils/documentReferenceSchema";
 import { timestampSchema } from "../utils/timestampSchema";
 import { supportGroupTypeSchema } from "./supportGroup";
@@ -104,6 +105,17 @@ export const userDataSchema = z.object({
 
   defaultSessionMode: z.enum(["text", "voice"]).default("text"),
   llmProvider: z.enum(["openai", "anthropic"]).optional(),
+
+  // The ring (see impulse-functions utils/ringOffer). Absent on members from
+  // before it was required. `awaitingRing`: in their baseline until it pairs.
+  awaitingRing: z.boolean().optional(),
+  ringPairedAt: timestampSchema.optional(),
+  /** Set by us: through the whole app without a ring or the region gate. */
+  ringExempt: z.boolean().optional(),
+  /** Paired, and the first press (their test call) is still to come. */
+  ringTestPending: z.boolean().optional(),
+  /** Why one can't be offered to them yet, as the app reported at signup. */
+  ringUnavailable: ringUnavailableReasonSchema.optional(),
 
   // Account creation metadata
   createdViaSimulator: z.boolean().optional(),
