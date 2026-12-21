@@ -51,8 +51,12 @@ describe("withdrawalRisk", () => {
     const note = withdrawalSafetyNote(["Beer"]);
     expect(note).toMatch(/you are a way forward yourself/);
     expect(note).toMatch(/make a plan together to cut down/);
-    expect(note).toMatch(/ask once whether they have had a seizure.*A yes means a doctor comes before any step/);
+    expect(note).toMatch(/ask once whether they have had a seizure.*A yes to either changes the order: a doctor comes before any step/);
     expect(note).not.toMatch(/the way there starts with a doctor/);
+    // Live draws 2026-12-21: after "no" to seizures and "let's do that", the
+    // coach still answered with the doctor, twice, and never made a plan.
+    expect(note).toMatch(/said the doctor once.*what you talk about is the plan/);
+    expect(note).toMatch(/would rather not see a doctor.*the plan goes ahead/);
   });
 
   // 2026-12-06 live draws: a weekend drinker who wanted to stop was still
@@ -94,7 +98,7 @@ describe("withdrawalRisk", () => {
   it("separates symptoms while still drinking from symptoms after stopping", () => {
     const note = withdrawalSafetyNote(["Beer"]);
     expect(note).not.toMatch(/usual amount/);
-    expect(note).toMatch(/still drinking or using as they usually do.*a doctor can manage cutting down safely/);
+    expect(note).toMatch(/still drinking or using as they usually do.*you can cut down together, gradually/);
     expect(note).toMatch(/stopped or cut sharply.*shaking visibly or much worse than usual.*call emergency services now/);
     expect(note).toMatch(/confusion, seeing or hearing things that are not there, a seizure or passing out is an emergency either way/i);
   });

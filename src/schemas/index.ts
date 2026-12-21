@@ -8,6 +8,7 @@ export * from "./audit";
 export * from "./agreement";
 export * from "./behavior";
 export * from "./behaviorDayHistory";
+export * from "./behaviorModality";
 export * from "./behaviorPatternsCache";
 export * from "./behaviorState";
 export * from "./behaviorTemplate";
