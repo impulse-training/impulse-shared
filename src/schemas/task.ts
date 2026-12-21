@@ -419,6 +419,16 @@ export const setupShortcutTaskSchema = taskBaseSchema.extend({
 });
 
 /**
+ * Onboarding: offer the Impulse ring and wait for the answer. "Later" leads on
+ * to the shortcut setup; ordering skips it.
+ */
+export const offerRingTaskSchema = taskBaseSchema.extend({
+  type: z.literal("offer_ring"),
+  title: z.string().optional(),
+  instructions: z.string().optional(),
+});
+
+/**
  * Durable user-scoped task for a returning user whose scheduled recap
  * reminders are paused (userData recap.paused). Claimed into their next
  * opened recap; the deterministic handler renders a resume_recap_reminders_cta
@@ -590,6 +600,7 @@ export const taskSchema = z.discriminatedUnion("type", [
   understandBehaviorTaskSchema,
   containLapseTaskSchema,
   setupShortcutTaskSchema,
+  offerRingTaskSchema,
   resumeRecapRemindersTaskSchema,
   weekLookbackTaskSchema,
   weeklyReviewTaskSchema,
@@ -621,6 +632,7 @@ export type UnderstandBehaviorTask = z.infer<
 >;
 export type ContainLapseTask = z.infer<typeof containLapseTaskSchema>;
 export type SetupShortcutTask = z.infer<typeof setupShortcutTaskSchema>;
+export type OfferRingTask = z.infer<typeof offerRingTaskSchema>;
 export type ResumeRecapRemindersTask = z.infer<
   typeof resumeRecapRemindersTaskSchema
 >;
