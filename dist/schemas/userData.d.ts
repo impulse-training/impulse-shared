@@ -89,6 +89,14 @@ export declare const userDataSchema: z.ZodObject<{
     }>>;
     defaultSessionMode: z.ZodDefault<z.ZodEnum<["text", "voice"]>>;
     llmProvider: z.ZodOptional<z.ZodEnum<["openai", "anthropic"]>>;
+    awaitingRing: z.ZodOptional<z.ZodBoolean>;
+    ringPairedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Set by us: through the whole app without a ring or the region gate. */
+    ringExempt: z.ZodOptional<z.ZodBoolean>;
+    /** Paired, and the first press (their test call) is still to come. */
+    ringTestPending: z.ZodOptional<z.ZodBoolean>;
+    /** Why one can't be offered to them yet, as the app reported at signup. */
+    ringUnavailable: z.ZodOptional<z.ZodEnum<["region", "android"]>>;
     createdViaSimulator: z.ZodOptional<z.ZodBoolean>;
     role: z.ZodDefault<z.ZodEnum<["user", "coach", "support"]>>;
     accountType: z.ZodOptional<z.ZodEnum<["full", "supporter"]>>;
@@ -490,6 +498,11 @@ export declare const userDataSchema: z.ZodObject<{
         requestId: string;
     } | undefined;
     llmProvider?: "openai" | "anthropic" | undefined;
+    awaitingRing?: boolean | undefined;
+    ringPairedAt?: import("../types").Timestamp | undefined;
+    ringExempt?: boolean | undefined;
+    ringTestPending?: boolean | undefined;
+    ringUnavailable?: "android" | "region" | undefined;
     createdViaSimulator?: boolean | undefined;
     accountType?: "full" | "supporter" | undefined;
     board?: {
@@ -639,6 +652,11 @@ export declare const userDataSchema: z.ZodObject<{
     } | undefined;
     defaultSessionMode?: "text" | "voice" | undefined;
     llmProvider?: "openai" | "anthropic" | undefined;
+    awaitingRing?: boolean | undefined;
+    ringPairedAt?: import("../types").Timestamp | undefined;
+    ringExempt?: boolean | undefined;
+    ringTestPending?: boolean | undefined;
+    ringUnavailable?: "android" | "region" | undefined;
     createdViaSimulator?: boolean | undefined;
     accountType?: "full" | "supporter" | undefined;
     board?: {

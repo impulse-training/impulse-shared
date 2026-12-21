@@ -35,6 +35,7 @@ export * from "./milestoneAchievement";
 export * from "./notification";
 export * from "./paymentToken";
 export * from "./ringOrder";
+export * from "./ringWaitlist";
 export * from "./plan";
 export * from "./planEffectiveness";
 export * from "./question/answerSpec";

@@ -43,6 +43,7 @@ import { MergeBehaviorsProposalLog } from "./mergeBehaviorsProposalLog";
 import { MaskBehaviorProposalLog } from "./maskBehaviorProposalLog";
 import { ShortcutSetupIntroLog } from "./shortcutSetupIntroLog";
 import { RingOfferLog } from "./ringOfferLog";
+import { RingAvailabilityLog } from "./ringAvailabilityLog";
 import { TacticSuggestionsLog } from "./tacticSuggestionsLog";
 import { CoachBookingPromptLog } from "./coachBookingPromptLog";
 import { DebriefQuestionLog } from "./debriefQuestionLog";
@@ -37219,13 +37220,19 @@ export declare const logSchemas: {
         isDisplayable: z.ZodLiteral<true>;
         data: z.ZodObject<{
             respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
-            choice: z.ZodOptional<z.ZodEnum<["order", "later"]>>;
+            choice: z.ZodOptional<z.ZodEnum<["order", "pair", "later"]>>;
+            pushback: z.ZodOptional<z.ZodBoolean>;
+            canOrder: z.ZodOptional<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
-            choice?: "later" | "order" | undefined;
+            choice?: "later" | "order" | "pair" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
+            pushback?: boolean | undefined;
+            canOrder?: boolean | undefined;
         }, {
-            choice?: "later" | "order" | undefined;
+            choice?: "later" | "order" | "pair" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
+            pushback?: boolean | undefined;
+            canOrder?: boolean | undefined;
         }>;
     }, "strip", z.ZodTypeAny, {
         createdAt: import("../../types").Timestamp;
@@ -37237,8 +37244,10 @@ export declare const logSchemas: {
         timestamp: import("../../types").Timestamp;
         isDisplayable: true;
         data: {
-            choice?: "later" | "order" | undefined;
+            choice?: "later" | "order" | "pair" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
+            pushback?: boolean | undefined;
+            canOrder?: boolean | undefined;
         };
         id?: string | undefined;
         behaviorIds?: string[] | undefined;
@@ -37255,7 +37264,76 @@ export declare const logSchemas: {
         timestamp: import("../../types").Timestamp;
         isDisplayable: true;
         data: {
-            choice?: "later" | "order" | undefined;
+            choice?: "later" | "order" | "pair" | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            pushback?: boolean | undefined;
+            canOrder?: boolean | undefined;
+        };
+        id?: string | undefined;
+        behaviorIds?: string[] | undefined;
+        tacticId?: string | undefined;
+        impulseId?: string | undefined;
+        respondingToLogId?: string | undefined;
+    }>;
+    ring_availability: z.ZodObject<{
+        id: z.ZodOptional<z.ZodString>;
+        createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        updatedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        userId: z.ZodString;
+        timestamp: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        dateString: z.ZodString;
+        sessionId: z.ZodString;
+        tacticId: z.ZodOptional<z.ZodString>;
+        behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        impulseId: z.ZodOptional<z.ZodString>;
+        respondingToLogId: z.ZodOptional<z.ZodString>;
+    } & {
+        type: z.ZodLiteral<"ring_availability">;
+        isDisplayable: z.ZodLiteral<true>;
+        data: z.ZodObject<{
+            reason: z.ZodEnum<["region", "android"]>;
+            respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+            choice: z.ZodOptional<z.ZodEnum<["waitlist", "have_ring"]>>;
+        }, "strip", z.ZodTypeAny, {
+            reason: "android" | "region";
+            choice?: "waitlist" | "have_ring" | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+        }, {
+            reason: "android" | "region";
+            choice?: "waitlist" | "have_ring" | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        createdAt: import("../../types").Timestamp;
+        updatedAt: import("../../types").Timestamp;
+        type: "ring_availability";
+        userId: string;
+        sessionId: string;
+        dateString: string;
+        timestamp: import("../../types").Timestamp;
+        isDisplayable: true;
+        data: {
+            reason: "android" | "region";
+            choice?: "waitlist" | "have_ring" | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+        };
+        id?: string | undefined;
+        behaviorIds?: string[] | undefined;
+        tacticId?: string | undefined;
+        impulseId?: string | undefined;
+        respondingToLogId?: string | undefined;
+    }, {
+        createdAt: import("../../types").Timestamp;
+        updatedAt: import("../../types").Timestamp;
+        type: "ring_availability";
+        userId: string;
+        sessionId: string;
+        dateString: string;
+        timestamp: import("../../types").Timestamp;
+        isDisplayable: true;
+        data: {
+            reason: "android" | "region";
+            choice?: "waitlist" | "have_ring" | undefined;
             respondedAt?: import("../../types").Timestamp | undefined;
         };
         id?: string | undefined;
@@ -38223,7 +38301,7 @@ export declare const logSchemas: {
 };
 export declare const logTypes: string[];
 export type LogType = (typeof logTypes)[number];
-export type Log = TacticLog | TacticChoiceLog | BehaviorLog | BreathingLog | PlansLog | ToolCallLog | MessageLog | SummaryLog | CallLog | WidgetSetupLog | LinkLog | NotifySupportGroupLog | SharedMomentLog | VideoLog | SupportGroupDaySummaryLog | EnableNotificationsCtaLog | ResumeRecapRemindersCtaLog | HumanSupportEscalationLog | ProposedExperimentLog | ProposedStrategyModificationLog | ImpulseStartedLog | MetricLog | RecapTimePreferenceLog | DayTotalsPromptLog | StrategyCheckinLog | StrategyOfferLog | TrialVerdictLog | WeekOverviewLog | ProposedGoalChangeLog | StrategyProposalLog | ProposedChangeStageLog | TriggerSelectionLog | RequestPermissionsLog | TacticReviewLog | SetupModeChoiceLog | TagsUpdatedLog | CrisisResourceLog | RecoveryKeyLog | ImageLog | PhotoLog | MergeBehaviorsProposalLog | MaskBehaviorProposalLog | ShortcutSetupIntroLog | RingOfferLog | TacticSuggestionsLog | CoachBookingPromptLog | DebriefQuestionLog | PlanHistoryEntryLog | ClosingReflectionLog | ProtectNextWindowOutcomeLog | VoiceOfferLog | ScheduledCheckInLog;
+export type Log = TacticLog | TacticChoiceLog | BehaviorLog | BreathingLog | PlansLog | ToolCallLog | MessageLog | SummaryLog | CallLog | WidgetSetupLog | LinkLog | NotifySupportGroupLog | SharedMomentLog | VideoLog | SupportGroupDaySummaryLog | EnableNotificationsCtaLog | ResumeRecapRemindersCtaLog | HumanSupportEscalationLog | ProposedExperimentLog | ProposedStrategyModificationLog | ImpulseStartedLog | MetricLog | RecapTimePreferenceLog | DayTotalsPromptLog | StrategyCheckinLog | StrategyOfferLog | TrialVerdictLog | WeekOverviewLog | ProposedGoalChangeLog | StrategyProposalLog | ProposedChangeStageLog | TriggerSelectionLog | RequestPermissionsLog | TacticReviewLog | SetupModeChoiceLog | TagsUpdatedLog | CrisisResourceLog | RecoveryKeyLog | ImageLog | PhotoLog | MergeBehaviorsProposalLog | MaskBehaviorProposalLog | ShortcutSetupIntroLog | RingOfferLog | RingAvailabilityLog | TacticSuggestionsLog | CoachBookingPromptLog | DebriefQuestionLog | PlanHistoryEntryLog | ClosingReflectionLog | ProtectNextWindowOutcomeLog | VoiceOfferLog | ScheduledCheckInLog;
 export * from "./behaviorLog";
 export * from "./breathingLog";
 export * from "./callLog";
@@ -38269,6 +38347,7 @@ export * from "./mergeBehaviorsProposalLog";
 export * from "./maskBehaviorProposalLog";
 export * from "./shortcutSetupIntroLog";
 export * from "./ringOfferLog";
+export * from "./ringAvailabilityLog";
 export * from "./tacticSuggestionsLog";
 export * from "./coachBookingPromptLog";
 export * from "./debriefQuestionLog";
@@ -68140,13 +68219,19 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     isDisplayable: z.ZodLiteral<true>;
     data: z.ZodObject<{
         respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
-        choice: z.ZodOptional<z.ZodEnum<["order", "later"]>>;
+        choice: z.ZodOptional<z.ZodEnum<["order", "pair", "later"]>>;
+        pushback: z.ZodOptional<z.ZodBoolean>;
+        canOrder: z.ZodOptional<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
-        choice?: "later" | "order" | undefined;
+        choice?: "later" | "order" | "pair" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
+        pushback?: boolean | undefined;
+        canOrder?: boolean | undefined;
     }, {
-        choice?: "later" | "order" | undefined;
+        choice?: "later" | "order" | "pair" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
+        pushback?: boolean | undefined;
+        canOrder?: boolean | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../../types").Timestamp;
@@ -68158,8 +68243,10 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     timestamp: import("../../types").Timestamp;
     isDisplayable: true;
     data: {
-        choice?: "later" | "order" | undefined;
+        choice?: "later" | "order" | "pair" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
+        pushback?: boolean | undefined;
+        canOrder?: boolean | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -68176,7 +68263,75 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     timestamp: import("../../types").Timestamp;
     isDisplayable: true;
     data: {
-        choice?: "later" | "order" | undefined;
+        choice?: "later" | "order" | "pair" | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        pushback?: boolean | undefined;
+        canOrder?: boolean | undefined;
+    };
+    id?: string | undefined;
+    behaviorIds?: string[] | undefined;
+    tacticId?: string | undefined;
+    impulseId?: string | undefined;
+    respondingToLogId?: string | undefined;
+}>, z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    updatedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    userId: z.ZodString;
+    timestamp: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    dateString: z.ZodString;
+    sessionId: z.ZodString;
+    tacticId: z.ZodOptional<z.ZodString>;
+    behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    impulseId: z.ZodOptional<z.ZodString>;
+    respondingToLogId: z.ZodOptional<z.ZodString>;
+} & {
+    type: z.ZodLiteral<"ring_availability">;
+    isDisplayable: z.ZodLiteral<true>;
+    data: z.ZodObject<{
+        reason: z.ZodEnum<["region", "android"]>;
+        respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        choice: z.ZodOptional<z.ZodEnum<["waitlist", "have_ring"]>>;
+    }, "strip", z.ZodTypeAny, {
+        reason: "android" | "region";
+        choice?: "waitlist" | "have_ring" | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+    }, {
+        reason: "android" | "region";
+        choice?: "waitlist" | "have_ring" | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    createdAt: import("../../types").Timestamp;
+    updatedAt: import("../../types").Timestamp;
+    type: "ring_availability";
+    userId: string;
+    sessionId: string;
+    dateString: string;
+    timestamp: import("../../types").Timestamp;
+    isDisplayable: true;
+    data: {
+        reason: "android" | "region";
+        choice?: "waitlist" | "have_ring" | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+    };
+    id?: string | undefined;
+    behaviorIds?: string[] | undefined;
+    tacticId?: string | undefined;
+    impulseId?: string | undefined;
+    respondingToLogId?: string | undefined;
+}, {
+    createdAt: import("../../types").Timestamp;
+    updatedAt: import("../../types").Timestamp;
+    type: "ring_availability";
+    userId: string;
+    sessionId: string;
+    dateString: string;
+    timestamp: import("../../types").Timestamp;
+    isDisplayable: true;
+    data: {
+        reason: "android" | "region";
+        choice?: "waitlist" | "have_ring" | undefined;
         respondedAt?: import("../../types").Timestamp | undefined;
     };
     id?: string | undefined;
@@ -69214,3 +69369,4 @@ export declare const logIsCoachBookingPromptLog: (value: Omit<Log, "id">) => val
 export declare const logIsDebriefQuestionLog: (value: Omit<Log, "id">) => value is DebriefQuestionLog;
 export declare const logIsPlanHistoryEntryLog: (value: Omit<Log, "id">) => value is PlanHistoryEntryLog;
 export declare const logIsRingOfferLog: (value: Log) => value is RingOfferLog;
+export declare const logIsRingAvailabilityLog: (value: Log) => value is RingAvailabilityLog;
