@@ -6,6 +6,7 @@ import { goalSchema } from "./goal";
 import { behaviorTrackingDataSchema } from "./behaviorTrackingData";
 import { behaviorTemplateBase } from "./behaviorTemplate";
 import { behaviorTopicIdSchema } from "./behaviorTopic";
+import { behaviorModalitySchema, withdrawalCheckSchema } from "./behaviorModality";
 import {
   milestoneProgressSchema,
   milestoneRungSchema,
@@ -449,6 +450,10 @@ export const behaviorSchema = behaviorTemplateBase
     benefits: z.array(behaviorBenefitElementSchema).default([]),
     drawbacks: z.array(z.string()).default([]),
     goal: goalSchema.optional(),
+    /** How they chose to manage it; `goal` is what today asks. See behaviorModality. */
+    modality: behaviorModalitySchema.optional(),
+    /** Their answers before a first cut, for a withdrawal-risk behavior. */
+    withdrawalCheck: withdrawalCheckSchema.optional(),
     lastTrackedAt: timestampSchema.optional(),
     /**
      * "Next up" for this behavior: the ONE tactic the user agreed to try the

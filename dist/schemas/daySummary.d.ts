@@ -210,6 +210,251 @@ export declare const recapResponseValueSchema: z.ZodObject<{
                 endTime: string;
             }[];
         }>]>>;
+        modality: z.ZodOptional<z.ZodObject<{
+            kind: z.ZodEnum<["stop", "step_down", "contain"]>;
+            destinationPerDay: z.ZodOptional<z.ZodNumber>;
+            doctorLed: z.ZodOptional<z.ZodBoolean>;
+            step: z.ZodOptional<z.ZodObject<{
+                targetPerDay: z.ZodNumber;
+                startDateString: z.ZodString;
+                holdDays: z.ZodNumber;
+                fromGoal: z.ZodOptional<z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
+                    type: z.ZodLiteral<"eliminate">;
+                }, "strip", z.ZodTypeAny, {
+                    type: "eliminate";
+                }, {
+                    type: "eliminate";
+                }>, z.ZodObject<{
+                    type: z.ZodLiteral<"reduceEveryDay">;
+                    target: z.ZodNumber;
+                }, "strip", z.ZodTypeAny, {
+                    type: "reduceEveryDay";
+                    target: number;
+                }, {
+                    type: "reduceEveryDay";
+                    target: number;
+                }>, z.ZodObject<{
+                    type: z.ZodLiteral<"reduceIndividualDays">;
+                    dailyTargets: z.ZodObject<{
+                        0: z.ZodNumber;
+                        1: z.ZodNumber;
+                        2: z.ZodNumber;
+                        3: z.ZodNumber;
+                        4: z.ZodNumber;
+                        5: z.ZodNumber;
+                        6: z.ZodNumber;
+                    }, "strip", z.ZodTypeAny, {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    }, {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    }>;
+                }, "strip", z.ZodTypeAny, {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                }, {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                }>, z.ZodObject<{
+                    type: z.ZodLiteral<"contain">;
+                    allowedWindows: z.ZodArray<z.ZodObject<{
+                        dayOfWeek: z.ZodNumber;
+                        startTime: z.ZodString;
+                        endTime: z.ZodString;
+                    }, "strip", z.ZodTypeAny, {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }, {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }>, "many">;
+                }, "strip", z.ZodTypeAny, {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                }, {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                }>]>>;
+            }, "strip", z.ZodTypeAny, {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            }, {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            }>>;
+            chosenAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+        }, "strip", z.ZodTypeAny, {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        }, {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        }>>;
+        withdrawalCheck: z.ZodOptional<z.ZodObject<{
+            seizure: z.ZodOptional<z.ZodBoolean>;
+            sedatives: z.ZodOptional<z.ZodBoolean>;
+            health: z.ZodOptional<z.ZodBoolean>;
+            answeredAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        }, "strip", z.ZodTypeAny, {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        }, {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        }>>;
         lastTrackedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
         agreement: z.ZodOptional<z.ZodObject<{
             tacticId: z.ZodString;
@@ -1321,6 +1566,47 @@ export declare const recapResponseValueSchema: z.ZodObject<{
                 endTime: string;
             }[];
         } | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
             tacticId: string;
@@ -1587,6 +1873,47 @@ export declare const recapResponseValueSchema: z.ZodObject<{
             need?: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus" | undefined;
         })[] | undefined;
         drawbacks?: string[] | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
             tacticId: string;
@@ -1872,6 +2199,47 @@ export declare const recapResponseValueSchema: z.ZodObject<{
                 endTime: string;
             }[];
         } | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
             tacticId: string;
@@ -2153,6 +2521,47 @@ export declare const recapResponseValueSchema: z.ZodObject<{
             need?: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus" | undefined;
         })[] | undefined;
         drawbacks?: string[] | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
             tacticId: string;
@@ -2539,6 +2948,251 @@ export declare const daySummarySchema: z.ZodObject<{
                 endTime: string;
             }[];
         }>]>>;
+        modality: z.ZodOptional<z.ZodObject<{
+            kind: z.ZodEnum<["stop", "step_down", "contain"]>;
+            destinationPerDay: z.ZodOptional<z.ZodNumber>;
+            doctorLed: z.ZodOptional<z.ZodBoolean>;
+            step: z.ZodOptional<z.ZodObject<{
+                targetPerDay: z.ZodNumber;
+                startDateString: z.ZodString;
+                holdDays: z.ZodNumber;
+                fromGoal: z.ZodOptional<z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
+                    type: z.ZodLiteral<"eliminate">;
+                }, "strip", z.ZodTypeAny, {
+                    type: "eliminate";
+                }, {
+                    type: "eliminate";
+                }>, z.ZodObject<{
+                    type: z.ZodLiteral<"reduceEveryDay">;
+                    target: z.ZodNumber;
+                }, "strip", z.ZodTypeAny, {
+                    type: "reduceEveryDay";
+                    target: number;
+                }, {
+                    type: "reduceEveryDay";
+                    target: number;
+                }>, z.ZodObject<{
+                    type: z.ZodLiteral<"reduceIndividualDays">;
+                    dailyTargets: z.ZodObject<{
+                        0: z.ZodNumber;
+                        1: z.ZodNumber;
+                        2: z.ZodNumber;
+                        3: z.ZodNumber;
+                        4: z.ZodNumber;
+                        5: z.ZodNumber;
+                        6: z.ZodNumber;
+                    }, "strip", z.ZodTypeAny, {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    }, {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    }>;
+                }, "strip", z.ZodTypeAny, {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                }, {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                }>, z.ZodObject<{
+                    type: z.ZodLiteral<"contain">;
+                    allowedWindows: z.ZodArray<z.ZodObject<{
+                        dayOfWeek: z.ZodNumber;
+                        startTime: z.ZodString;
+                        endTime: z.ZodString;
+                    }, "strip", z.ZodTypeAny, {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }, {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }>, "many">;
+                }, "strip", z.ZodTypeAny, {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                }, {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                }>]>>;
+            }, "strip", z.ZodTypeAny, {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            }, {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            }>>;
+            chosenAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+        }, "strip", z.ZodTypeAny, {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        }, {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        }>>;
+        withdrawalCheck: z.ZodOptional<z.ZodObject<{
+            seizure: z.ZodOptional<z.ZodBoolean>;
+            sedatives: z.ZodOptional<z.ZodBoolean>;
+            health: z.ZodOptional<z.ZodBoolean>;
+            answeredAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        }, "strip", z.ZodTypeAny, {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        }, {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        }>>;
         lastTrackedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
         agreement: z.ZodOptional<z.ZodObject<{
             tacticId: z.ZodString;
@@ -3650,6 +4304,47 @@ export declare const daySummarySchema: z.ZodObject<{
                 endTime: string;
             }[];
         } | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
             tacticId: string;
@@ -3916,6 +4611,47 @@ export declare const daySummarySchema: z.ZodObject<{
             need?: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus" | undefined;
         })[] | undefined;
         drawbacks?: string[] | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
             tacticId: string;
@@ -4214,6 +4950,8 @@ export declare const daySummarySchema: z.ZodObject<{
         lastAtConfirmed?: boolean | undefined;
     }>>>;
     dayTotalsConfirmedAt: z.ZodNullable<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** The conversation the day was confirmed in: what the journal opens for it. */
+    recapSessionId: z.ZodOptional<z.ZodString>;
     recapStartedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     recapCutoffTime: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     supportGroupNotificationSentAtById: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>>;
@@ -4296,6 +5034,47 @@ export declare const daySummarySchema: z.ZodObject<{
                 startTime: string;
                 endTime: string;
             }[];
+        } | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
         } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
@@ -4534,6 +5313,7 @@ export declare const daySummarySchema: z.ZodObject<{
         firstAtConfirmed?: boolean | undefined;
         lastAtConfirmed?: boolean | undefined;
     }> | undefined;
+    recapSessionId?: string | undefined;
     recapStartedAt?: import("../types").Timestamp | undefined;
     recapCutoffTime?: import("../types").Timestamp | undefined;
     supportGroupNotificationSentAtById?: Record<string, import("../types").Timestamp> | undefined;
@@ -4612,6 +5392,47 @@ export declare const daySummarySchema: z.ZodObject<{
             need?: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus" | undefined;
         })[] | undefined;
         drawbacks?: string[] | undefined;
+        modality?: {
+            kind: "contain" | "stop" | "step_down";
+            chosenAt: import("../types").Timestamp;
+            destinationPerDay?: number | undefined;
+            doctorLed?: boolean | undefined;
+            step?: {
+                targetPerDay: number;
+                startDateString: string;
+                holdDays: number;
+                fromGoal?: {
+                    type: "eliminate";
+                } | {
+                    type: "reduceEveryDay";
+                    target: number;
+                } | {
+                    type: "reduceIndividualDays";
+                    dailyTargets: {
+                        0: number;
+                        1: number;
+                        2: number;
+                        5: number;
+                        3: number;
+                        6: number;
+                        4: number;
+                    };
+                } | {
+                    type: "contain";
+                    allowedWindows: {
+                        dayOfWeek: number;
+                        startTime: string;
+                        endTime: string;
+                    }[];
+                } | undefined;
+            } | undefined;
+        } | undefined;
+        withdrawalCheck?: {
+            answeredAt?: import("../types").Timestamp | undefined;
+            seizure?: boolean | undefined;
+            sedatives?: boolean | undefined;
+            health?: boolean | undefined;
+        } | undefined;
         lastTrackedAt?: import("../types").Timestamp | undefined;
         agreement?: {
             tacticId: string;
@@ -4852,6 +5673,7 @@ export declare const daySummarySchema: z.ZodObject<{
         firstAtConfirmed?: boolean | undefined;
         lastAtConfirmed?: boolean | undefined;
     }> | undefined;
+    recapSessionId?: string | undefined;
     recapStartedAt?: import("../types").Timestamp | undefined;
     recapCutoffTime?: import("../types").Timestamp | undefined;
     supportGroupNotificationSentAtById?: Record<string, import("../types").Timestamp> | undefined;

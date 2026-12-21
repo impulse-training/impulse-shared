@@ -78,6 +78,7 @@ __exportStar(require("./utils/getBehaviorStreakLabel"), exports);
 __exportStar(require("./utils/behaviorIsMonitorOnly"), exports);
 __exportStar(require("./utils/withdrawalRisk"), exports);
 __exportStar(require("./utils/changeLadder"), exports);
+__exportStar(require("./utils/behaviorModality"), exports);
 __exportStar(require("./utils/changeStage"), exports);
 __exportStar(require("./utils/weekOverviewCardHasSignal"), exports);
 __exportStar(require("./utils/tacticFit"), exports);
