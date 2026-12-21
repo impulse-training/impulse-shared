@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { timestampSchema } from "../utils/timestampSchema";
+import { goalSchema } from "./goal";
 
 /**
  * How a person has chosen to manage a behavior. The goal (`behavior.goal`) is
@@ -33,12 +34,16 @@ export const behaviorModalitySchema = z.object({
   kind: behaviorModalityKindSchema,
   /** Where a step down is heading, per day. 0 = none. */
   destinationPerDay: z.number().min(0).optional(),
+  /** A doctor sets the amounts: every step is what their plan says, never worked out here. */
+  doctorLed: z.boolean().optional(),
   /** The step in force, for step_down. */
   step: z
     .object({
       targetPerDay: z.number().min(0),
       startDateString: z.string(),
       holdDays: z.number().int().positive(),
+      /** The goal still in force until startDateString. */
+      fromGoal: goalSchema.optional(),
     })
     .optional(),
   chosenAt: timestampSchema,

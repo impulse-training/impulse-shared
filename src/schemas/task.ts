@@ -427,6 +427,19 @@ export const offerRingTaskSchema = taskBaseSchema.extend({
 });
 
 /**
+ * Put up the card for choosing how to handle a behavior, under the reply that
+ * introduced it (offerModality). Closed once the card is answered.
+ */
+export const modalityChoiceTaskSchema = taskBaseSchema.extend({
+  type: z.literal("modality_choice"),
+  behaviorId: z.string().min(1),
+  /** "next_step": a held step has run its days. Absent = the first choice. */
+  purpose: z.enum(["choose", "next_step"]).optional(),
+  /** The daily amount they told the coach, for the card to fill in. */
+  currentPerDay: z.number().optional(),
+});
+
+/**
  * Durable user-scoped task for a returning user whose scheduled recap
  * reminders are paused (userData recap.paused). Claimed into their next
  * opened recap; the deterministic handler renders a resume_recap_reminders_cta
@@ -599,6 +612,7 @@ export const taskSchema = z.discriminatedUnion("type", [
   containLapseTaskSchema,
   setupShortcutTaskSchema,
   offerRingTaskSchema,
+  modalityChoiceTaskSchema,
   resumeRecapRemindersTaskSchema,
   weekLookbackTaskSchema,
   weeklyReviewTaskSchema,

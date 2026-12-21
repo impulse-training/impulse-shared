@@ -48,10 +48,12 @@ describe("firstExperiment", () => {
     expect(firstExperiment([counter(2), counter(3)], [])).toEqual({ kind: "without" });
   });
 
-  it("offers a withdrawal-risk behavior the week without once a step down has run", () => {
-    // Stopping is a destination the app supports; the step down comes first.
-    expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["later"])).toEqual({ kind: "without" });
-    expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["less"])).toEqual({ kind: "without" });
+  it("offers the week without after a step down, from a low start only", () => {
+    // Michael, 2026-12-21: from a high start, stopping is reached by steps.
+    const beer = (n: number) => counter(n, { name: "Beer", withdrawalRisk: true, initialUsage: { value: n, period: "daily" } });
+    expect(firstExperiment([beer(2)], ["later"])).toEqual({ kind: "without" });
+    expect(firstExperiment([beer(2)], ["less"])).toEqual({ kind: "without" });
+    expect(firstExperiment([beer(13)], ["later"])).toEqual({ kind: "later" });
   });
 
   it("starts a withdrawal-risk behavior later, whatever its usual day", () => {

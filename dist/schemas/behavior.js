@@ -10,6 +10,7 @@ const goal_1 = require("./goal");
 const behaviorTrackingData_1 = require("./behaviorTrackingData");
 const behaviorTemplate_1 = require("./behaviorTemplate");
 const behaviorTopic_1 = require("./behaviorTopic");
+const behaviorModality_1 = require("./behaviorModality");
 const milestoneAchievement_1 = require("./milestoneAchievement");
 // Re-export for backward compatibility
 var behaviorTemplate_2 = require("./behaviorTemplate");
@@ -368,6 +369,10 @@ exports.behaviorSchema = behaviorTemplate_1.behaviorTemplateBase
     benefits: zod_1.z.array(exports.behaviorBenefitElementSchema).default([]),
     drawbacks: zod_1.z.array(zod_1.z.string()).default([]),
     goal: goal_1.goalSchema.optional(),
+    /** How they chose to manage it; `goal` is what today asks. See behaviorModality. */
+    modality: behaviorModality_1.behaviorModalitySchema.optional(),
+    /** Their answers before a first cut, for a withdrawal-risk behavior. */
+    withdrawalCheck: behaviorModality_1.withdrawalCheckSchema.optional(),
     lastTrackedAt: timestampSchema_1.timestampSchema.optional(),
     /**
      * "Next up" for this behavior: the ONE tactic the user agreed to try the

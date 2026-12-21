@@ -43,6 +43,7 @@ import { MergeBehaviorsProposalLog } from "./mergeBehaviorsProposalLog";
 import { MaskBehaviorProposalLog } from "./maskBehaviorProposalLog";
 import { ShortcutSetupIntroLog } from "./shortcutSetupIntroLog";
 import { RingOfferLog } from "./ringOfferLog";
+import { ModalityChoiceLog } from "./modalityChoiceLog";
 import { RingAvailabilityLog } from "./ringAvailabilityLog";
 import { TacticSuggestionsLog } from "./tacticSuggestionsLog";
 import { CoachBookingPromptLog } from "./coachBookingPromptLog";
@@ -5794,6 +5795,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -5815,7 +5817,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -5877,6 +5878,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -5898,7 +5900,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -6744,6 +6745,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -6765,7 +6767,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -6918,6 +6919,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -6939,7 +6941,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -7636,6 +7637,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -7657,7 +7659,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -7825,6 +7826,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -7846,7 +7848,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -13343,6 +13344,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -13364,7 +13366,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -13426,6 +13427,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -13447,7 +13449,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -14275,6 +14276,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -14296,7 +14298,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -14415,6 +14416,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -14436,7 +14438,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -15099,6 +15100,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -15120,7 +15122,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -15254,6 +15255,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -15275,7 +15277,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -20541,6 +20542,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -20562,7 +20564,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -20624,6 +20625,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -20645,7 +20647,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -21473,6 +21474,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -21494,7 +21496,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -21613,6 +21614,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -21634,7 +21636,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -22297,6 +22298,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -22318,7 +22320,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -22452,6 +22453,7 @@ export declare const logSchemas: {
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -22473,7 +22475,6 @@ export declare const logSchemas: {
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -22621,8 +22622,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: "shift" | "regulate" | "reengage" | undefined;
                 modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+                phase?: "shift" | "regulate" | "reengage" | undefined;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22631,8 +22632,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: unknown;
                 modality?: unknown;
+                phase?: unknown;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22651,8 +22652,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: "shift" | "regulate" | "reengage" | undefined;
                 modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+                phase?: "shift" | "regulate" | "reengage" | undefined;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22661,8 +22662,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: unknown;
                 modality?: unknown;
+                phase?: unknown;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22686,8 +22687,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: "shift" | "regulate" | "reengage" | undefined;
                 modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+                phase?: "shift" | "regulate" | "reengage" | undefined;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22696,18 +22697,18 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: "shift" | "regulate" | "reengage" | undefined;
                 modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+                phase?: "shift" | "regulate" | "reengage" | undefined;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
             }];
-            contrastAxis: "phase" | "modality" | "effort" | "ranking";
+            contrastAxis: "modality" | "phase" | "effort" | "ranking";
+            chosenAt?: import("../../types").Timestamp | undefined;
             declinedAt?: import("../../types").Timestamp | undefined;
             supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
-            chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
             chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
@@ -22721,8 +22722,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: unknown;
                 modality?: unknown;
+                phase?: unknown;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22731,18 +22732,18 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: unknown;
                 modality?: unknown;
+                phase?: unknown;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
             }];
-            contrastAxis: "phase" | "modality" | "effort" | "ranking";
+            contrastAxis: "modality" | "phase" | "effort" | "ranking";
+            chosenAt?: import("../../types").Timestamp | undefined;
             declinedAt?: import("../../types").Timestamp | undefined;
             supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
-            chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
             chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
@@ -22766,8 +22767,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: "shift" | "regulate" | "reengage" | undefined;
                 modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+                phase?: "shift" | "regulate" | "reengage" | undefined;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22776,18 +22777,18 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: "shift" | "regulate" | "reengage" | undefined;
                 modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+                phase?: "shift" | "regulate" | "reengage" | undefined;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
             }];
-            contrastAxis: "phase" | "modality" | "effort" | "ranking";
+            contrastAxis: "modality" | "phase" | "effort" | "ranking";
+            chosenAt?: import("../../types").Timestamp | undefined;
             declinedAt?: import("../../types").Timestamp | undefined;
             supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
-            chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
             chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
@@ -22816,8 +22817,8 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: unknown;
                 modality?: unknown;
+                phase?: unknown;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
@@ -22826,18 +22827,18 @@ export declare const logSchemas: {
                 tacticId: string;
                 tacticRefPath?: string | undefined;
                 description?: string | undefined;
-                phase?: unknown;
                 modality?: unknown;
+                phase?: unknown;
                 firstStepText?: string | undefined;
                 forUser?: string | undefined;
                 isPlanStep?: boolean | undefined;
             }];
-            contrastAxis: "phase" | "modality" | "effort" | "ranking";
+            contrastAxis: "modality" | "phase" | "effort" | "ranking";
+            chosenAt?: import("../../types").Timestamp | undefined;
             declinedAt?: import("../../types").Timestamp | undefined;
             supersededAt?: import("../../types").Timestamp | undefined;
             planId?: string | undefined;
             chosenTacticId?: string | undefined;
-            chosenAt?: import("../../types").Timestamp | undefined;
             chosenVia?: "typed" | "tap" | "spoken" | undefined;
             chosenUserWords?: string | undefined;
             tacticLogId?: string | undefined;
@@ -33840,6 +33841,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -33861,7 +33863,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -33923,6 +33924,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: unknown;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -33944,7 +33946,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: unknown;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -34545,6 +34546,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -34566,7 +34568,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -34633,6 +34634,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: unknown;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -34654,7 +34656,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: unknown;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -35258,6 +35259,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -35279,7 +35281,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -35349,6 +35350,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: unknown;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -35370,7 +35372,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: unknown;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -35984,6 +35985,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -36005,7 +36007,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -36090,6 +36091,7 @@ export declare const logSchemas: {
                     id?: string | undefined;
                     title?: string | undefined;
                     description?: string | undefined;
+                    modality?: unknown;
                     tags?: string[] | undefined;
                     autoplay?: boolean | undefined;
                     links?: {
@@ -36111,7 +36113,6 @@ export declare const logSchemas: {
                     createdByUid?: string | undefined;
                     recommended?: boolean | undefined;
                     phase?: "shift" | "regulate" | "reengage" | undefined;
-                    modality?: unknown;
                     isMultiStep?: boolean | undefined;
                     indications?: {
                         behaviors?: {
@@ -37275,6 +37276,103 @@ export declare const logSchemas: {
         impulseId?: string | undefined;
         respondingToLogId?: string | undefined;
     }>;
+    modality_choice: z.ZodObject<{
+        id: z.ZodOptional<z.ZodString>;
+        createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        updatedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        userId: z.ZodString;
+        timestamp: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        dateString: z.ZodString;
+        sessionId: z.ZodString;
+        tacticId: z.ZodOptional<z.ZodString>;
+        behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        impulseId: z.ZodOptional<z.ZodString>;
+        respondingToLogId: z.ZodOptional<z.ZodString>;
+    } & {
+        type: z.ZodLiteral<"modality_choice">;
+        isDisplayable: z.ZodLiteral<true>;
+        data: z.ZodObject<{
+            behaviorId: z.ZodString;
+            purpose: z.ZodEnum<["choose", "next_step"]>;
+            currentPerDay: z.ZodOptional<z.ZodNumber>;
+            daysWithin: z.ZodOptional<z.ZodNumber>;
+            daysCounted: z.ZodOptional<z.ZodNumber>;
+            respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+            outcome: z.ZodOptional<z.ZodEnum<["chosen", "stepped", "held", "doctor", "later"]>>;
+            summary: z.ZodOptional<z.ZodString>;
+            detail: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            behaviorId: string;
+            purpose: "choose" | "next_step";
+            summary?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+            currentPerDay?: number | undefined;
+            daysWithin?: number | undefined;
+            daysCounted?: number | undefined;
+            detail?: string | undefined;
+        }, {
+            behaviorId: string;
+            purpose: "choose" | "next_step";
+            summary?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+            currentPerDay?: number | undefined;
+            daysWithin?: number | undefined;
+            daysCounted?: number | undefined;
+            detail?: string | undefined;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        createdAt: import("../../types").Timestamp;
+        updatedAt: import("../../types").Timestamp;
+        type: "modality_choice";
+        userId: string;
+        sessionId: string;
+        dateString: string;
+        timestamp: import("../../types").Timestamp;
+        isDisplayable: true;
+        data: {
+            behaviorId: string;
+            purpose: "choose" | "next_step";
+            summary?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+            currentPerDay?: number | undefined;
+            daysWithin?: number | undefined;
+            daysCounted?: number | undefined;
+            detail?: string | undefined;
+        };
+        id?: string | undefined;
+        behaviorIds?: string[] | undefined;
+        tacticId?: string | undefined;
+        impulseId?: string | undefined;
+        respondingToLogId?: string | undefined;
+    }, {
+        createdAt: import("../../types").Timestamp;
+        updatedAt: import("../../types").Timestamp;
+        type: "modality_choice";
+        userId: string;
+        sessionId: string;
+        dateString: string;
+        timestamp: import("../../types").Timestamp;
+        isDisplayable: true;
+        data: {
+            behaviorId: string;
+            purpose: "choose" | "next_step";
+            summary?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+            currentPerDay?: number | undefined;
+            daysWithin?: number | undefined;
+            daysCounted?: number | undefined;
+            detail?: string | undefined;
+        };
+        id?: string | undefined;
+        behaviorIds?: string[] | undefined;
+        tacticId?: string | undefined;
+        impulseId?: string | undefined;
+        respondingToLogId?: string | undefined;
+    }>;
     ring_availability: z.ZodObject<{
         id: z.ZodOptional<z.ZodString>;
         createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
@@ -38311,7 +38409,7 @@ export declare const logSchemas: {
 };
 export declare const logTypes: string[];
 export type LogType = (typeof logTypes)[number];
-export type Log = TacticLog | TacticChoiceLog | BehaviorLog | BreathingLog | PlansLog | ToolCallLog | MessageLog | SummaryLog | CallLog | WidgetSetupLog | LinkLog | NotifySupportGroupLog | SharedMomentLog | VideoLog | SupportGroupDaySummaryLog | EnableNotificationsCtaLog | ResumeRecapRemindersCtaLog | HumanSupportEscalationLog | ProposedExperimentLog | ProposedStrategyModificationLog | ImpulseStartedLog | MetricLog | RecapTimePreferenceLog | DayTotalsPromptLog | StrategyCheckinLog | StrategyOfferLog | TrialVerdictLog | WeekOverviewLog | ProposedGoalChangeLog | StrategyProposalLog | ProposedChangeStageLog | TriggerSelectionLog | RequestPermissionsLog | TacticReviewLog | SetupModeChoiceLog | TagsUpdatedLog | CrisisResourceLog | RecoveryKeyLog | ImageLog | PhotoLog | MergeBehaviorsProposalLog | MaskBehaviorProposalLog | ShortcutSetupIntroLog | RingOfferLog | RingAvailabilityLog | TacticSuggestionsLog | CoachBookingPromptLog | DebriefQuestionLog | PlanHistoryEntryLog | ClosingReflectionLog | ProtectNextWindowOutcomeLog | VoiceOfferLog | ScheduledCheckInLog;
+export type Log = TacticLog | TacticChoiceLog | BehaviorLog | BreathingLog | PlansLog | ToolCallLog | MessageLog | SummaryLog | CallLog | WidgetSetupLog | LinkLog | NotifySupportGroupLog | SharedMomentLog | VideoLog | SupportGroupDaySummaryLog | EnableNotificationsCtaLog | ResumeRecapRemindersCtaLog | HumanSupportEscalationLog | ProposedExperimentLog | ProposedStrategyModificationLog | ImpulseStartedLog | MetricLog | RecapTimePreferenceLog | DayTotalsPromptLog | StrategyCheckinLog | StrategyOfferLog | TrialVerdictLog | WeekOverviewLog | ProposedGoalChangeLog | StrategyProposalLog | ProposedChangeStageLog | TriggerSelectionLog | RequestPermissionsLog | TacticReviewLog | SetupModeChoiceLog | TagsUpdatedLog | CrisisResourceLog | RecoveryKeyLog | ImageLog | PhotoLog | MergeBehaviorsProposalLog | MaskBehaviorProposalLog | ShortcutSetupIntroLog | RingOfferLog | ModalityChoiceLog | RingAvailabilityLog | TacticSuggestionsLog | CoachBookingPromptLog | DebriefQuestionLog | PlanHistoryEntryLog | ClosingReflectionLog | ProtectNextWindowOutcomeLog | VoiceOfferLog | ScheduledCheckInLog;
 export * from "./behaviorLog";
 export * from "./breathingLog";
 export * from "./callLog";
@@ -38357,6 +38455,7 @@ export * from "./mergeBehaviorsProposalLog";
 export * from "./maskBehaviorProposalLog";
 export * from "./shortcutSetupIntroLog";
 export * from "./ringOfferLog";
+export * from "./modalityChoiceLog";
 export * from "./ringAvailabilityLog";
 export * from "./tacticSuggestionsLog";
 export * from "./coachBookingPromptLog";
@@ -44104,6 +44203,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -44125,7 +44225,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -44187,6 +44286,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: unknown;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -44208,7 +44308,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: unknown;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -45054,6 +45153,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -45075,7 +45175,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -45228,6 +45327,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: unknown;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -45249,7 +45349,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: unknown;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -45946,6 +46045,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -45967,7 +46067,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -46135,6 +46234,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: unknown;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -46156,7 +46256,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: unknown;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -51651,6 +51750,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -51672,7 +51772,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -51734,6 +51833,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: unknown;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -51755,7 +51855,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: unknown;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -52583,6 +52682,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -52604,7 +52704,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -52723,6 +52822,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: unknown;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -52744,7 +52844,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: unknown;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -53407,6 +53506,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -53428,7 +53528,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -53562,6 +53661,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             id?: string | undefined;
             title?: string | undefined;
             description?: string | undefined;
+            modality?: unknown;
             tags?: string[] | undefined;
             autoplay?: boolean | undefined;
             links?: {
@@ -53583,7 +53683,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             createdByUid?: string | undefined;
             recommended?: boolean | undefined;
             phase?: "shift" | "regulate" | "reengage" | undefined;
-            modality?: unknown;
             isMultiStep?: boolean | undefined;
             indications?: {
                 behaviors?: {
@@ -53730,8 +53829,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53740,8 +53839,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53760,8 +53859,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53770,8 +53869,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53795,8 +53894,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53805,18 +53904,18 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
         }];
-        contrastAxis: "phase" | "modality" | "effort" | "ranking";
+        contrastAxis: "modality" | "phase" | "effort" | "ranking";
+        chosenAt?: import("../../types").Timestamp | undefined;
         declinedAt?: import("../../types").Timestamp | undefined;
         supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
-        chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
         chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
@@ -53830,8 +53929,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53840,18 +53939,18 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
         }];
-        contrastAxis: "phase" | "modality" | "effort" | "ranking";
+        contrastAxis: "modality" | "phase" | "effort" | "ranking";
+        chosenAt?: import("../../types").Timestamp | undefined;
         declinedAt?: import("../../types").Timestamp | undefined;
         supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
-        chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
         chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
@@ -53875,8 +53974,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53885,18 +53984,18 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
         }];
-        contrastAxis: "phase" | "modality" | "effort" | "ranking";
+        contrastAxis: "modality" | "phase" | "effort" | "ranking";
+        chosenAt?: import("../../types").Timestamp | undefined;
         declinedAt?: import("../../types").Timestamp | undefined;
         supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
-        chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
         chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
@@ -53925,8 +54024,8 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
@@ -53935,18 +54034,18 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             firstStepText?: string | undefined;
             forUser?: string | undefined;
             isPlanStep?: boolean | undefined;
         }];
-        contrastAxis: "phase" | "modality" | "effort" | "ranking";
+        contrastAxis: "modality" | "phase" | "effort" | "ranking";
+        chosenAt?: import("../../types").Timestamp | undefined;
         declinedAt?: import("../../types").Timestamp | undefined;
         supersededAt?: import("../../types").Timestamp | undefined;
         planId?: string | undefined;
         chosenTacticId?: string | undefined;
-        chosenAt?: import("../../types").Timestamp | undefined;
         chosenVia?: "typed" | "tap" | "spoken" | undefined;
         chosenUserWords?: string | undefined;
         tacticLogId?: string | undefined;
@@ -64920,6 +65019,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -64941,7 +65041,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -65003,6 +65102,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -65024,7 +65124,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -65625,6 +65724,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -65646,7 +65746,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -65713,6 +65812,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -65734,7 +65834,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -66338,6 +66437,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -66359,7 +66459,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -66429,6 +66528,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -66450,7 +66550,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -67064,6 +67163,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -67085,7 +67185,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -67170,6 +67269,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 id?: string | undefined;
                 title?: string | undefined;
                 description?: string | undefined;
+                modality?: unknown;
                 tags?: string[] | undefined;
                 autoplay?: boolean | undefined;
                 links?: {
@@ -67191,7 +67291,6 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
                 createdByUid?: string | undefined;
                 recommended?: boolean | undefined;
                 phase?: "shift" | "regulate" | "reengage" | undefined;
-                modality?: unknown;
                 isMultiStep?: boolean | undefined;
                 indications?: {
                     behaviors?: {
@@ -68277,6 +68376,102 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
         respondedAt?: import("../../types").Timestamp | undefined;
         pushback?: boolean | undefined;
         canOrder?: boolean | undefined;
+    };
+    id?: string | undefined;
+    behaviorIds?: string[] | undefined;
+    tacticId?: string | undefined;
+    impulseId?: string | undefined;
+    respondingToLogId?: string | undefined;
+}>, z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    updatedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    userId: z.ZodString;
+    timestamp: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    dateString: z.ZodString;
+    sessionId: z.ZodString;
+    tacticId: z.ZodOptional<z.ZodString>;
+    behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    impulseId: z.ZodOptional<z.ZodString>;
+    respondingToLogId: z.ZodOptional<z.ZodString>;
+} & {
+    type: z.ZodLiteral<"modality_choice">;
+    isDisplayable: z.ZodLiteral<true>;
+    data: z.ZodObject<{
+        behaviorId: z.ZodString;
+        purpose: z.ZodEnum<["choose", "next_step"]>;
+        currentPerDay: z.ZodOptional<z.ZodNumber>;
+        daysWithin: z.ZodOptional<z.ZodNumber>;
+        daysCounted: z.ZodOptional<z.ZodNumber>;
+        respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        outcome: z.ZodOptional<z.ZodEnum<["chosen", "stepped", "held", "doctor", "later"]>>;
+        summary: z.ZodOptional<z.ZodString>;
+        detail: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        behaviorId: string;
+        purpose: "choose" | "next_step";
+        summary?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+        currentPerDay?: number | undefined;
+        daysWithin?: number | undefined;
+        daysCounted?: number | undefined;
+        detail?: string | undefined;
+    }, {
+        behaviorId: string;
+        purpose: "choose" | "next_step";
+        summary?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+        currentPerDay?: number | undefined;
+        daysWithin?: number | undefined;
+        daysCounted?: number | undefined;
+        detail?: string | undefined;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    createdAt: import("../../types").Timestamp;
+    updatedAt: import("../../types").Timestamp;
+    type: "modality_choice";
+    userId: string;
+    sessionId: string;
+    dateString: string;
+    timestamp: import("../../types").Timestamp;
+    isDisplayable: true;
+    data: {
+        behaviorId: string;
+        purpose: "choose" | "next_step";
+        summary?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+        currentPerDay?: number | undefined;
+        daysWithin?: number | undefined;
+        daysCounted?: number | undefined;
+        detail?: string | undefined;
+    };
+    id?: string | undefined;
+    behaviorIds?: string[] | undefined;
+    tacticId?: string | undefined;
+    impulseId?: string | undefined;
+    respondingToLogId?: string | undefined;
+}, {
+    createdAt: import("../../types").Timestamp;
+    updatedAt: import("../../types").Timestamp;
+    type: "modality_choice";
+    userId: string;
+    sessionId: string;
+    dateString: string;
+    timestamp: import("../../types").Timestamp;
+    isDisplayable: true;
+    data: {
+        behaviorId: string;
+        purpose: "choose" | "next_step";
+        summary?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        outcome?: "later" | "chosen" | "stepped" | "held" | "doctor" | undefined;
+        currentPerDay?: number | undefined;
+        daysWithin?: number | undefined;
+        daysCounted?: number | undefined;
+        detail?: string | undefined;
     };
     id?: string | undefined;
     behaviorIds?: string[] | undefined;
@@ -69388,5 +69583,6 @@ export declare const logIsTacticSuggestionsLog: (value: Omit<Log, "id">) => valu
 export declare const logIsCoachBookingPromptLog: (value: Omit<Log, "id">) => value is CoachBookingPromptLog;
 export declare const logIsDebriefQuestionLog: (value: Omit<Log, "id">) => value is DebriefQuestionLog;
 export declare const logIsPlanHistoryEntryLog: (value: Omit<Log, "id">) => value is PlanHistoryEntryLog;
+export declare const logIsModalityChoiceLog: (value: Log) => value is ModalityChoiceLog;
 export declare const logIsRingOfferLog: (value: Log) => value is RingOfferLog;
 export declare const logIsRingAvailabilityLog: (value: Log) => value is RingAvailabilityLog;

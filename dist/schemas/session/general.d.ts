@@ -5142,6 +5142,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -5163,7 +5164,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -5225,6 +5225,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -5246,7 +5247,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6063,6 +6063,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6084,7 +6085,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6257,6 +6257,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6278,7 +6279,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {

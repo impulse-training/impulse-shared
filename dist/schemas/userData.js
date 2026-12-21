@@ -99,6 +99,11 @@ exports.userDataSchema = zod_1.z.object({
     ringPairedAt: timestampSchema_1.timestampSchema.optional(),
     /** Set by us: through the whole app without a ring or the region gate. */
     ringExempt: zod_1.z.boolean().optional(),
+    /**
+     * Set by us: sees the step down for alcohol before its numbers are approved
+     * (STEP_DOWN_LIMITS.clinicallyApproved).
+     */
+    stepDownPreview: zod_1.z.boolean().optional(),
     /** Paired, and the first press (their test call) is still to come. */
     ringTestPending: zod_1.z.boolean().optional(),
     /** Why one can't be offered to them yet, as the app reported at signup. */

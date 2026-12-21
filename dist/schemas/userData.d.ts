@@ -93,6 +93,11 @@ export declare const userDataSchema: z.ZodObject<{
     ringPairedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     /** Set by us: through the whole app without a ring or the region gate. */
     ringExempt: z.ZodOptional<z.ZodBoolean>;
+    /**
+     * Set by us: sees the step down for alcohol before its numbers are approved
+     * (STEP_DOWN_LIMITS.clinicallyApproved).
+     */
+    stepDownPreview: z.ZodOptional<z.ZodBoolean>;
     /** Paired, and the first press (their test call) is still to come. */
     ringTestPending: z.ZodOptional<z.ZodBoolean>;
     /** Why one can't be offered to them yet, as the app reported at signup. */
@@ -501,6 +506,7 @@ export declare const userDataSchema: z.ZodObject<{
     awaitingRing?: boolean | undefined;
     ringPairedAt?: import("../types").Timestamp | undefined;
     ringExempt?: boolean | undefined;
+    stepDownPreview?: boolean | undefined;
     ringTestPending?: boolean | undefined;
     ringUnavailable?: "android" | "region" | undefined;
     createdViaSimulator?: boolean | undefined;
@@ -655,6 +661,7 @@ export declare const userDataSchema: z.ZodObject<{
     awaitingRing?: boolean | undefined;
     ringPairedAt?: import("../types").Timestamp | undefined;
     ringExempt?: boolean | undefined;
+    stepDownPreview?: boolean | undefined;
     ringTestPending?: boolean | undefined;
     ringUnavailable?: "android" | "region" | undefined;
     createdViaSimulator?: boolean | undefined;

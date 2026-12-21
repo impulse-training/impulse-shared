@@ -20,6 +20,7 @@ import {
   logIsProposedStrategyModificationLog,
   logIsMetricLog,
   logIsPlansLog,
+  logIsModalityChoiceLog,
   logIsResumeRecapRemindersCtaLog,
   logIsSetupModeChoiceLog,
   logIsShortcutSetupIntroLog,
@@ -238,6 +239,18 @@ export function shouldRespondToLogWithAI(
     (!logIsResumeRecapRemindersCtaLog(beforeData) ||
       !beforeData.data.respondedAt);
 
+  // They settled something on the card, so the coach picks up from there. Not
+  // after "a doctor first" or symptoms, where the app has said the words itself
+  // and waits for theirs; "not now" only needs an answer where setup goes on.
+  const isModalityAnswered =
+    beforeData &&
+    afterData &&
+    logIsModalityChoiceLog(afterData) &&
+    !!afterData.data.respondedAt &&
+    !(logIsModalityChoiceLog(beforeData) && beforeData.data.respondedAt) &&
+    (["chosen", "stepped"].includes(afterData.data.outcome ?? "") ||
+      (afterData.data.outcome === "later" && session?.type === "onboarding"));
+
   const isMergeBehaviorsResponseSelected =
     beforeData &&
     afterData &&
@@ -299,6 +312,7 @@ export function shouldRespondToLogWithAI(
     !isChangeStageResponded &&
     !isStrategyCardResponded &&
     !isResumeRemindersResponded &&
+    !isModalityAnswered &&
     !isMergeBehaviorsResponseSelected &&
     !isMaskBehaviorResponseSelected &&
     !isDebriefQuestionResponseSelected &&
@@ -368,6 +382,11 @@ export function shouldRespondToLogWithAI(
   }
 
   // Case: Resume-reminders card responded to (yes/not now tapped)
+  if (isModalityAnswered) {
+    console.log("Modality card answered. Responding with AI.");
+    return true;
+  }
+
   if (isResumeRemindersResponded) {
     console.log("Resume reminders card responded to. Responding with AI.");
     return true;

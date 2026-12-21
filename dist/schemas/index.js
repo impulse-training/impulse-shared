@@ -25,6 +25,7 @@ __exportStar(require("./audit"), exports);
 __exportStar(require("./agreement"), exports);
 __exportStar(require("./behavior"), exports);
 __exportStar(require("./behaviorDayHistory"), exports);
+__exportStar(require("./behaviorModality"), exports);
 __exportStar(require("./behaviorPatternsCache"), exports);
 __exportStar(require("./behaviorState"), exports);
 __exportStar(require("./behaviorTemplate"), exports);

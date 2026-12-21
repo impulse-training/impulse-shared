@@ -132,6 +132,7 @@ import {
   shortcutSetupIntroLogSchema,
 } from "./shortcutSetupIntroLog";
 import { RingOfferLog, ringOfferLogSchema } from "./ringOfferLog";
+import { ModalityChoiceLog, modalityChoiceLogSchema } from "./modalityChoiceLog";
 import { RingAvailabilityLog, ringAvailabilityLogSchema } from "./ringAvailabilityLog";
 import {
   TacticSuggestionsLog,
@@ -211,6 +212,7 @@ export const logSchemas = {
   mask_behavior_proposal: maskBehaviorProposalLogSchema,
   shortcut_setup_intro: shortcutSetupIntroLogSchema,
   ring_offer: ringOfferLogSchema,
+  modality_choice: modalityChoiceLogSchema,
   ring_availability: ringAvailabilityLogSchema,
   tactic_suggestions: tacticSuggestionsLogSchema,
   coach_booking_prompt: coachBookingPromptLogSchema,
@@ -271,6 +273,7 @@ export type Log =
   | MaskBehaviorProposalLog
   | ShortcutSetupIntroLog
   | RingOfferLog
+  | ModalityChoiceLog
   | RingAvailabilityLog
   | TacticSuggestionsLog
   | CoachBookingPromptLog
@@ -326,6 +329,7 @@ export * from "./mergeBehaviorsProposalLog";
 export * from "./maskBehaviorProposalLog";
 export * from "./shortcutSetupIntroLog";
 export * from "./ringOfferLog";
+export * from "./modalityChoiceLog";
 export * from "./ringAvailabilityLog";
 export * from "./tacticSuggestionsLog";
 export * from "./coachBookingPromptLog";
@@ -383,6 +387,7 @@ export const logSchema = z.discriminatedUnion("type", [
   maskBehaviorProposalLogSchema,
   shortcutSetupIntroLogSchema,
   ringOfferLogSchema,
+  modalityChoiceLogSchema,
   ringAvailabilityLogSchema,
   tacticSuggestionsLogSchema,
   coachBookingPromptLogSchema,
@@ -725,6 +730,8 @@ export const logIsPlanHistoryEntryLog = (
   value: Omit<Log, "id">,
 ): value is PlanHistoryEntryLog => value.type === "plan_history_entry";
 
+export const logIsModalityChoiceLog = (value: Log): value is ModalityChoiceLog =>
+  value.type === "modality_choice";
 export const logIsRingOfferLog = (value: Log): value is RingOfferLog =>
   value.type === "ring_offer";
 

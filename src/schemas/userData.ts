@@ -112,6 +112,11 @@ export const userDataSchema = z.object({
   ringPairedAt: timestampSchema.optional(),
   /** Set by us: through the whole app without a ring or the region gate. */
   ringExempt: z.boolean().optional(),
+  /**
+   * Set by us: sees the step down for alcohol before its numbers are approved
+   * (STEP_DOWN_LIMITS.clinicallyApproved).
+   */
+  stepDownPreview: z.boolean().optional(),
   /** Paired, and the first press (their test call) is still to come. */
   ringTestPending: z.boolean().optional(),
   /** Why one can't be offered to them yet, as the app reported at signup. */
