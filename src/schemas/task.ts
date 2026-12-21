@@ -424,8 +424,6 @@ export const setupShortcutTaskSchema = taskBaseSchema.extend({
  */
 export const offerRingTaskSchema = taskBaseSchema.extend({
   type: z.literal("offer_ring"),
-  title: z.string().optional(),
-  instructions: z.string().optional(),
 });
 
 /**

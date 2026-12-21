@@ -25,6 +25,8 @@ describe("the onboarding ring offer", () => {
     const task = {
       id: "offer_ring",
       type: "offer_ring",
+      title: "Offer the ring",
+      instructions: "Offer the Impulse ring and wait for the answer.",
       userId: "u",
       category: "deterministic",
       status: "open",
