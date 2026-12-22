@@ -14,6 +14,7 @@
  *
  * Pure, and shared so the app's button and the server's draft agree.
  */
+import { modalityOptions } from "./behaviorModality";
 import { hasWithdrawalRisk } from "./withdrawalRisk";
 
 /** What a system-drafted experiment asked for, kept on its strategy. */
@@ -31,6 +32,8 @@ export function rungOf(kind: FirstExperiment["kind"]): LadderRung {
 }
 
 type LadderBehavior = {
+  name?: string | null;
+  synonyms?: string[] | null;
   trackingType?: string | null;
   withdrawalRisk?: boolean | null;
   initialUsage?: { value?: number | null; period?: string | null } | null;
@@ -74,9 +77,11 @@ export function usualPerDay(behavior: LadderBehavior): number | undefined {
  */
 export function firstExperiment(behaviors: LadderBehavior[], ran: LadderRung[]): FirstExperiment {
   // Stopping is a destination for a withdrawal-risk behavior too, reached by
-  // a step down first (the caller's draft carries the caution).
+  // a step down first (the caller's draft carries the caution). From a high
+  // start, or one nobody has established, the steps are the whole way there.
   if (hasWithdrawalRisk(behaviors)) {
-    return ran.includes("later") || ran.includes("less") ? { kind: "without" } : { kind: "later" };
+    const canStop = behaviors.every((b) => modalityOptions(b).some((o) => o.kind === "stop" && o.open));
+    return canStop && (ran.includes("later") || ran.includes("less")) ? { kind: "without" } : { kind: "later" };
   }
   if (ran.includes("less")) return { kind: "without" };
   const [only] = behaviors;

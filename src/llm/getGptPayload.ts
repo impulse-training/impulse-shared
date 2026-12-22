@@ -13,6 +13,7 @@ import {
   logIsProposedStrategyModificationLog,
   logIsProposedChangeStageLog,
   logIsProposedGoalChangeLog,
+  logIsModalityChoiceLog,
   logIsResumeRecapRemindersCtaLog,
   logIsTacticChoiceLog,
   logIsTacticLog,
@@ -709,6 +710,26 @@ export function getGptPayload(
     ];
   }
 
+  // The numbers are the app's and stay on the card, so the coach is told what
+  // was chosen and what it is there for.
+  if (logIsModalityChoiceLog(log)) {
+    const { purpose, respondedAt, outcome, summary } = log.data;
+    if (!respondedAt || !outcome) return [];
+    const happened =
+      outcome === "later"
+        ? "They chose not now on the card for how to handle this. Take that easily: it stays there for when they want it."
+        : outcome === "doctor"
+          ? "On the card, what they answered means a doctor comes before the first cut."
+          : `${purpose === "next_step" ? "They looked back at their last step and settled the next one" : "They chose how to handle this"} on the card, which shows them: "${summary ?? ""}".`;
+    const next =
+      outcome === "later" || outcome === "doctor"
+        ? ""
+        : " Meet that in one short sentence, in your own words and without the numbers, as someone who is in this with them. The card has given the safety advice.";
+    return [
+      { role: "user", content: `<SYSTEM>${happened}${next} Then carry on with your active task if there is one, asking only what they have not already told you.</SYSTEM>` },
+    ];
+  }
+
   // Handle BehaviorLog
   if (logIsBehaviorLog(log)) {
     return buildBehaviorLogPayload(log, options);
@@ -716,6 +737,16 @@ export function getGptPayload(
 
   // Handle DayTotalsPromptLog with confirmedAt (day totals confirmed)
   if (logIsDayTotalsPromptLog(log) && log.data.confirmedAt) {
+    // An ordinary conversation that picked up the day: its prompt says what
+    // happened and how to land it, and none of the recap's own beats apply.
+    if (options?.sessionType === "general") {
+      return [
+        {
+          role: "user",
+          content: "<CONTEXT>The user has just checked the day's amounts on screen and confirmed the day.</CONTEXT>",
+        },
+      ];
+    }
     return [
       {
         role: "user",

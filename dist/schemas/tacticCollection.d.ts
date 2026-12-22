@@ -27,15 +27,15 @@ export declare const tacticCollectionSourceSchema: z.ZodDiscriminatedUnion<"kind
     feelingGroupId: z.ZodOptional<z.ZodString>;
     feelingOptionId: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
+    kind: "benefit";
     need: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus";
     question: string;
-    kind: "benefit";
     feelingGroupId?: string | undefined;
     feelingOptionId?: string | undefined;
 }, {
+    kind: "benefit";
     need: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus";
     question: string;
-    kind: "benefit";
     feelingGroupId?: string | undefined;
     feelingOptionId?: string | undefined;
 }>]>;
@@ -71,15 +71,15 @@ export declare const tacticCollectionSchema: z.ZodObject<{
         feelingGroupId: z.ZodOptional<z.ZodString>;
         feelingOptionId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
+        kind: "benefit";
         need: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus";
         question: string;
-        kind: "benefit";
         feelingGroupId?: string | undefined;
         feelingOptionId?: string | undefined;
     }, {
+        kind: "benefit";
         need: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus";
         question: string;
-        kind: "benefit";
         feelingGroupId?: string | undefined;
         feelingOptionId?: string | undefined;
     }>]>>;
@@ -100,9 +100,9 @@ export declare const tacticCollectionSchema: z.ZodObject<{
     } | {
         kind: "working";
     } | {
+        kind: "benefit";
         need: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus";
         question: string;
-        kind: "benefit";
         feelingGroupId?: string | undefined;
         feelingOptionId?: string | undefined;
     } | undefined;
@@ -125,9 +125,9 @@ export declare const tacticCollectionSchema: z.ZodObject<{
     } | {
         kind: "working";
     } | {
+        kind: "benefit";
         need: "relaxation" | "stimulation" | "escape" | "connection" | "control" | "pleasure" | "achievement" | "boredom_relief" | "comfort" | "focus";
         question: string;
-        kind: "benefit";
         feelingGroupId?: string | undefined;
         feelingOptionId?: string | undefined;
     } | undefined;
