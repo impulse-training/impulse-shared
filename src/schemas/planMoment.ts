@@ -25,6 +25,11 @@ export const planMomentSchema = z.object({
   said: z.string().optional(),
   /** The conversations it was read from, first one first. */
   sessionIds: z.array(z.string()).min(1),
+  /**
+   * When they answered the follow-up card about it. `did` holds the answer;
+   * still "unknown" here means they let it go. It is not asked about again.
+   */
+  answeredAt: timestampSchema.optional(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });

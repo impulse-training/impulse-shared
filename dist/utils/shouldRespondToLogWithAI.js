@@ -40,7 +40,7 @@ function isTimePlanFullyCompleted(session, plansLog) {
  * @returns True if we should respond with AI, false otherwise
  */
 function shouldRespondToLogWithAI(session, beforeData, afterData, latestSessionLog, timezone) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     // Skip the "latest is assistant" guard for inline interactions
     // where the user acts without sending a message
     const isMetricRating = beforeData &&
@@ -179,6 +179,16 @@ function shouldRespondToLogWithAI(session, beforeData, afterData, latestSessionL
         !!afterData.data.respondedAt &&
         (!(0, log_1.logIsResumeRecapRemindersCtaLog)(beforeData) ||
             !beforeData.data.respondedAt);
+    // They settled something on the card, so the coach picks up from there. Not
+    // after "a doctor first" or symptoms, where the app has said the words itself
+    // and waits for theirs; "not now" only needs an answer where setup goes on.
+    const isModalityAnswered = beforeData &&
+        afterData &&
+        (0, log_1.logIsModalityChoiceLog)(afterData) &&
+        !!afterData.data.respondedAt &&
+        !((0, log_1.logIsModalityChoiceLog)(beforeData) && beforeData.data.respondedAt) &&
+        (["chosen", "stepped"].includes((_c = afterData.data.outcome) !== null && _c !== void 0 ? _c : "") ||
+            (afterData.data.outcome === "later" && (session === null || session === void 0 ? void 0 : session.type) === "onboarding"));
     const isMergeBehaviorsResponseSelected = beforeData &&
         afterData &&
         (0, log_1.logIsMergeBehaviorsProposalLog)(afterData) &&
@@ -227,6 +237,7 @@ function shouldRespondToLogWithAI(session, beforeData, afterData, latestSessionL
         !isChangeStageResponded &&
         !isStrategyCardResponded &&
         !isResumeRemindersResponded &&
+        !isModalityAnswered &&
         !isMergeBehaviorsResponseSelected &&
         !isMaskBehaviorResponseSelected &&
         !isDebriefQuestionResponseSelected &&
@@ -284,6 +295,10 @@ function shouldRespondToLogWithAI(session, beforeData, afterData, latestSessionL
         return true;
     }
     // Case: Resume-reminders card responded to (yes/not now tapped)
+    if (isModalityAnswered) {
+        console.log("Modality card answered. Responding with AI.");
+        return true;
+    }
     if (isResumeRemindersResponded) {
         console.log("Resume reminders card responded to. Responding with AI.");
         return true;
@@ -317,7 +332,7 @@ function shouldRespondToLogWithAI(session, beforeData, afterData, latestSessionL
     if (isCreating &&
         (0, log_1.logIsPlansLog)(afterData) &&
         afterData.shouldZaraRespond !== false &&
-        ((_c = afterData.data.plans[0]) === null || _c === void 0 ? void 0 : _c.plan.type) === "trigger") {
+        ((_d = afterData.data.plans[0]) === null || _d === void 0 ? void 0 : _d.plan.type) === "trigger") {
         console.log("Trigger plan was added. Responding with AI.");
         return true;
     }
@@ -389,12 +404,15 @@ function shouldRespondToLogWithAI(session, beforeData, afterData, latestSessionL
     // Case: Day totals confirmed — the day_totals_prompt log is updated with confirmedAt.
     // Trigger experiment reflection. Only respond if within the recap deadline (10am next day).
     if (isDayTotalsConfirmed && (0, log_1.logIsDayTotalsPromptLog)(afterData)) {
+        // Confirmed in another conversation, which is the one that answers.
+        if (afterData.data.confirmedInSessionId)
+            return false;
         const dateStr = afterData.data.targetDateString;
         // testNowMs (session tests only) pins "now" to the scenario's own clock, the
         // same way the recap system prompt does — a scenario seeded on a past recap
         // day is "today" from its own point of view. Only the scenario runner ever
         // writes it, so production keeps real wall-clock behavior.
-        const now = new Date((_d = session === null || session === void 0 ? void 0 : session.testNowMs) !== null && _d !== void 0 ? _d : (0, clock_1.nowMs)());
+        const now = new Date((_e = session === null || session === void 0 ? void 0 : session.testNowMs) !== null && _e !== void 0 ? _e : (0, clock_1.nowMs)());
         const todayStr = timezone
             ? (0, dates_1.getDateString)(now, timezone)
             : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
