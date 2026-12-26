@@ -175,6 +175,10 @@ exports.userDataSchema = zod_1.z.object({
         installSource: zod_1.z
             .enum(["appstore", "testflight", "development", "simulator"])
             .optional(),
+        // The native runtime of that binary (expo-updates). An OTA reaches this
+        // phone only when its own runtime is equal, so impulse-native's release
+        // reads it to learn of a binary nobody recorded.
+        runtimeVersion: zod_1.z.string().optional(),
     })
         .optional(),
     isAppEnabled: zod_1.z.boolean().optional(),

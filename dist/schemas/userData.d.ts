@@ -160,6 +160,7 @@ export declare const userDataSchema: z.ZodObject<{
         isDevice: z.ZodOptional<z.ZodBoolean>;
         nativeVersion: z.ZodOptional<z.ZodString>;
         installSource: z.ZodOptional<z.ZodEnum<["appstore", "testflight", "development", "simulator"]>>;
+        runtimeVersion: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         osVersion?: string | undefined;
         osName?: string | undefined;
@@ -171,6 +172,7 @@ export declare const userDataSchema: z.ZodObject<{
         isDevice?: boolean | undefined;
         nativeVersion?: string | undefined;
         installSource?: "appstore" | "testflight" | "development" | "simulator" | undefined;
+        runtimeVersion?: string | undefined;
     }, {
         osVersion?: string | undefined;
         osName?: string | undefined;
@@ -182,6 +184,7 @@ export declare const userDataSchema: z.ZodObject<{
         isDevice?: boolean | undefined;
         nativeVersion?: string | undefined;
         installSource?: "appstore" | "testflight" | "development" | "simulator" | undefined;
+        runtimeVersion?: string | undefined;
     }>>;
     isAppEnabled: z.ZodOptional<z.ZodBoolean>;
     deletionRequestedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
@@ -535,6 +538,7 @@ export declare const userDataSchema: z.ZodObject<{
         isDevice?: boolean | undefined;
         nativeVersion?: string | undefined;
         installSource?: "appstore" | "testflight" | "development" | "simulator" | undefined;
+        runtimeVersion?: string | undefined;
     } | undefined;
     isAppEnabled?: boolean | undefined;
     deletionRequestedAt?: import("../types").Timestamp | undefined;
@@ -697,6 +701,7 @@ export declare const userDataSchema: z.ZodObject<{
         isDevice?: boolean | undefined;
         nativeVersion?: string | undefined;
         installSource?: "appstore" | "testflight" | "development" | "simulator" | undefined;
+        runtimeVersion?: string | undefined;
     } | undefined;
     isAppEnabled?: boolean | undefined;
     deletionRequestedAt?: import("../types").Timestamp | undefined;
