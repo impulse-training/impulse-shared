@@ -667,6 +667,12 @@ export const strategyRequestSchema = z.object({
    * so it is saved as soon as it is written.
    */
   asIdea: z.boolean().optional(),
+  /**
+   * revise: the recurring moment (users/{uid}/recurringMoments/{id}) this
+   * drafts a plan for. Written by a pass over a finished conversation, so
+   * nothing is posted into it; the next conversation offers the plan.
+   */
+  recurringMomentId: z.string().optional(),
   status: z.enum(["pending", "running", "done", "failed"]),
   /**
    * build: where a running build is, for the progress the app shows. ideas:
@@ -989,7 +995,7 @@ export function applyStrategyRevision<
 /** The moves a requested change wrote or reworded (see Strategy.lastChange). */
 export const lastChangedItems = (strategy: Pick<Strategy, "items" | "lastChange" | "revision">): StrategyItem[] =>
   strategy.lastChange && strategy.lastChange.revision === strategy.revision
-    ? strategy.items.filter((i) => i.textRevision === strategy.revision && i.kind !== "framing")
+    ? strategy.items.filter((i) => i.textRevision === strategy.revision && i.kind !== "framing" && i.userReview !== "proposed")
     : [];
 
 /**
@@ -1031,7 +1037,8 @@ export function undoStrategyChange<T extends Pick<Strategy, "items" | "revision"
   const back = new Set(change.before.map((i) => i.id));
   const place = new Map(change.order.map((id, i) => [id, i]));
   const items = strategy.items
-    .filter((i) => i.textRevision !== change.revision && !back.has(i.id))
+    // A suggestion that arrived since is not part of the change.
+    .filter((i) => (i.textRevision !== change.revision || i.userReview === "proposed") && !back.has(i.id))
     .concat(change.before.map((i) => ({ ...i, textRevision: revision })))
     .sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) || 0);
   return { ...strategy, items, revision, lastChange: undefined };
