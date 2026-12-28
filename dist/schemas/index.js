@@ -64,6 +64,7 @@ __exportStar(require("./outreach"), exports);
 __exportStar(require("./morningCheckInRun"), exports);
 __exportStar(require("./scheduledCheckIn"), exports);
 __exportStar(require("./thread"), exports);
+__exportStar(require("./ownWarning"), exports);
 __exportStar(require("./scheduledNotification"), exports);
 __exportStar(require("./dailyReviewReport"), exports);
 __exportStar(require("./brainHealthReport"), exports);
