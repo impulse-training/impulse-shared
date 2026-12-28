@@ -90,6 +90,42 @@ export declare const userDataSchema: z.ZodObject<{
     }>>;
     defaultSessionMode: z.ZodDefault<z.ZodEnum<["text", "voice"]>>;
     llmProvider: z.ZodOptional<z.ZodEnum<["openai", "anthropic"]>>;
+    plan: z.ZodOptional<z.ZodEffects<z.ZodObject<{
+        status: z.ZodEnum<["trial", "active", "grace", "expired", "comped", "free"]>;
+        source: z.ZodEnum<["apple", "comp", "trial"]>;
+        trialStartedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        trialEndsAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        renewsAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+        productId: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        status: "expired" | "free" | "trial" | "active" | "grace" | "comped";
+        source: "trial" | "apple" | "comp";
+        trialStartedAt?: import("../types").Timestamp | undefined;
+        trialEndsAt?: import("../types").Timestamp | undefined;
+        renewsAt?: import("../types").Timestamp | undefined;
+        productId?: string | undefined;
+    }, {
+        status: "expired" | "free" | "trial" | "active" | "grace" | "comped";
+        source: "trial" | "apple" | "comp";
+        trialStartedAt?: import("../types").Timestamp | undefined;
+        trialEndsAt?: import("../types").Timestamp | undefined;
+        renewsAt?: import("../types").Timestamp | undefined;
+        productId?: string | undefined;
+    }>, {
+        status: "expired" | "free" | "trial" | "active" | "grace" | "comped";
+        source: "trial" | "apple" | "comp";
+        trialStartedAt?: import("../types").Timestamp | undefined;
+        trialEndsAt?: import("../types").Timestamp | undefined;
+        renewsAt?: import("../types").Timestamp | undefined;
+        productId?: string | undefined;
+    }, {
+        status: "expired" | "free" | "trial" | "active" | "grace" | "comped";
+        source: "trial" | "apple" | "comp";
+        trialStartedAt?: import("../types").Timestamp | undefined;
+        trialEndsAt?: import("../types").Timestamp | undefined;
+        renewsAt?: import("../types").Timestamp | undefined;
+        productId?: string | undefined;
+    }>>;
     awaitingRing: z.ZodOptional<z.ZodBoolean>;
     ringPairedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     /** Set by us: through the whole app without a ring or the region gate. */
@@ -472,6 +508,14 @@ export declare const userDataSchema: z.ZodObject<{
         timeSuggestedOn?: string | undefined;
     } | undefined;
     behaviorNames?: string[] | undefined;
+    plan?: {
+        status: "expired" | "free" | "trial" | "active" | "grace" | "comped";
+        source: "trial" | "apple" | "comp";
+        trialStartedAt?: import("../types").Timestamp | undefined;
+        trialEndsAt?: import("../types").Timestamp | undefined;
+        renewsAt?: import("../types").Timestamp | undefined;
+        productId?: string | undefined;
+    } | undefined;
     emojiId?: {
         emoji: string;
     } | undefined;
@@ -626,6 +670,14 @@ export declare const userDataSchema: z.ZodObject<{
         timeSuggestedOn?: string | undefined;
     } | undefined;
     behaviorNames?: string[] | undefined;
+    plan?: {
+        status: "expired" | "free" | "trial" | "active" | "grace" | "comped";
+        source: "trial" | "apple" | "comp";
+        trialStartedAt?: import("../types").Timestamp | undefined;
+        trialEndsAt?: import("../types").Timestamp | undefined;
+        renewsAt?: import("../types").Timestamp | undefined;
+        productId?: string | undefined;
+    } | undefined;
     emojiId?: {
         emoji: string;
     } | undefined;

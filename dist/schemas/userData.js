@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isUserData = exports.getActiveClosingReflectionPrompt = exports.userDataSchema = void 0;
+const userPlan_1 = require("./userPlan");
 const voiceEngine_1 = require("./voiceEngine");
 const zod_1 = require("zod");
 const ringWaitlist_1 = require("./ringWaitlist");
@@ -96,6 +97,9 @@ exports.userDataSchema = zod_1.z.object({
     mergedInto: accountMergeRequest_1.userMergedIntoSchema.optional(),
     defaultSessionMode: zod_1.z.enum(["text", "voice"]).default("text"),
     llmProvider: zod_1.z.enum(["openai", "anthropic"]).optional(),
+    // Subscription plan. Written by the server only (the rules refuse an owner's
+    // write) and read through effectivePlan, never directly.
+    plan: userPlan_1.userPlanSchema.optional(),
     // The ring (see impulse-functions utils/ringOffer). Absent on members from
     // before it was required. `awaitingRing`: in their baseline until it pairs.
     awaitingRing: zod_1.z.boolean().optional(),
