@@ -7,6 +7,7 @@ const dates_1 = require("./dates");
 const log_1 = require("../schemas/log");
 const phase_1 = require("../schemas/session/phase");
 const fields_1 = require("./fields");
+const tacticPhoneAway_1 = require("./tacticPhoneAway");
 function hasNewlyCompletedPlan(beforeData, afterData) {
     if (!Array.isArray(afterData.data.plans))
         return false;
@@ -115,6 +116,20 @@ function shouldRespondToLogWithAI(session, beforeData, afterData, latestSessionL
         (!beforeData ||
             !(0, log_1.logIsTacticLog)(beforeData) ||
             beforeData.data.completed !== true);
+    // A tactic that has the user put the phone away counts as done once started,
+    // and they are away from the screen: no acknowledgement and no question now.
+    // The scheduled debrief is what follows it up, later. The same goes for a
+    // plan that ended on one: its plans log is stamped complete by the same tap.
+    const completedPlans = afterData && (0, log_1.logIsPlansLog)(afterData) && Array.isArray(afterData.data.plans)
+        ? afterData.data.plans.filter((p) => p.completedAt)
+        : [];
+    const isPhoneAwayDone = (isTacticCompleted && (0, tacticPhoneAway_1.tacticPutsPhoneAway)(afterData.data.tactic)) ||
+        (completedPlans.length > 0 &&
+            completedPlans.every((p) => (0, tacticPhoneAway_1.planEndsPhoneAway)(p.plan)));
+    if (isPhoneAwayDone) {
+        console.log("Phone-away tactic started. Not responding with AI.");
+        return false;
+    }
     // The user accepted/declined a proposed goal change card — an inline
     // interaction with no user message, so it must bypass the "latest is
     // assistant" guard. Keyed on the pending → accepted/declined transition so
