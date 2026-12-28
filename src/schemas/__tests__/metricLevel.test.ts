@@ -12,7 +12,7 @@ import {
   valueFromLevel,
 } from "../metric";
 import { metricLogSchema } from "../log/metricLog";
-import { METRIC_REGISTRY, metricLevelLabelsFor } from "../../constants/metrics";
+import { knownDesiredDirection, METRIC_REGISTRY, metricLevelLabelsFor } from "../../constants/metrics";
 
 const byId = Object.fromEntries(METRIC_REGISTRY.map((m) => [m.id, m]));
 
@@ -172,5 +172,20 @@ describe("five-point metric levels", () => {
     expect(
       metricLogSchema.safeParse({ ...base, data: { ...legacy, level: 6 } }).success,
     ).toBe(false);
+  });
+});
+
+describe("knownDesiredDirection", () => {
+  it("knows the registry's, by id or name, over what was stored", () => {
+    expect(knownDesiredDirection({ name: "anxiety", desiredDirection: "higher" })).toBe("lower");
+    expect(knownDesiredDirection({ name: "Energy" })).toBe("higher");
+  });
+  it("doesn't take the stored default for a metric they named", () => {
+    expect(knownDesiredDirection({ name: "Stress", desiredDirection: "higher" })).toBeUndefined();
+    expect(knownDesiredDirection({ name: "Sadness" })).toBeUndefined();
+    expect(knownDesiredDirection({ name: "Stress", desiredDirection: "lower" })).toBe("lower");
+  });
+  it("reads a feeling's quadrant", () => {
+    expect(knownDesiredDirection({ name: "Tense", quadrant: "stressed" })).toBe("lower");
   });
 });
