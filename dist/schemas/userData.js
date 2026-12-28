@@ -83,6 +83,9 @@ exports.userDataSchema = zod_1.z.object({
     // created a behavior — gates markInactiveUsersForDeletion so such accounts
     // are never treated as dead signups.
     hasEverEngaged: zod_1.z.boolean().optional(),
+    // They passed on keeping an eye on how they feel (the Journal's invitation
+    // to someone tracking no feelings). It isn't offered again.
+    feelingsInviteDismissedAt: timestampSchema_1.timestampSchema.optional(),
     // Authentication
     recoveryKeyHash: zod_1.z.string().optional(),
     // Account merge (see accountMergeRequest.ts). On the account in use: the

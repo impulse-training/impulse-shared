@@ -60,6 +60,7 @@ export declare const userDataSchema: z.ZodObject<{
     lastLogin: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     lastVisit: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     hasEverEngaged: z.ZodOptional<z.ZodBoolean>;
+    feelingsInviteDismissedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     recoveryKeyHash: z.ZodOptional<z.ZodString>;
     accountMergeRequest: z.ZodOptional<z.ZodObject<{
         id: z.ZodString;
@@ -494,6 +495,7 @@ export declare const userDataSchema: z.ZodObject<{
     lastLogin?: import("../types").Timestamp | undefined;
     lastVisit?: import("../types").Timestamp | undefined;
     hasEverEngaged?: boolean | undefined;
+    feelingsInviteDismissedAt?: import("../types").Timestamp | undefined;
     recoveryKeyHash?: string | undefined;
     accountMergeRequest?: {
         id: string;
@@ -649,6 +651,7 @@ export declare const userDataSchema: z.ZodObject<{
     lastLogin?: import("../types").Timestamp | undefined;
     lastVisit?: import("../types").Timestamp | undefined;
     hasEverEngaged?: boolean | undefined;
+    feelingsInviteDismissedAt?: import("../types").Timestamp | undefined;
     recoveryKeyHash?: string | undefined;
     accountMergeRequest?: {
         id: string;

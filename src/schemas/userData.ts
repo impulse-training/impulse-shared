@@ -93,6 +93,10 @@ export const userDataSchema = z.object({
   // are never treated as dead signups.
   hasEverEngaged: z.boolean().optional(),
 
+  // They passed on keeping an eye on how they feel (the Journal's invitation
+  // to someone tracking no feelings). It isn't offered again.
+  feelingsInviteDismissedAt: timestampSchema.optional(),
+
   // Authentication
   recoveryKeyHash: z.string().optional(),
 
