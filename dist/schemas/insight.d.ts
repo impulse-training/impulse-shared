@@ -75,7 +75,7 @@ export declare const insightSchema: z.ZodObject<{
     id?: string | undefined;
     createdAt?: import("../types").Timestamp | undefined;
     updatedAt?: import("../types").Timestamp | undefined;
-    status?: "pending" | "posted" | "dismissed" | undefined;
+    status?: "pending" | "dismissed" | "posted" | undefined;
     source?: "user" | "coach" | "experiment" | "brain" | "finding" | undefined;
     userId?: string | undefined;
     confidence?: number | undefined;
@@ -107,7 +107,7 @@ export declare const insightSchema: z.ZodObject<{
     id?: string | undefined;
     createdAt?: import("../types").Timestamp | undefined;
     updatedAt?: import("../types").Timestamp | undefined;
-    status?: "pending" | "posted" | "dismissed" | undefined;
+    status?: "pending" | "dismissed" | "posted" | undefined;
     source?: "user" | "coach" | "experiment" | "brain" | "finding" | undefined;
     userId?: string | undefined;
     confidence?: number | undefined;
