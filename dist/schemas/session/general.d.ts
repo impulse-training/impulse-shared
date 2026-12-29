@@ -5142,6 +5142,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -5163,7 +5164,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -5225,6 +5225,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -5246,7 +5247,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -5451,6 +5451,8 @@ export declare const generalSessionSchema: z.ZodObject<{
     type: z.ZodLiteral<"general">;
     intensity: z.ZodOptional<z.ZodNumber>;
     openRecapDateString: z.ZodOptional<z.ZodString>;
+    recapRequestedDateString: z.ZodOptional<z.ZodString>;
+    recapPromptNotifiedAt: z.ZodOptional<z.ZodNullable<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>>;
     recapDateString: z.ZodOptional<z.ZodString>;
     recapDayFacts: z.ZodOptional<z.ZodArray<z.ZodObject<{
         behaviorId: z.ZodString;
@@ -5492,6 +5494,97 @@ export declare const generalSessionSchema: z.ZodObject<{
         daysOverGoal?: number | undefined;
         amountVsUsual?: number | undefined;
     }>, "many">>;
+    recapGap: z.ZodOptional<z.ZodObject<{
+        lastRecappedDate: z.ZodOptional<z.ZodString>;
+        ranges: z.ZodArray<z.ZodObject<{
+            startDate: z.ZodString;
+            endDate: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            startDate: string;
+            endDate: string;
+        }, {
+            startDate: string;
+            endDate: string;
+        }>, "many">;
+        dayCount: z.ZodNumber;
+        behaviors: z.ZodArray<z.ZodObject<{
+            behaviorId: z.ZodString;
+            behaviorName: z.ZodString;
+            openDates: z.ZodArray<z.ZodString, "many">;
+            streakDays: z.ZodNumber;
+            answer: z.ZodOptional<z.ZodEnum<["clean", "slipped", "not_sure"]>>;
+            answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        }, "strip", z.ZodTypeAny, {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }, {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }>, "many">;
+    }, "strip", z.ZodTypeAny, {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    }, {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    }>>;
+    exploreQuestion: z.ZodOptional<z.ZodObject<{
+        taskId: z.ZodString;
+        questionId: z.ZodString;
+        question: z.ZodString;
+        metaInstructions: z.ZodString;
+        behaviorId: z.ZodString;
+        behaviorName: z.ZodString;
+        answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    }, "strip", z.ZodTypeAny, {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    }, {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     type: "general";
     date: import("../../types").Timestamp;
@@ -6063,6 +6156,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6084,7 +6178,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6204,6 +6297,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
+    recapPromptNotifiedAt?: import("../../types").Timestamp | null | undefined;
     recapDayFacts?: {
         behaviorId: string;
         behaviorName: string;
@@ -6218,9 +6312,35 @@ export declare const generalSessionSchema: z.ZodObject<{
         daysOverGoal?: number | undefined;
         amountVsUsual?: number | undefined;
     }[] | undefined;
+    recapGap?: {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    } | undefined;
     intensity?: number | undefined;
     openRecapDateString?: string | undefined;
+    recapRequestedDateString?: string | undefined;
     recapDateString?: string | undefined;
+    exploreQuestion?: {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    } | undefined;
 }, {
     type: "general";
     date: import("../../types").Timestamp;
@@ -6257,6 +6377,7 @@ export declare const generalSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6278,7 +6399,6 @@ export declare const generalSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6399,6 +6519,7 @@ export declare const generalSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
+    recapPromptNotifiedAt?: import("../../types").Timestamp | null | undefined;
     recapDayFacts?: {
         behaviorId: string;
         behaviorName: string;
@@ -6413,8 +6534,34 @@ export declare const generalSessionSchema: z.ZodObject<{
         daysOverGoal?: number | undefined;
         amountVsUsual?: number | undefined;
     }[] | undefined;
+    recapGap?: {
+        dayCount: number;
+        behaviors: {
+            behaviorId: string;
+            behaviorName: string;
+            streakDays: number;
+            openDates: string[];
+            answeredAt?: import("../../types").Timestamp | undefined;
+            answer?: "clean" | "slipped" | "not_sure" | undefined;
+        }[];
+        ranges: {
+            startDate: string;
+            endDate: string;
+        }[];
+        lastRecappedDate?: string | undefined;
+    } | undefined;
     intensity?: number | undefined;
     openRecapDateString?: string | undefined;
+    recapRequestedDateString?: string | undefined;
     recapDateString?: string | undefined;
+    exploreQuestion?: {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    } | undefined;
 }>;
 export type GeneralSession = z.infer<typeof generalSessionSchema>;

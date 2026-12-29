@@ -1,9 +1,23 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.insightSchema = void 0;
+exports.insightSchema = exports.insightFindingSchema = void 0;
 const zod_1 = require("zod");
 const documentReferenceSchema_1 = require("../utils/documentReferenceSchema");
 const timestampSchema_1 = require("../utils/timestampSchema");
+/**
+ * What a "finding" insight is about, for a reader that renders or acts on it
+ * by kind. `text` and `evidence` carry the words.
+ *
+ *   streak    a day without the behavior makes the next one likelier
+ *   weekend   the behavior gathers at weekends
+ *   progress  how far they have come since cutting back, with the feelings
+ *             that moved the way they would want
+ */
+exports.insightFindingSchema = zod_1.z.object({
+    kind: zod_1.z.enum(["streak", "weekend", "progress"]),
+    behaviorId: zod_1.z.string(),
+    metricIds: zod_1.z.array(zod_1.z.string()).optional(),
+});
 exports.insightSchema = zod_1.z.object({
     id: zod_1.z.string().optional(),
     userId: zod_1.z.string().optional(),
@@ -42,8 +56,10 @@ exports.insightSchema = zod_1.z.object({
     evidence: zod_1.z.array(zod_1.z.string()).optional(),
     // Where this insight came from: "experiment" = auto-generated from experiment
     // results, "brain" = promoted from the impulse-brain knowledge graph,
-    // "coach" = authored by a coach, "user" = user-authored. Absent on legacy docs.
-    source: zod_1.z.enum(["experiment", "brain", "coach", "user"]).optional(),
+    // "coach" = authored by a coach, "user" = user-authored, "finding" = noticed
+    // in their own tracking (see `finding`). Absent on legacy docs.
+    source: zod_1.z.enum(["experiment", "brain", "coach", "user", "finding"]).optional(),
+    finding: exports.insightFindingSchema.optional(),
     // Carried over when source === "brain" (for coach context + traceability).
     category: zod_1.z.string().optional(),
     confidence: zod_1.z.number().optional(),

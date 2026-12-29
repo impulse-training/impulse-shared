@@ -1,8 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isUserData = exports.getActiveClosingReflectionPrompt = exports.userDataSchema = void 0;
+const userPlan_1 = require("./userPlan");
 const voiceEngine_1 = require("./voiceEngine");
 const zod_1 = require("zod");
+const ringWaitlist_1 = require("./ringWaitlist");
 const timestampSchema_1 = require("../utils/timestampSchema");
 const supportGroup_1 = require("./supportGroup");
 const first_1 = require("./first");
@@ -82,6 +84,9 @@ exports.userDataSchema = zod_1.z.object({
     // created a behavior — gates markInactiveUsersForDeletion so such accounts
     // are never treated as dead signups.
     hasEverEngaged: zod_1.z.boolean().optional(),
+    // They passed on keeping an eye on how they feel (the Journal's invitation
+    // to someone tracking no feelings). It isn't offered again.
+    feelingsInviteDismissedAt: timestampSchema_1.timestampSchema.optional(),
     // Authentication
     recoveryKeyHash: zod_1.z.string().optional(),
     // Account merge (see accountMergeRequest.ts). On the account in use: the
@@ -92,6 +97,24 @@ exports.userDataSchema = zod_1.z.object({
     mergedInto: accountMergeRequest_1.userMergedIntoSchema.optional(),
     defaultSessionMode: zod_1.z.enum(["text", "voice"]).default("text"),
     llmProvider: zod_1.z.enum(["openai", "anthropic"]).optional(),
+    // Subscription plan. Written by the server only (the rules refuse an owner's
+    // write) and read through effectivePlan, never directly.
+    plan: userPlan_1.userPlanSchema.optional(),
+    // The ring (see impulse-functions utils/ringOffer). Absent on members from
+    // before it was required. `awaitingRing`: in their baseline until it pairs.
+    awaitingRing: zod_1.z.boolean().optional(),
+    ringPairedAt: timestampSchema_1.timestampSchema.optional(),
+    /** Set by us: through the whole app without a ring or the region gate. */
+    ringExempt: zod_1.z.boolean().optional(),
+    /**
+     * Set by us: sees the step down for alcohol before its numbers are approved
+     * (STEP_DOWN_LIMITS.clinicallyApproved).
+     */
+    stepDownPreview: zod_1.z.boolean().optional(),
+    /** Paired, and the first press (their test call) is still to come. */
+    ringTestPending: zod_1.z.boolean().optional(),
+    /** Why one can't be offered to them yet, as the app reported at signup. */
+    ringUnavailable: ringWaitlist_1.ringUnavailableReasonSchema.optional(),
     // Account creation metadata
     createdViaSimulator: zod_1.z.boolean().optional(),
     // User role
@@ -159,6 +182,10 @@ exports.userDataSchema = zod_1.z.object({
         installSource: zod_1.z
             .enum(["appstore", "testflight", "development", "simulator"])
             .optional(),
+        // The native runtime of that binary (expo-updates). An OTA reaches this
+        // phone only when its own runtime is equal, so impulse-native's release
+        // reads it to learn of a binary nobody recorded.
+        runtimeVersion: zod_1.z.string().optional(),
     })
         .optional(),
     isAppEnabled: zod_1.z.boolean().optional(),

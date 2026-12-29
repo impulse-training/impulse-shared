@@ -45,6 +45,20 @@ describe("withdrawalRisk", () => {
     expect(note).toMatch(/start from yes: say that stopping is worth doing/);
   });
 
+  // Michael, 2026-12-21: never "Impulse can't help, go to a doctor". Impulse
+  // is a way forward of its own, with the doctor alongside.
+  it("offers its own way forward, and asks about seizures before the first step", () => {
+    const note = withdrawalSafetyNote(["Beer"]);
+    expect(note).toMatch(/you are a way forward yourself/);
+    expect(note).toMatch(/make a plan together to cut down/);
+    expect(note).toMatch(/ask once whether they have had a seizure.*A yes to either changes the order: a doctor comes before any step/);
+    expect(note).not.toMatch(/the way there starts with a doctor/);
+    // Live draws 2026-12-21: after "no" to seizures and "let's do that", the
+    // coach still answered with the doctor, twice, and never made a plan.
+    expect(note).toMatch(/said the doctor once.*what you talk about is the plan/);
+    expect(note).toMatch(/would rather not see a doctor.*the plan goes ahead/);
+  });
+
   // 2026-12-06 live draws: a weekend drinker who wanted to stop was still
   // read the daily-use caution, because "say once" applied to everyone.
   it("keeps the say-once caution for someone who has it every day or nearly", () => {
@@ -66,6 +80,27 @@ describe("withdrawalRisk", () => {
     expect(note).toMatch(/leave the caution to the page/);
     expect(note).toMatch(/comes back into the conversation when a bigger cut, stopping completely or symptoms come up/);
     expect(note).not.toMatch(/comes up in a conversation, say once/);
+  });
+
+  // Michael, 2026-12-20: meet them calmly. Symptoms get one plain sentence
+  // and the conversation goes on; the doctor comes with a stop or a goal.
+  it("answers described symptoms calmly, keeping the doctor for stopping or cutting fast", () => {
+    const note = withdrawalSafetyNote(["Beer"]);
+    expect(note).toMatch(/one plain sentence, once, that this can be withdrawal and not to stop suddenly/);
+    expect(note).toMatch(/carry on with what they came to talk about/);
+    expect(note).toMatch(/ask about stopping completely or cutting down fast.*a doctor can make stopping safe/);
+  });
+
+  // Michael, 2026-12-21: the coach never suggests having some; continuing
+  // comes up only as cutting down under a doctor. What sets an emergency is
+  // having stopped or cut sharply, not the shaking itself (NHS alcohol-use
+  // disorder page: visible shaking after stopping is a 999 sign).
+  it("separates symptoms while still drinking from symptoms after stopping", () => {
+    const note = withdrawalSafetyNote(["Beer"]);
+    expect(note).not.toMatch(/usual amount/);
+    expect(note).toMatch(/still drinking or using as they usually do.*you can cut down together, gradually/);
+    expect(note).toMatch(/stopped or cut sharply.*shaking visibly or much worse than usual.*call emergency services now/);
+    expect(note).toMatch(/confusion, seeing or hearing things that are not there, a seizure or passing out is an emergency either way/i);
   });
 
   it("has a short caution for the screen, with no em dash", () => {

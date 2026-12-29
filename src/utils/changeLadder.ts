@@ -14,6 +14,7 @@
  *
  * Pure, and shared so the app's button and the server's draft agree.
  */
+import { modalityOptions } from "./behaviorModality";
 import { hasWithdrawalRisk } from "./withdrawalRisk";
 
 /** What a system-drafted experiment asked for, kept on its strategy. */
@@ -31,6 +32,8 @@ export function rungOf(kind: FirstExperiment["kind"]): LadderRung {
 }
 
 type LadderBehavior = {
+  name?: string | null;
+  synonyms?: string[] | null;
   trackingType?: string | null;
   withdrawalRisk?: boolean | null;
   initialUsage?: { value?: number | null; period?: string | null } | null;
@@ -65,18 +68,40 @@ export function usualPerDay(behavior: LadderBehavior): number | undefined {
 }
 
 /**
+ * Whether the app may offer an experiment over these behaviors at all.
+ *
+ * Every rung asks for less, and from a high start in something the body can
+ * depend on, less is what a doctor guides: a later first drink is hours of
+ * withdrawal for someone who shakes until they have it. So it is open only
+ * where stopping is (behaviorModality's low start). A start nobody has
+ * established counts as high.
+ *
+ * Seen on the 2026-12-26 beer simulation: sixteen a day from 7am, shaking on
+ * waking, and "Try a week of starting drinking beer later" was the page's main
+ * button before and after urgent care.
+ */
+export function experimentIsOpen(behaviors: LadderBehavior[]): boolean {
+  return behaviors.every((b) => !hasWithdrawalRisk([b]) || modalityOptions(b).some((o) => o.kind === "stop" && o.open));
+}
+
+/**
  * The experiment a baseline over `behaviors` offers, given the rungs its
  * earlier system experiments stood on (`ran`: started ones only).
  *
  * A step down needs one counted behavior with a usual day to step down from;
  * anything else (several behaviors, a timer, an occasional habit) keeps the
  * week without. A counted habit nothing is known about yet is offered less.
+ *
+ * Ask `experimentIsOpen` first: this names the smallest step, not whether one
+ * is safe to offer.
  */
 export function firstExperiment(behaviors: LadderBehavior[], ran: LadderRung[]): FirstExperiment {
   // Stopping is a destination for a withdrawal-risk behavior too, reached by
-  // a step down first (the caller's draft carries the caution).
+  // a step down first (the caller's draft carries the caution). From a high
+  // start, or one nobody has established, the steps are the whole way there.
   if (hasWithdrawalRisk(behaviors)) {
-    return ran.includes("later") || ran.includes("less") ? { kind: "without" } : { kind: "later" };
+    const canStop = behaviors.every((b) => modalityOptions(b).some((o) => o.kind === "stop" && o.open));
+    return canStop && (ran.includes("later") || ran.includes("less")) ? { kind: "without" } : { kind: "later" };
   }
   if (ran.includes("less")) return { kind: "without" };
   const [only] = behaviors;
