@@ -1,3 +1,4 @@
+import { userPlanSchema } from "./userPlan";
 import { voiceEngineOverridesSchema } from "./voiceEngine";
 import { z } from "zod";
 import { ringUnavailableReasonSchema } from "./ringWaitlist";
@@ -93,6 +94,10 @@ export const userDataSchema = z.object({
   // are never treated as dead signups.
   hasEverEngaged: z.boolean().optional(),
 
+  // They passed on keeping an eye on how they feel (the Journal's invitation
+  // to someone tracking no feelings). It isn't offered again.
+  feelingsInviteDismissedAt: timestampSchema.optional(),
+
   // Authentication
   recoveryKeyHash: z.string().optional(),
 
@@ -105,6 +110,10 @@ export const userDataSchema = z.object({
 
   defaultSessionMode: z.enum(["text", "voice"]).default("text"),
   llmProvider: z.enum(["openai", "anthropic"]).optional(),
+
+  // Subscription plan. Written by the server only (the rules refuse an owner's
+  // write) and read through effectivePlan, never directly.
+  plan: userPlanSchema.optional(),
 
   // The ring (see impulse-functions utils/ringOffer). Absent on members from
   // before it was required. `awaitingRing`: in their baseline until it pairs.

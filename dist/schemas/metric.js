@@ -425,6 +425,11 @@ exports.metricSchema = zod_1.z.object({
     /** Whether higher or lower values are desirable. Used to filter insights
      *  so we never present a harmful behavior as producing positive outcomes. */
     desiredDirection: zod_1.z.enum(["higher", "lower"]).optional(),
+    /**
+     * Whether today's Journal asks for a reading every few days. Absent means
+     * yes; only an explicit false (their "stop asking") turns it off.
+     */
+    journalCheckIn: zod_1.z.boolean().optional(),
     createdAt: timestampSchema_1.timestampSchema.optional(),
     updatedAt: timestampSchema_1.timestampSchema.optional(),
     /** Set when the user initiates deletion; the metric shows as "deleting" until removed */

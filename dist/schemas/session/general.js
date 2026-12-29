@@ -36,4 +36,20 @@ exports.generalSessionSchema = base_1.sessionBaseSchema.extend({
      * been a while (recapGap.ts in impulse-functions).
      */
     recapGap: recap_1.recapGapSchema.optional(),
+    /**
+     * Before the ring is paired, a day's recap also explores one prepared
+     * question from their queue. Read afterwards: answered here, or back in the
+     * queue (exploreQuestion sweep in impulse-functions).
+     */
+    exploreQuestion: zod_1.z
+        .object({
+        taskId: zod_1.z.string(),
+        questionId: zod_1.z.string(),
+        question: zod_1.z.string(),
+        metaInstructions: zod_1.z.string(),
+        behaviorId: zod_1.z.string(),
+        behaviorName: zod_1.z.string(),
+        answeredAt: timestampSchema_1.timestampSchema.optional(),
+    })
+        .optional(),
 });
