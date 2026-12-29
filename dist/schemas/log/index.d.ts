@@ -41,6 +41,7 @@ import { ImageLog } from "./imageLog";
 import { PhotoLog } from "./photoLog";
 import { MergeBehaviorsProposalLog } from "./mergeBehaviorsProposalLog";
 import { MaskBehaviorProposalLog } from "./maskBehaviorProposalLog";
+import { BehaviorLogProposalLog } from "./behaviorLogProposalLog";
 import { ShortcutSetupIntroLog } from "./shortcutSetupIntroLog";
 import { RingOfferLog } from "./ringOfferLog";
 import { ModalityChoiceLog } from "./modalityChoiceLog";
@@ -27431,12 +27432,15 @@ export declare const logSchemas: {
                 days: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     dateString: z.ZodString;
                     outcome: z.ZodEnum<["kept", "broken"]>;
+                    brokenItemIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
                 }, "strip", z.ZodTypeAny, {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }, {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }>, "many">>;
                 computedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
             }, "strip", z.ZodTypeAny, {
@@ -27458,6 +27462,7 @@ export declare const logSchemas: {
                 days?: {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }[] | undefined;
                 outcome?: {
                     metricId: string;
@@ -27487,6 +27492,7 @@ export declare const logSchemas: {
                 days?: {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }[] | undefined;
                 outcome?: {
                     metricId: string;
@@ -27530,6 +27536,7 @@ export declare const logSchemas: {
                 days?: {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }[] | undefined;
                 outcome?: {
                     metricId: string;
@@ -27570,6 +27577,7 @@ export declare const logSchemas: {
                 days?: {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }[] | undefined;
                 outcome?: {
                     metricId: string;
@@ -27620,6 +27628,7 @@ export declare const logSchemas: {
                 days?: {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }[] | undefined;
                 outcome?: {
                     metricId: string;
@@ -27675,6 +27684,7 @@ export declare const logSchemas: {
                 days?: {
                     dateString: string;
                     outcome: "kept" | "broken";
+                    brokenItemIds?: string[] | undefined;
                 }[] | undefined;
                 outcome?: {
                     metricId: string;
@@ -37127,6 +37137,93 @@ export declare const logSchemas: {
         impulseId?: string | undefined;
         respondingToLogId?: string | undefined;
     }>;
+    behavior_log_proposal: z.ZodObject<{
+        id: z.ZodOptional<z.ZodString>;
+        createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        updatedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        userId: z.ZodString;
+        timestamp: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+        dateString: z.ZodString;
+        sessionId: z.ZodString;
+        tacticId: z.ZodOptional<z.ZodString>;
+        behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        impulseId: z.ZodOptional<z.ZodString>;
+        respondingToLogId: z.ZodOptional<z.ZodString>;
+    } & {
+        type: z.ZodLiteral<"behavior_log_proposal">;
+        isDisplayable: z.ZodLiteral<true>;
+        data: z.ZodObject<{
+            behaviorId: z.ZodString;
+            behaviorName: z.ZodString;
+            value: z.ZodNumber;
+            unit: z.ZodOptional<z.ZodString>;
+            status: z.ZodOptional<z.ZodEnum<["logged", "dismissed"]>>;
+            behaviorLogId: z.ZodOptional<z.ZodString>;
+            respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+        }, "strip", z.ZodTypeAny, {
+            value: number;
+            behaviorId: string;
+            behaviorName: string;
+            status?: "logged" | "dismissed" | undefined;
+            unit?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            behaviorLogId?: string | undefined;
+        }, {
+            value: number;
+            behaviorId: string;
+            behaviorName: string;
+            status?: "logged" | "dismissed" | undefined;
+            unit?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            behaviorLogId?: string | undefined;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        createdAt: import("../../types").Timestamp;
+        updatedAt: import("../../types").Timestamp;
+        type: "behavior_log_proposal";
+        userId: string;
+        sessionId: string;
+        dateString: string;
+        timestamp: import("../../types").Timestamp;
+        isDisplayable: true;
+        data: {
+            value: number;
+            behaviorId: string;
+            behaviorName: string;
+            status?: "logged" | "dismissed" | undefined;
+            unit?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            behaviorLogId?: string | undefined;
+        };
+        id?: string | undefined;
+        behaviorIds?: string[] | undefined;
+        tacticId?: string | undefined;
+        impulseId?: string | undefined;
+        respondingToLogId?: string | undefined;
+    }, {
+        createdAt: import("../../types").Timestamp;
+        updatedAt: import("../../types").Timestamp;
+        type: "behavior_log_proposal";
+        userId: string;
+        sessionId: string;
+        dateString: string;
+        timestamp: import("../../types").Timestamp;
+        isDisplayable: true;
+        data: {
+            value: number;
+            behaviorId: string;
+            behaviorName: string;
+            status?: "logged" | "dismissed" | undefined;
+            unit?: string | undefined;
+            respondedAt?: import("../../types").Timestamp | undefined;
+            behaviorLogId?: string | undefined;
+        };
+        id?: string | undefined;
+        behaviorIds?: string[] | undefined;
+        tacticId?: string | undefined;
+        impulseId?: string | undefined;
+        respondingToLogId?: string | undefined;
+    }>;
     shortcut_setup_intro: z.ZodObject<{
         id: z.ZodOptional<z.ZodString>;
         createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
@@ -38409,7 +38506,7 @@ export declare const logSchemas: {
 };
 export declare const logTypes: string[];
 export type LogType = (typeof logTypes)[number];
-export type Log = TacticLog | TacticChoiceLog | BehaviorLog | BreathingLog | PlansLog | ToolCallLog | MessageLog | SummaryLog | CallLog | WidgetSetupLog | LinkLog | NotifySupportGroupLog | SharedMomentLog | VideoLog | SupportGroupDaySummaryLog | EnableNotificationsCtaLog | ResumeRecapRemindersCtaLog | HumanSupportEscalationLog | ProposedExperimentLog | ProposedStrategyModificationLog | ImpulseStartedLog | MetricLog | RecapTimePreferenceLog | DayTotalsPromptLog | StrategyCheckinLog | StrategyOfferLog | TrialVerdictLog | WeekOverviewLog | ProposedGoalChangeLog | StrategyProposalLog | ProposedChangeStageLog | TriggerSelectionLog | RequestPermissionsLog | TacticReviewLog | SetupModeChoiceLog | TagsUpdatedLog | CrisisResourceLog | RecoveryKeyLog | ImageLog | PhotoLog | MergeBehaviorsProposalLog | MaskBehaviorProposalLog | ShortcutSetupIntroLog | RingOfferLog | ModalityChoiceLog | RingAvailabilityLog | TacticSuggestionsLog | CoachBookingPromptLog | DebriefQuestionLog | PlanHistoryEntryLog | ClosingReflectionLog | ProtectNextWindowOutcomeLog | VoiceOfferLog | ScheduledCheckInLog;
+export type Log = TacticLog | TacticChoiceLog | BehaviorLog | BreathingLog | PlansLog | ToolCallLog | MessageLog | SummaryLog | CallLog | WidgetSetupLog | LinkLog | NotifySupportGroupLog | SharedMomentLog | VideoLog | SupportGroupDaySummaryLog | EnableNotificationsCtaLog | ResumeRecapRemindersCtaLog | HumanSupportEscalationLog | ProposedExperimentLog | ProposedStrategyModificationLog | ImpulseStartedLog | MetricLog | RecapTimePreferenceLog | DayTotalsPromptLog | StrategyCheckinLog | StrategyOfferLog | TrialVerdictLog | WeekOverviewLog | ProposedGoalChangeLog | StrategyProposalLog | ProposedChangeStageLog | TriggerSelectionLog | RequestPermissionsLog | TacticReviewLog | SetupModeChoiceLog | TagsUpdatedLog | CrisisResourceLog | RecoveryKeyLog | ImageLog | PhotoLog | MergeBehaviorsProposalLog | MaskBehaviorProposalLog | BehaviorLogProposalLog | ShortcutSetupIntroLog | RingOfferLog | ModalityChoiceLog | RingAvailabilityLog | TacticSuggestionsLog | CoachBookingPromptLog | DebriefQuestionLog | PlanHistoryEntryLog | ClosingReflectionLog | ProtectNextWindowOutcomeLog | VoiceOfferLog | ScheduledCheckInLog;
 export * from "./behaviorLog";
 export * from "./breathingLog";
 export * from "./callLog";
@@ -38453,6 +38550,7 @@ export * from "./imageLog";
 export * from "./photoLog";
 export * from "./mergeBehaviorsProposalLog";
 export * from "./maskBehaviorProposalLog";
+export * from "./behaviorLogProposalLog";
 export * from "./shortcutSetupIntroLog";
 export * from "./ringOfferLog";
 export * from "./modalityChoiceLog";
@@ -58616,12 +58714,15 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             days: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 dateString: z.ZodString;
                 outcome: z.ZodEnum<["kept", "broken"]>;
+                brokenItemIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
             }, "strip", z.ZodTypeAny, {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }, {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }>, "many">>;
             computedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
         }, "strip", z.ZodTypeAny, {
@@ -58643,6 +58744,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             days?: {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }[] | undefined;
             outcome?: {
                 metricId: string;
@@ -58672,6 +58774,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             days?: {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }[] | undefined;
             outcome?: {
                 metricId: string;
@@ -58715,6 +58818,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             days?: {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }[] | undefined;
             outcome?: {
                 metricId: string;
@@ -58755,6 +58859,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             days?: {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }[] | undefined;
             outcome?: {
                 metricId: string;
@@ -58805,6 +58910,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             days?: {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }[] | undefined;
             outcome?: {
                 metricId: string;
@@ -58860,6 +58966,7 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             days?: {
                 dateString: string;
                 outcome: "kept" | "broken";
+                brokenItemIds?: string[] | undefined;
             }[] | undefined;
             outcome?: {
                 metricId: string;
@@ -68248,6 +68355,92 @@ export declare const logSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     impulseId: z.ZodOptional<z.ZodString>;
     respondingToLogId: z.ZodOptional<z.ZodString>;
 } & {
+    type: z.ZodLiteral<"behavior_log_proposal">;
+    isDisplayable: z.ZodLiteral<true>;
+    data: z.ZodObject<{
+        behaviorId: z.ZodString;
+        behaviorName: z.ZodString;
+        value: z.ZodNumber;
+        unit: z.ZodOptional<z.ZodString>;
+        status: z.ZodOptional<z.ZodEnum<["logged", "dismissed"]>>;
+        behaviorLogId: z.ZodOptional<z.ZodString>;
+        respondedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    }, "strip", z.ZodTypeAny, {
+        value: number;
+        behaviorId: string;
+        behaviorName: string;
+        status?: "logged" | "dismissed" | undefined;
+        unit?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        behaviorLogId?: string | undefined;
+    }, {
+        value: number;
+        behaviorId: string;
+        behaviorName: string;
+        status?: "logged" | "dismissed" | undefined;
+        unit?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        behaviorLogId?: string | undefined;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    createdAt: import("../../types").Timestamp;
+    updatedAt: import("../../types").Timestamp;
+    type: "behavior_log_proposal";
+    userId: string;
+    sessionId: string;
+    dateString: string;
+    timestamp: import("../../types").Timestamp;
+    isDisplayable: true;
+    data: {
+        value: number;
+        behaviorId: string;
+        behaviorName: string;
+        status?: "logged" | "dismissed" | undefined;
+        unit?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        behaviorLogId?: string | undefined;
+    };
+    id?: string | undefined;
+    behaviorIds?: string[] | undefined;
+    tacticId?: string | undefined;
+    impulseId?: string | undefined;
+    respondingToLogId?: string | undefined;
+}, {
+    createdAt: import("../../types").Timestamp;
+    updatedAt: import("../../types").Timestamp;
+    type: "behavior_log_proposal";
+    userId: string;
+    sessionId: string;
+    dateString: string;
+    timestamp: import("../../types").Timestamp;
+    isDisplayable: true;
+    data: {
+        value: number;
+        behaviorId: string;
+        behaviorName: string;
+        status?: "logged" | "dismissed" | undefined;
+        unit?: string | undefined;
+        respondedAt?: import("../../types").Timestamp | undefined;
+        behaviorLogId?: string | undefined;
+    };
+    id?: string | undefined;
+    behaviorIds?: string[] | undefined;
+    tacticId?: string | undefined;
+    impulseId?: string | undefined;
+    respondingToLogId?: string | undefined;
+}>, z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    createdAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    updatedAt: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    userId: z.ZodString;
+    timestamp: z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>;
+    dateString: z.ZodString;
+    sessionId: z.ZodString;
+    tacticId: z.ZodOptional<z.ZodString>;
+    behaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    impulseId: z.ZodOptional<z.ZodString>;
+    respondingToLogId: z.ZodOptional<z.ZodString>;
+} & {
     type: z.ZodLiteral<"shortcut_setup_intro">;
     isDisplayable: z.ZodLiteral<true>;
     data: z.ZodObject<{
@@ -69578,6 +69771,7 @@ export declare const logIsImageLog: (value: Omit<Log, "id">) => value is ImageLo
 export declare const logIsPhotoLog: (value: Omit<Log, "id">) => value is PhotoLog;
 export declare const logIsMergeBehaviorsProposalLog: (value: Omit<Log, "id">) => value is MergeBehaviorsProposalLog;
 export declare const logIsMaskBehaviorProposalLog: (value: Omit<Log, "id">) => value is MaskBehaviorProposalLog;
+export declare const logIsBehaviorLogProposalLog: (value: Omit<Log, "id">) => value is BehaviorLogProposalLog;
 export declare const logIsShortcutSetupIntroLog: (value: Omit<Log, "id">) => value is ShortcutSetupIntroLog;
 export declare const logIsTacticSuggestionsLog: (value: Omit<Log, "id">) => value is TacticSuggestionsLog;
 export declare const logIsCoachBookingPromptLog: (value: Omit<Log, "id">) => value is CoachBookingPromptLog;

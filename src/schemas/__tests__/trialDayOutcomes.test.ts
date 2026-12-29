@@ -37,7 +37,22 @@ describe("trialDayOutcomes", () => {
       loggedBehaviorIds: { "2026-10-13": ["coffee"] },
       todayDateString: "2026-10-13",
     });
-    expect(broken?.[1]).toEqual({ dateString: "2026-10-13", outcome: "broken" });
+    expect(broken?.[1]).toEqual({ dateString: "2026-10-13", outcome: "broken", brokenItemIds: ["i1"] });
+  });
+
+  it("names the line that cost a broken day, and only that one", () => {
+    const two = [...coffee, { item: { id: "i2" }, binding: allDay(["videos"], { rule: "No videos after 10pm", context: "after 10pm" }) }];
+    const days = trialDayOutcomes({
+      trial,
+      boundaries: two,
+      days: [{ dateString: "2026-10-13", boundaries: { i1: "kept", i2: "broken" } }],
+      loggedBehaviorIds: {},
+      todayDateString: "2026-10-14",
+    });
+    expect(days).toEqual([
+      { dateString: "2026-10-12", outcome: "kept" },
+      { dateString: "2026-10-13", outcome: "broken", brokenItemIds: ["i2"] },
+    ]);
   });
 
   it("counts a recap answer of broken or partly, even with nothing logged", () => {
@@ -53,6 +68,59 @@ describe("trialDayOutcomes", () => {
       todayDateString: "2026-10-15",
     });
     expect(days?.map((d) => d.outcome)).toEqual(["broken", "broken", "kept"]);
+  });
+
+  it("counts today once the member rated every line Held in the recap", () => {
+    const rated = trialDayOutcomes({
+      trial,
+      boundaries: coffee,
+      days: [{ dateString: "2026-10-13", boundaries: { i1: "kept" } }],
+      loggedBehaviorIds: {},
+      todayDateString: "2026-10-13",
+    });
+    expect(rated).toEqual([
+      { dateString: "2026-10-12", outcome: "kept" },
+      { dateString: "2026-10-13", outcome: "kept" },
+    ]);
+    // An answer the app prefilled ("nothing logged yet") is not the member's.
+    const prefilled = trialDayOutcomes({
+      trial,
+      boundaries: coffee,
+      days: [{ dateString: "2026-10-13", boundaries: { i1: "kept" }, prefilled: ["i1"] }],
+      loggedBehaviorIds: {},
+      todayDateString: "2026-10-13",
+    });
+    expect(prefilled).toHaveLength(1);
+    // With two lines, one rated is not the day confirmed.
+    const two = [...coffee, { item: { id: "i2" }, binding: allDay(["sugar"]) }];
+    const half = trialDayOutcomes({
+      trial,
+      boundaries: two,
+      days: [{ dateString: "2026-10-13", boundaries: { i1: "kept" } }],
+      loggedBehaviorIds: {},
+      todayDateString: "2026-10-13",
+    });
+    expect(half).toHaveLength(1);
+  });
+
+  it("lets the member's own Held settle a line over a log, but not a prefilled one", () => {
+    const logged = { "2026-10-12": ["coffee"] };
+    const own = trialDayOutcomes({
+      trial,
+      boundaries: coffee,
+      days: [{ dateString: "2026-10-12", boundaries: { i1: "kept" } }],
+      loggedBehaviorIds: logged,
+      todayDateString: "2026-10-13",
+    });
+    expect(own?.[0].outcome).toBe("kept");
+    const filled = trialDayOutcomes({
+      trial,
+      boundaries: coffee,
+      days: [{ dateString: "2026-10-12", boundaries: { i1: "kept" }, prefilled: ["i1"] }],
+      loggedBehaviorIds: logged,
+      todayDateString: "2026-10-13",
+    });
+    expect(filled?.[0].outcome).toBe("broken");
   });
 
   it("ignores a log on a day the line doesn't apply, or for a line with a start or end", () => {
