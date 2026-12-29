@@ -30,6 +30,19 @@ const debriefQuestionObjectSchema = z.object({
    * value would break their Questions screen; an unknown field is dropped.
    */
   askWhen: z.enum(["aboveUsual"]).optional(),
+  /**
+   * Also ask it in the daily recap, near the end of the check-in, on a day no
+   * debrief already asked it (owner's decision, 2026-12-10). A field, not an
+   * askOn value, for the same reason as askWhen. Absent counts as true (see
+   * debriefQuestionAsksInRecap); only false leaves the recap out.
+   */
+  askInRecap: z.boolean().optional(),
+  /**
+   * false: never asked at a debrief, only in the recap ("In the daily recap"
+   * alone). Absent means asked at the debrief per askOn. askOn keeps at least
+   * one outcome even then, because installed apps require one.
+   */
+  askAtDebrief: z.boolean().optional(),
   createdAt: timestampSchema.optional(),
   updatedAt: timestampSchema.optional(),
 });
@@ -62,7 +75,8 @@ function liftLegacyDebriefQuestion(val: unknown): unknown {
  * Stored at `users/{userId}/debriefQuestions/{id}`. When the debrief resolves
  * for one of the associated behaviors, a deterministic `debrief_question`
  * session task is queued to ask it — but only when the resolved outcome is in
- * the question's `askOn` set. (In-the-moment questions are authored as
+ * the question's `askOn` set (and `askAtDebrief` is not false). With
+ * `askInRecap` it is also asked in the daily recap. (In-the-moment questions are authored as
  * question tactics in the plan, not here.)
  */
 export const debriefQuestionSchema = z.preprocess(
@@ -72,7 +86,28 @@ export const debriefQuestionSchema = z.preprocess(
 
 export type DebriefQuestion = z.infer<typeof debriefQuestionSchema>;
 
-/** Whether a question is asked after a log in the moment (not one pinned to a day worse than usual). */
-export function debriefQuestionAsksInTheMoment(q: Pick<DebriefQuestion, "askWhen">): boolean {
-  return q.askWhen !== "aboveUsual";
+/**
+ * Whether a question is asked after a log in the moment: not one pinned to a
+ * day worse than usual, and not one asked only in the daily recap.
+ */
+export function debriefQuestionAsksInTheMoment(
+  q: Pick<DebriefQuestion, "askWhen"> & { askAtDebrief?: boolean },
+): boolean {
+  return q.askWhen !== "aboveUsual" && q.askAtDebrief !== false;
+}
+
+/**
+ * Whether a question is asked in the daily recap (on a day no debrief asked it).
+ *
+ * Absent `askInRecap` means yes: a question saved before the recap choice
+ * existed was otherwise never asked to a member who logs without an urge
+ * debrief ("A custom check-in question is never asked", 2026-12-10). Only an
+ * explicit `false` (the member switched the recap off) leaves it out, and a
+ * worse-than-usual question keeps to its own pin on such days.
+ */
+export function debriefQuestionAsksInRecap(q: {
+  askInRecap?: boolean;
+  askWhen?: "aboveUsual";
+}): boolean {
+  return q.askInRecap !== false && q.askWhen !== "aboveUsual";
 }

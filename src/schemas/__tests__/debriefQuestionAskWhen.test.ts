@@ -1,4 +1,8 @@
-import { debriefQuestionSchema, debriefQuestionAsksInTheMoment } from "../debriefQuestion";
+import {
+  debriefQuestionSchema,
+  debriefQuestionAsksInRecap,
+  debriefQuestionAsksInTheMoment,
+} from "../debriefQuestion";
 
 const base = {
   question: "What led to it?",
@@ -24,5 +28,14 @@ describe("debriefQuestion askWhen", () => {
   it("asks in the moment only when not pinned to a worse-than-usual day", () => {
     expect(debriefQuestionAsksInTheMoment(debriefQuestionSchema.parse(base))).toBe(true);
     expect(debriefQuestionAsksInTheMoment(debriefQuestionSchema.parse({ ...base, askWhen: "aboveUsual" }))).toBe(false);
+  });
+
+  // A question saved before the recap choice existed has no askInRecap; it is
+  // asked in the recap too, unless switched off or pinned to a worse day.
+  it("asks in the recap unless switched off or pinned to a worse-than-usual day", () => {
+    expect(debriefQuestionAsksInRecap(debriefQuestionSchema.parse(base))).toBe(true);
+    expect(debriefQuestionAsksInRecap(debriefQuestionSchema.parse({ ...base, askInRecap: true }))).toBe(true);
+    expect(debriefQuestionAsksInRecap(debriefQuestionSchema.parse({ ...base, askInRecap: false }))).toBe(false);
+    expect(debriefQuestionAsksInRecap(debriefQuestionSchema.parse({ ...base, askWhen: "aboveUsual" }))).toBe(false);
   });
 });
