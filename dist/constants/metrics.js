@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.METRIC_REGISTRY_BY_ID = exports.METRIC_REGISTRY = void 0;
 exports.metricRegistryEntryFor = metricRegistryEntryFor;
+exports.knownDesiredDirection = knownDesiredDirection;
 exports.metricLevelLabelsFor = metricLevelLabelsFor;
 const metric_1 = require("../schemas/metric");
 exports.METRIC_REGISTRY = [
@@ -92,6 +93,21 @@ function metricRegistryEntryFor(metric) {
     if (!name)
         return undefined;
     return exports.METRIC_REGISTRY.find((m) => m.label.toLowerCase() === name);
+}
+/**
+ * Which way a metric is better, when that is actually known; undefined when it
+ * isn't. A metric someone named themselves was stored as "higher" whatever it
+ * was ("Stress", "Sadness"), so on its own that value says nothing. Ask this
+ * before telling anyone a feeling improved. (`resolveDesiredDirection` always
+ * answers, falling back to "higher".)
+ */
+function knownDesiredDirection(metric) {
+    const entry = metricRegistryEntryFor(metric);
+    if (entry)
+        return entry.desiredDirection;
+    if (metric.quadrant)
+        return metric.quadrant === "stressed" || metric.quadrant === "low" ? "lower" : "higher";
+    return metric.desiredDirection === "lower" ? "lower" : undefined;
 }
 /**
  * A metric's five level labels: its own `levels`, else its registry entry's,

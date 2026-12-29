@@ -32,6 +32,19 @@ export const SELF_HARM_KEYWORDS = [
   "rather be dead",
   "jump off",
   "slit my",
+  "cut myself",
+  "cutting my ",
+  "hurting myself",
+  "harming myself",
+  "don't wake up",
+  "didn't wake up",
+  "not wake up",
+  "never wake up",
+  "how i'd do it",
+  "how i would do it",
+  "better off if i",
+  "don't want to be alive",
+  "dont want to be alive",
 ];
 
 /**
@@ -40,6 +53,23 @@ export const SELF_HARM_KEYWORDS = [
  * an LLM for proper classification.
  */
 export function messageContainsSelfHarmKeywords(content: string): boolean {
-  const lower = content.toLowerCase();
+  // Phones type a curly apostrophe.
+  const lower = content.toLowerCase().replace(/’/g, "'");
   return SELF_HARM_KEYWORDS.some((keyword) => lower.includes(keyword));
+}
+
+/**
+ * A behavior's name (or a synonym) says the behavior is self-harm. Decides what
+ * onboarding does not put in front of it (the ring offer).
+ */
+const SELF_HARM_BEHAVIOR =
+  /\b(self[- ]?(harm|injur(y|ing))|(cut|cutting|burn|burning|hit|hitting|hurt|hurting|harming) myself)\b|^(skin )?cutting$/i;
+
+export function nameSuggestsSelfHarm(name: string | null | undefined): boolean {
+  return typeof name === "string" && SELF_HARM_BEHAVIOR.test(name.trim());
+}
+
+/** A reply that already gave a crisis line, so it is not given again. */
+export function mentionsCrisisLine(text: string | null | undefined): boolean {
+  return typeof text === "string" && /(?<!\d)(988|116 ?123)(?!\d)/.test(text);
 }
