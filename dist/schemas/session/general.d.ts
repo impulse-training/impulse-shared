@@ -5560,6 +5560,31 @@ export declare const generalSessionSchema: z.ZodObject<{
         }[];
         lastRecappedDate?: string | undefined;
     }>>;
+    exploreQuestion: z.ZodOptional<z.ZodObject<{
+        taskId: z.ZodString;
+        questionId: z.ZodString;
+        question: z.ZodString;
+        metaInstructions: z.ZodString;
+        behaviorId: z.ZodString;
+        behaviorName: z.ZodString;
+        answeredAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    }, "strip", z.ZodTypeAny, {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    }, {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     type: "general";
     date: import("../../types").Timestamp;
@@ -6307,6 +6332,15 @@ export declare const generalSessionSchema: z.ZodObject<{
     openRecapDateString?: string | undefined;
     recapRequestedDateString?: string | undefined;
     recapDateString?: string | undefined;
+    exploreQuestion?: {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    } | undefined;
 }, {
     type: "general";
     date: import("../../types").Timestamp;
@@ -6520,5 +6554,14 @@ export declare const generalSessionSchema: z.ZodObject<{
     openRecapDateString?: string | undefined;
     recapRequestedDateString?: string | undefined;
     recapDateString?: string | undefined;
+    exploreQuestion?: {
+        behaviorId: string;
+        behaviorName: string;
+        question: string;
+        taskId: string;
+        questionId: string;
+        metaInstructions: string;
+        answeredAt?: import("../../types").Timestamp | undefined;
+    } | undefined;
 }>;
 export type GeneralSession = z.infer<typeof generalSessionSchema>;

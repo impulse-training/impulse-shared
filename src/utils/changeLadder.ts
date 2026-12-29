@@ -68,12 +68,32 @@ export function usualPerDay(behavior: LadderBehavior): number | undefined {
 }
 
 /**
+ * Whether the app may offer an experiment over these behaviors at all.
+ *
+ * Every rung asks for less, and from a high start in something the body can
+ * depend on, less is what a doctor guides: a later first drink is hours of
+ * withdrawal for someone who shakes until they have it. So it is open only
+ * where stopping is (behaviorModality's low start). A start nobody has
+ * established counts as high.
+ *
+ * Seen on the 2026-12-26 beer simulation: sixteen a day from 7am, shaking on
+ * waking, and "Try a week of starting drinking beer later" was the page's main
+ * button before and after urgent care.
+ */
+export function experimentIsOpen(behaviors: LadderBehavior[]): boolean {
+  return behaviors.every((b) => !hasWithdrawalRisk([b]) || modalityOptions(b).some((o) => o.kind === "stop" && o.open));
+}
+
+/**
  * The experiment a baseline over `behaviors` offers, given the rungs its
  * earlier system experiments stood on (`ran`: started ones only).
  *
  * A step down needs one counted behavior with a usual day to step down from;
  * anything else (several behaviors, a timer, an occasional habit) keeps the
  * week without. A counted habit nothing is known about yet is offered less.
+ *
+ * Ask `experimentIsOpen` first: this names the smallest step, not whether one
+ * is safe to offer.
  */
 export function firstExperiment(behaviors: LadderBehavior[], ran: LadderRung[]): FirstExperiment {
   // Stopping is a destination for a withdrawal-risk behavior too, reached by

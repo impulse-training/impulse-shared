@@ -1,6 +1,7 @@
 import {
   GENERIC_METRIC_LEVEL_LABELS,
   metricLevelLabelsSchema,
+  type Metric,
   type MetricLevelLabels,
   type MetricScale,
 } from "../schemas/metric";
@@ -121,6 +122,22 @@ export function metricRegistryEntryFor(metric: {
   const name = metric.name?.trim().toLowerCase();
   if (!name) return undefined;
   return METRIC_REGISTRY.find((m) => m.label.toLowerCase() === name);
+}
+
+/**
+ * Which way a metric is better, when that is actually known; undefined when it
+ * isn't. A metric someone named themselves was stored as "higher" whatever it
+ * was ("Stress", "Sadness"), so on its own that value says nothing. Ask this
+ * before telling anyone a feeling improved. (`resolveDesiredDirection` always
+ * answers, falling back to "higher".)
+ */
+export function knownDesiredDirection(
+  metric: Pick<Metric, "desiredDirection" | "quadrant" | "metricRegistryId" | "name">,
+): "higher" | "lower" | undefined {
+  const entry = metricRegistryEntryFor(metric);
+  if (entry) return entry.desiredDirection;
+  if (metric.quadrant) return metric.quadrant === "stressed" || metric.quadrant === "low" ? "lower" : "higher";
+  return metric.desiredDirection === "lower" ? "lower" : undefined;
 }
 
 /**

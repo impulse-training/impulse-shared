@@ -59,6 +59,7 @@ export * from "./utils/trialMootTasks";
 export * from "./utils/selfHarmKeywords";
 export * from "./utils/milestoneLadder";
 export * from "./utils/engagement";
+export * from "./utils/effectivePlan";
 export * from "./utils/nextWindowVariant";
 export * from "./utils/winRate";
 export * from "./utils/normalizeDashes";

@@ -1,4 +1,27 @@
 import { z } from "zod";
+/**
+ * What a "finding" insight is about, for a reader that renders or acts on it
+ * by kind. `text` and `evidence` carry the words.
+ *
+ *   streak    a day without the behavior makes the next one likelier
+ *   weekend   the behavior gathers at weekends
+ *   progress  how far they have come since cutting back, with the feelings
+ *             that moved the way they would want
+ */
+export declare const insightFindingSchema: z.ZodObject<{
+    kind: z.ZodEnum<["streak", "weekend", "progress"]>;
+    behaviorId: z.ZodString;
+    metricIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    behaviorId: string;
+    kind: "streak" | "weekend" | "progress";
+    metricIds?: string[] | undefined;
+}, {
+    behaviorId: string;
+    kind: "streak" | "weekend" | "progress";
+    metricIds?: string[] | undefined;
+}>;
+export type InsightFinding = z.infer<typeof insightFindingSchema>;
 export declare const insightSchema: z.ZodObject<{
     id: z.ZodOptional<z.ZodString>;
     userId: z.ZodOptional<z.ZodString>;
@@ -15,7 +38,20 @@ export declare const insightSchema: z.ZodObject<{
     userReview: z.ZodOptional<z.ZodEnum<["proposed", "accepted", "declined"]>>;
     userReviewedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     evidence: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
-    source: z.ZodOptional<z.ZodEnum<["experiment", "brain", "coach", "user"]>>;
+    source: z.ZodOptional<z.ZodEnum<["experiment", "brain", "coach", "user", "finding"]>>;
+    finding: z.ZodOptional<z.ZodObject<{
+        kind: z.ZodEnum<["streak", "weekend", "progress"]>;
+        behaviorId: z.ZodString;
+        metricIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        behaviorId: string;
+        kind: "streak" | "weekend" | "progress";
+        metricIds?: string[] | undefined;
+    }, {
+        behaviorId: string;
+        kind: "streak" | "weekend" | "progress";
+        metricIds?: string[] | undefined;
+    }>>;
     category: z.ZodOptional<z.ZodString>;
     confidence: z.ZodOptional<z.ZodNumber>;
     behavior: z.ZodOptional<z.ZodString>;
@@ -40,7 +76,7 @@ export declare const insightSchema: z.ZodObject<{
     createdAt?: import("../types").Timestamp | undefined;
     updatedAt?: import("../types").Timestamp | undefined;
     status?: "pending" | "posted" | "dismissed" | undefined;
-    source?: "user" | "coach" | "experiment" | "brain" | undefined;
+    source?: "user" | "coach" | "experiment" | "brain" | "finding" | undefined;
     userId?: string | undefined;
     confidence?: number | undefined;
     behavior?: string | undefined;
@@ -55,6 +91,11 @@ export declare const insightSchema: z.ZodObject<{
     coachId?: string | null | undefined;
     postedAt?: import("../types").Timestamp | undefined;
     postedBy?: string | undefined;
+    finding?: {
+        behaviorId: string;
+        kind: "streak" | "weekend" | "progress";
+        metricIds?: string[] | undefined;
+    } | undefined;
     category?: string | undefined;
     brainThoughtId?: string | undefined;
     contentEligibilityStatus?: "eligible" | "ineligible" | null | undefined;
@@ -67,7 +108,7 @@ export declare const insightSchema: z.ZodObject<{
     createdAt?: import("../types").Timestamp | undefined;
     updatedAt?: import("../types").Timestamp | undefined;
     status?: "pending" | "posted" | "dismissed" | undefined;
-    source?: "user" | "coach" | "experiment" | "brain" | undefined;
+    source?: "user" | "coach" | "experiment" | "brain" | "finding" | undefined;
     userId?: string | undefined;
     confidence?: number | undefined;
     behavior?: string | undefined;
@@ -82,6 +123,11 @@ export declare const insightSchema: z.ZodObject<{
     coachId?: string | null | undefined;
     postedAt?: import("../types").Timestamp | undefined;
     postedBy?: string | undefined;
+    finding?: {
+        behaviorId: string;
+        kind: "streak" | "weekend" | "progress";
+        metricIds?: string[] | undefined;
+    } | undefined;
     category?: string | undefined;
     brainThoughtId?: string | undefined;
     contentEligibilityStatus?: "eligible" | "ineligible" | null | undefined;
