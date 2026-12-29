@@ -1986,6 +1986,10 @@ export declare const proposeChangeStageTaskSchema: z.ZodObject<{
     completedAt?: import("../types").Timestamp | undefined;
     context?: string | undefined;
     fromStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;
+    said?: {
+        sessionId: string;
+        quote: string;
+    } | undefined;
     minAppVersion?: string | undefined;
     requiredTools?: string[] | undefined;
     optionalTools?: string[] | undefined;
@@ -2002,10 +2006,6 @@ export declare const proposeChangeStageTaskSchema: z.ZodObject<{
     showOnHome?: boolean | undefined;
     homeSubtitle?: string | undefined;
     claimedBySessionId?: string | undefined;
-    said?: {
-        sessionId: string;
-        quote: string;
-    } | undefined;
 }, {
     createdAt: import("../types").Timestamp;
     updatedAt: import("../types").Timestamp;
@@ -2026,6 +2026,10 @@ export declare const proposeChangeStageTaskSchema: z.ZodObject<{
     context?: string | undefined;
     fromStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;
     category?: "zara" | "deterministic" | undefined;
+    said?: {
+        sessionId: string;
+        quote: string;
+    } | undefined;
     minAppVersion?: string | undefined;
     requiredTools?: string[] | undefined;
     optionalTools?: string[] | undefined;
@@ -2042,10 +2046,6 @@ export declare const proposeChangeStageTaskSchema: z.ZodObject<{
     showOnHome?: boolean | undefined;
     homeSubtitle?: string | undefined;
     claimedBySessionId?: string | undefined;
-    said?: {
-        sessionId: string;
-        quote: string;
-    } | undefined;
 }>;
 export declare const proposeMaskBehaviorTaskSchema: z.ZodObject<{
     id: z.ZodOptional<z.ZodString>;
@@ -7600,6 +7600,10 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     completedAt?: import("../types").Timestamp | undefined;
     context?: string | undefined;
     fromStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;
+    said?: {
+        sessionId: string;
+        quote: string;
+    } | undefined;
     minAppVersion?: string | undefined;
     requiredTools?: string[] | undefined;
     optionalTools?: string[] | undefined;
@@ -7616,10 +7620,6 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     showOnHome?: boolean | undefined;
     homeSubtitle?: string | undefined;
     claimedBySessionId?: string | undefined;
-    said?: {
-        sessionId: string;
-        quote: string;
-    } | undefined;
 }, {
     createdAt: import("../types").Timestamp;
     updatedAt: import("../types").Timestamp;
@@ -7640,6 +7640,10 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     context?: string | undefined;
     fromStage?: "precontemplation" | "contemplation" | "preparation" | "action" | "maintenance" | "relapse" | undefined;
     category?: "zara" | "deterministic" | undefined;
+    said?: {
+        sessionId: string;
+        quote: string;
+    } | undefined;
     minAppVersion?: string | undefined;
     requiredTools?: string[] | undefined;
     optionalTools?: string[] | undefined;
@@ -7656,10 +7660,6 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     showOnHome?: boolean | undefined;
     homeSubtitle?: string | undefined;
     claimedBySessionId?: string | undefined;
-    said?: {
-        sessionId: string;
-        quote: string;
-    } | undefined;
 }>, z.ZodObject<{
     id: z.ZodOptional<z.ZodString>;
     userId: z.ZodString;

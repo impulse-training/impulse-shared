@@ -101,6 +101,7 @@ __exportStar(require("./utils/effectivePlan"), exports);
 __exportStar(require("./utils/nextWindowVariant"), exports);
 __exportStar(require("./utils/winRate"), exports);
 __exportStar(require("./utils/normalizeDashes"), exports);
+__exportStar(require("./utils/earlyDrift"), exports);
 __exportStar(require("./utils/maskedTerms"), exports);
 __exportStar(require("./utils/formatBrainMemory"), exports);
 __exportStar(require("./utils/formatRecentBehaviorTracking"), exports);
