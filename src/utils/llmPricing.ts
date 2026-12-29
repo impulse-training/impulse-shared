@@ -17,6 +17,7 @@
  */
 
 const PRICING_PAGE = "developers.openai.com/api/docs/pricing, checked 2026-09-12";
+const CLAUDE_PRICING_PAGE = "platform.claude.com/docs/en/about-claude/pricing, checked 2026-12-17";
 
 export interface ModelPrice {
   input: number;
@@ -50,6 +51,13 @@ export const MODEL_PRICES: Record<string, ModelPrice> = {
   "gpt-5.4-mini": { input: 0.75, cachedInput: 0.075, output: 4.5, source: PRICING_PAGE },
   "gpt-4.1-mini": { input: 0.4, cachedInput: 0.1, output: 1.6, source: PRICING_PAGE },
   "gpt-4o-mini": { input: 0.15, cachedInput: 0.075, output: 0.6, source: PRICING_PAGE },
+  // Claude. `cachedInput` is the cache-READ rate. A cache write bills 1.25x the
+  // input rate and is priced here at 1x, so a turn that writes a large prefix
+  // reads slightly low. Haiku 5.5 doubles past 100K input tokens; nothing here
+  // sends that much.
+  "claude-sonnet-5-5": { input: 2, cachedInput: 0.1, output: 10, source: CLAUDE_PRICING_PAGE },
+  "claude-sonnet-5": { input: 2, cachedInput: 0.2, output: 10, source: CLAUDE_PRICING_PAGE },
+  "claude-haiku-5-5": { input: 0.1, cachedInput: 0.01, output: 0.5, source: CLAUDE_PRICING_PAGE },
 };
 
 export const REALTIME_MODEL_PRICES: Record<string, RealtimeModelPrice> = {

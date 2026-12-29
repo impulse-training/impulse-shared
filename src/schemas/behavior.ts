@@ -6,6 +6,7 @@ import { goalSchema } from "./goal";
 import { behaviorTrackingDataSchema } from "./behaviorTrackingData";
 import { behaviorTemplateBase } from "./behaviorTemplate";
 import { behaviorTopicIdSchema } from "./behaviorTopic";
+import { behaviorModalitySchema, withdrawalCheckSchema } from "./behaviorModality";
 import {
   milestoneProgressSchema,
   milestoneRungSchema,
@@ -449,6 +450,10 @@ export const behaviorSchema = behaviorTemplateBase
     benefits: z.array(behaviorBenefitElementSchema).default([]),
     drawbacks: z.array(z.string()).default([]),
     goal: goalSchema.optional(),
+    /** How they chose to manage it; `goal` is what today asks. See behaviorModality. */
+    modality: behaviorModalitySchema.optional(),
+    /** Their answers before a first cut, for a withdrawal-risk behavior. */
+    withdrawalCheck: withdrawalCheckSchema.optional(),
     lastTrackedAt: timestampSchema.optional(),
     /**
      * "Next up" for this behavior: the ONE tactic the user agreed to try the
@@ -492,6 +497,22 @@ export const behaviorSchema = behaviorTemplateBase
     // behavior with an eliminate goal. Absent means ask; only an explicit
     // false turns it off (the server then counts the day from midnight).
     askRecapFirstLast: z.boolean().optional(),
+    // Opt-in "time each one" tracking for a counter or occurrence behavior
+    // (drinks, say): Progress offers a one-tap log that records one at the
+    // moment it happens, and shows the time of the day's first one. Absent
+    // means off; logging is otherwise unchanged.
+    timeEachLog: z.boolean().optional(),
+    // Monitor only: something they are wary of and want the coach to know
+    // about, without a target. Monitor, reduce and eliminate are the three
+    // stances; a behavior is never something to build. A monitored behavior
+    // has no goal, so no streak and no clean-day framing ("28 days free" is
+    // wrong for an occasional drink with friends). The daily recap leaves it
+    // out unless it was logged; a day without a log is no data, not a clean
+    // day. Read through `behaviorIsMonitorOnly`.
+    monitorOnly: z.boolean().optional(),
+    // For a monitored behavior: ask about it once a week, in the weekly
+    // review, instead of never. Ignored unless monitorOnly.
+    weeklyCheckIn: z.boolean().optional(),
     // Stage of Change for this behavior (Transtheoretical Model). Gates which
     // reflective recap questions are surfaced. Absent = unknown → no stage
     // gating applied. Seeded by onboarding, editable by the user, and kept

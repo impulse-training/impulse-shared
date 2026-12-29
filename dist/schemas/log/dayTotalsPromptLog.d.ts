@@ -54,6 +54,11 @@ export declare const dayTotalsPromptLogSchema: z.ZodObject<{
          * it, the day is confirmed (confirmedAt) without a separate read-back.
          */
         confirmedBehaviorIds: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        /**
+         * The conversation the day was confirmed in, when it was not this one: the
+         * day's recap session is settled to match, and has nothing to say about it.
+         */
+        confirmedInSessionId: z.ZodOptional<z.ZodString>;
         /** Set when the user requests a late-recap discussion with the AI */
         discussRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     }, "strip", z.ZodTypeAny, {
@@ -66,6 +71,7 @@ export declare const dayTotalsPromptLogSchema: z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     }, {
         targetDateString: string;
@@ -77,6 +83,7 @@ export declare const dayTotalsPromptLogSchema: z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
@@ -98,6 +105,7 @@ export declare const dayTotalsPromptLogSchema: z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     };
     id?: string | undefined;
@@ -124,6 +132,7 @@ export declare const dayTotalsPromptLogSchema: z.ZodObject<{
             formattedValue?: string | undefined;
         }[] | undefined;
         confirmedBehaviorIds?: string[] | undefined;
+        confirmedInSessionId?: string | undefined;
         discussRequestedAt?: import("../../types").Timestamp | undefined;
     };
     id?: string | undefined;

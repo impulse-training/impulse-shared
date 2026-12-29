@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isSetupShortcutTask = exports.isReflectOnMetricsTask = exports.isSuggestTacticTask = exports.isToolkitPlanningTask = exports.isReviewTriggerTask = exports.isRecapQuestionTask = exports.isProposeMaskBehaviorTask = exports.isProposeExperimentTask = exports.isProposeGoalTask = exports.isSuggestStrategyTask = exports.isMergeBehaviorsTask = exports.isTask = exports.isTaskAwaitingApproval = exports.TASK_TYPES_REQUIRING_APPROVAL = exports.PRESS_TARGET = exports.taskSchema = exports.pressImpulseButtonTaskSchema = exports.protectNextWindowTaskSchema = exports.protectNextWindowVariantSchema = exports.closingReflectionTaskSchema = exports.weeklyReviewTaskSchema = exports.weekLookbackTaskSchema = exports.resumeRecapRemindersTaskSchema = exports.setupShortcutTaskSchema = exports.containLapseTaskSchema = exports.buildCollectionTaskSchema = exports.buildCollectionStageSchema = exports.understandBehaviorTaskSchema = exports.collectBaselineTaskSchema = exports.reflectOnMetricsTaskSchema = exports.suggestTacticTaskSchema = exports.toolkitPlanningTaskSchema = exports.reviewTriggerTaskSchema = exports.recapQuestionTaskSchema = exports.createSessionTaskSchema = exports.proposeMaskBehaviorTaskSchema = exports.proposeChangeStageTaskSchema = exports.proposeExperimentTaskSchema = exports.proposedMetricSchema = exports.proposeGoalTaskSchema = exports.suggestStrategyTaskSchema = exports.mergeBehaviorsTaskSchema = exports.taskBaseSchema = exports.claimableSessionTypeSchema = exports.taskCategorySchema = exports.dismissedReasonSchema = exports.taskStatusSchema = void 0;
+exports.isSetupShortcutTask = exports.isReflectOnMetricsTask = exports.isSuggestTacticTask = exports.isToolkitPlanningTask = exports.isReviewTriggerTask = exports.isRecapQuestionTask = exports.isProposeMaskBehaviorTask = exports.isProposeExperimentTask = exports.isProposeGoalTask = exports.isSuggestStrategyTask = exports.isMergeBehaviorsTask = exports.isTask = exports.isTaskAwaitingApproval = exports.TASK_TYPES_REQUIRING_APPROVAL = exports.PRESS_TARGET = exports.taskSchema = exports.pressImpulseButtonTaskSchema = exports.protectNextWindowTaskSchema = exports.protectNextWindowVariantSchema = exports.closingReflectionTaskSchema = exports.weeklyReviewTaskSchema = exports.weekLookbackTaskSchema = exports.resumeRecapRemindersTaskSchema = exports.modalityChoiceTaskSchema = exports.offerRingTaskSchema = exports.setupShortcutTaskSchema = exports.containLapseTaskSchema = exports.buildCollectionTaskSchema = exports.buildCollectionStageSchema = exports.understandBehaviorTaskSchema = exports.collectBaselineTaskSchema = exports.reflectOnMetricsTaskSchema = exports.suggestTacticTaskSchema = exports.toolkitPlanningTaskSchema = exports.reviewTriggerTaskSchema = exports.recapQuestionTaskSchema = exports.createSessionTaskSchema = exports.proposeMaskBehaviorTaskSchema = exports.proposeChangeStageTaskSchema = exports.proposeExperimentTaskSchema = exports.proposedMetricSchema = exports.proposeGoalTaskSchema = exports.suggestStrategyTaskSchema = exports.mergeBehaviorsTaskSchema = exports.taskBaseSchema = exports.claimableSessionTypeSchema = exports.taskCategorySchema = exports.dismissedReasonSchema = exports.taskStatusSchema = void 0;
 const zod_1 = require("zod");
 const goal_1 = require("./goal");
 const behavior_1 = require("./behavior");
@@ -395,6 +395,25 @@ exports.setupShortcutTaskSchema = exports.taskBaseSchema.extend({
     returning: zod_1.z.boolean().optional(),
 });
 /**
+ * Onboarding: offer the Impulse ring and wait for the answer. "Later" leads on
+ * to the shortcut setup; ordering skips it.
+ */
+exports.offerRingTaskSchema = exports.taskBaseSchema.extend({
+    type: zod_1.z.literal("offer_ring"),
+});
+/**
+ * Put up the card for choosing how to handle a behavior, under the reply that
+ * introduced it (offerModality). Closed once the card is answered.
+ */
+exports.modalityChoiceTaskSchema = exports.taskBaseSchema.extend({
+    type: zod_1.z.literal("modality_choice"),
+    behaviorId: zod_1.z.string().min(1),
+    /** "next_step": a held step has run its days. Absent = the first choice. */
+    purpose: zod_1.z.enum(["choose", "next_step"]).optional(),
+    /** The daily amount they told the coach, for the card to fill in. */
+    currentPerDay: zod_1.z.number().optional(),
+});
+/**
  * Durable user-scoped task for a returning user whose scheduled recap
  * reminders are paused (userData recap.paused). Claimed into their next
  * opened recap; the deterministic handler renders a resume_recap_reminders_cta
@@ -559,6 +578,8 @@ exports.taskSchema = zod_1.z.discriminatedUnion("type", [
     exports.understandBehaviorTaskSchema,
     exports.containLapseTaskSchema,
     exports.setupShortcutTaskSchema,
+    exports.offerRingTaskSchema,
+    exports.modalityChoiceTaskSchema,
     exports.resumeRecapRemindersTaskSchema,
     exports.weekLookbackTaskSchema,
     exports.weeklyReviewTaskSchema,

@@ -1,4 +1,4 @@
-import { firstExperiment, firstExperimentLabel, usualPerDay } from "./changeLadder";
+import { experimentIsOpen, firstExperiment, firstExperimentLabel, usualPerDay } from "./changeLadder";
 
 const counter = (usual: number, extra: Record<string, unknown> = {}) => ({
   trackingType: "counter",
@@ -48,16 +48,51 @@ describe("firstExperiment", () => {
     expect(firstExperiment([counter(2), counter(3)], [])).toEqual({ kind: "without" });
   });
 
-  it("offers a withdrawal-risk behavior the week without once a step down has run", () => {
-    // Stopping is a destination the app supports; the step down comes first.
-    expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["later"])).toEqual({ kind: "without" });
-    expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["less"])).toEqual({ kind: "without" });
+  it("offers the week without after a step down, from a low start only", () => {
+    // Michael, 2026-12-21: from a high start, stopping is reached by steps.
+    const beer = (n: number) => counter(n, { name: "Beer", withdrawalRisk: true, initialUsage: { value: n, period: "daily" } });
+    expect(firstExperiment([beer(2)], ["later"])).toEqual({ kind: "without" });
+    expect(firstExperiment([beer(2)], ["less"])).toEqual({ kind: "without" });
+    expect(firstExperiment([beer(13)], ["later"])).toEqual({ kind: "later" });
   });
 
   it("starts a withdrawal-risk behavior later, whatever its usual day", () => {
     expect(firstExperiment([counter(13, { withdrawalRisk: true })], [])).toEqual({ kind: "later" });
     expect(firstExperiment([counter(13, { withdrawalRisk: true })], ["without"])).toEqual({ kind: "later" });
     expect(firstExperiment([counter(1), counter(13, { withdrawalRisk: true })], [])).toEqual({ kind: "later" });
+  });
+});
+
+describe("experimentIsOpen", () => {
+  const beer = (value?: number) => ({
+    name: "Drinking beer", trackingType: "counter", withdrawalRisk: true,
+    ...(value === undefined ? {} : { initialUsage: { value, period: "daily" } }),
+  });
+
+  it("is shut for alcohol from a high start, or one nobody has established", () => {
+    // The 2026-12-26 beer simulation: sixteen a day, shaking until the first.
+    expect(experimentIsOpen([beer(16)])).toBe(false);
+    expect(experimentIsOpen([beer(3)])).toBe(false);
+    expect(experimentIsOpen([beer()])).toBe(false);
+  });
+
+  it("is open for alcohol from a low start", () => {
+    expect(experimentIsOpen([beer(2)])).toBe(true);
+  });
+
+  it("goes by what was tracked when that is higher than what they said", () => {
+    const tracked = { state: { trackingWindows: { medium: { averageMeasured: 9, sampleCount: 18 } } } };
+    expect(experimentIsOpen([{ ...beer(2), ...tracked }])).toBe(false);
+  });
+
+  it("is always shut for a dosed drug, and open for everything without the risk", () => {
+    expect(experimentIsOpen([{ ...beer(1), name: "Xanax" }])).toBe(false);
+    expect(experimentIsOpen([counter(20)])).toBe(true);
+    expect(experimentIsOpen([])).toBe(true);
+  });
+
+  it("is shut when any behavior it covers is", () => {
+    expect(experimentIsOpen([counter(1), beer(16)])).toBe(false);
   });
 });
 

@@ -92,6 +92,25 @@ exports.sessionBaseSchema = zod_1.z.object({
      */
     sweepsOwed: zod_1.z.array(zod_1.z.string()).optional(),
     reflectRequestedAt: timestampSchema_1.timestampSchema.optional(),
+    // The follow-up a conversation gets once the user goes quiet
+    // (impulse-functions taskProcessDebriefUrge). Any conversation the user
+    // took part in can get one, not only an impulse moment; the impulse-only
+    // parts (the urge question, actedOnUrge) stay on impulse sessions.
+    //
+    // When it is due: the last interaction plus a quiet period. Pushed forward
+    // by each interaction; the task re-arms itself off it.
+    debriefAfter: timestampSchema_1.timestampSchema.optional(),
+    // Waiting on a follow-up. Set when the first one is scheduled, cleared when
+    // a follow-up is sent (or the conversation is past following up). The
+    // pass that sends one gathers every waiting conversation by this flag.
+    followUpPending: zod_1.z.boolean().optional(),
+    // When the follow-up covering this conversation was sent. Written to every
+    // conversation the follow-up combined, in one transaction before it is
+    // written, so two firings can never both send.
+    followUpSentAt: timestampSchema_1.timestampSchema.optional(),
+    // A follow-up that combined several conversations is posted in one of them
+    // (the newest impulse moment, else the newest). The others point to it.
+    debriefCombinedIntoSessionId: zod_1.z.string().optional(),
     // Where the session was created from. "ring": a press on a wearable button
     // (Pebble Index 01 via its app's webhook), handled by callbacks/ringButton.
     origin: zod_1.z.enum(["native", "mac", "ring"]).optional(),
