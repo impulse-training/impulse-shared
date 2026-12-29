@@ -34,5 +34,21 @@ export const generalSessionSchema = sessionBaseSchema.extend({
    * been a while (recapGap.ts in impulse-functions).
    */
   recapGap: recapGapSchema.optional(),
+  /**
+   * Before the ring is paired, a day's recap also explores one prepared
+   * question from their queue. Read afterwards: answered here, or back in the
+   * queue (exploreQuestion sweep in impulse-functions).
+   */
+  exploreQuestion: z
+    .object({
+      taskId: z.string(),
+      questionId: z.string(),
+      question: z.string(),
+      metaInstructions: z.string(),
+      behaviorId: z.string(),
+      behaviorName: z.string(),
+      answeredAt: timestampSchema.optional(),
+    })
+    .optional(),
 });
 export type GeneralSession = z.infer<typeof generalSessionSchema>;

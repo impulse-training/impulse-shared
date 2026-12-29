@@ -1,4 +1,4 @@
-import { type MetricLevelLabels, type MetricScale } from "../schemas/metric";
+import { type Metric, type MetricLevelLabels, type MetricScale } from "../schemas/metric";
 export type MetricDefinition = {
     id: string;
     label: string;
@@ -32,6 +32,14 @@ export declare function metricRegistryEntryFor(metric: {
     metricRegistryId?: string;
     name?: string;
 }): MetricDefinition | undefined;
+/**
+ * Which way a metric is better, when that is actually known; undefined when it
+ * isn't. A metric someone named themselves was stored as "higher" whatever it
+ * was ("Stress", "Sadness"), so on its own that value says nothing. Ask this
+ * before telling anyone a feeling improved. (`resolveDesiredDirection` always
+ * answers, falling back to "higher".)
+ */
+export declare function knownDesiredDirection(metric: Pick<Metric, "desiredDirection" | "quadrant" | "metricRegistryId" | "name">): "higher" | "lower" | undefined;
 /**
  * A metric's five level labels: its own `levels`, else its registry entry's,
  * else generic ones (very low / low / normal / high / very high). The last two
