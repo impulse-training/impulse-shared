@@ -5432,6 +5432,7 @@ export declare const recapSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -5453,7 +5454,6 @@ export declare const recapSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -5515,6 +5515,7 @@ export declare const recapSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -5536,7 +5537,6 @@ export declare const recapSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -5661,6 +5661,10 @@ export declare const recapSessionSchema: z.ZodObject<{
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     sweepsOwed: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    debriefAfter: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    followUpPending: z.ZodOptional<z.ZodBoolean>;
+    followUpSentAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    debriefCombinedIntoSessionId: z.ZodOptional<z.ZodString>;
     origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
     morningCheckIn: z.ZodOptional<z.ZodObject<{
@@ -6541,6 +6545,7 @@ export declare const recapSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6562,7 +6567,6 @@ export declare const recapSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6647,6 +6651,10 @@ export declare const recapSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -6785,6 +6793,7 @@ export declare const recapSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6806,7 +6815,6 @@ export declare const recapSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6892,6 +6900,10 @@ export declare const recapSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;

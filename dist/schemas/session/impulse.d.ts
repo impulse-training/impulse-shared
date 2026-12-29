@@ -18,8 +18,8 @@ export declare const recommendedTacticSchema: z.ZodObject<{
     tacticId: string;
     tacticRefPath?: string | undefined;
     description?: string | undefined;
-    phase?: "shift" | "regulate" | "reengage" | undefined;
     modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+    phase?: "shift" | "regulate" | "reengage" | undefined;
     completionTrigger?: "device-restart" | undefined;
     effort?: "medium" | "low" | "high" | undefined;
     worksAnywhere?: boolean | undefined;
@@ -30,8 +30,8 @@ export declare const recommendedTacticSchema: z.ZodObject<{
     tacticId: string;
     tacticRefPath?: string | undefined;
     description?: string | undefined;
-    phase?: unknown;
     modality?: unknown;
+    phase?: unknown;
     completionTrigger?: unknown;
     effort?: unknown;
     worksAnywhere?: boolean | undefined;
@@ -70,8 +70,8 @@ export declare const preparedNextSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: "shift" | "regulate" | "reengage" | undefined;
         modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+        phase?: "shift" | "regulate" | "reengage" | undefined;
         completionTrigger?: "device-restart" | undefined;
         effort?: "medium" | "low" | "high" | undefined;
         worksAnywhere?: boolean | undefined;
@@ -82,8 +82,8 @@ export declare const preparedNextSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: unknown;
         modality?: unknown;
+        phase?: unknown;
         completionTrigger?: unknown;
         effort?: unknown;
         worksAnywhere?: boolean | undefined;
@@ -108,8 +108,8 @@ export declare const preparedNextSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: "shift" | "regulate" | "reengage" | undefined;
         modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+        phase?: "shift" | "regulate" | "reengage" | undefined;
         completionTrigger?: "device-restart" | undefined;
         effort?: "medium" | "low" | "high" | undefined;
         worksAnywhere?: boolean | undefined;
@@ -120,7 +120,7 @@ export declare const preparedNextSchema: z.ZodObject<{
     spentTacticIds: string[];
     preparedAt: import("../../types").Timestamp;
     planId?: string | undefined;
-    contrastAxis?: "phase" | "modality" | "effort" | "ranking" | undefined;
+    contrastAxis?: "modality" | "phase" | "effort" | "ranking" | undefined;
     agreementSituation?: string | undefined;
     agreementSource?: "behavior" | "trigger" | undefined;
     agreementSourceId?: string | undefined;
@@ -130,8 +130,8 @@ export declare const preparedNextSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: unknown;
         modality?: unknown;
+        phase?: unknown;
         completionTrigger?: unknown;
         effort?: unknown;
         worksAnywhere?: boolean | undefined;
@@ -6444,6 +6444,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6465,7 +6466,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6527,6 +6527,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -6548,7 +6549,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -6673,6 +6673,9 @@ export declare const impulseSessionSchema: z.ZodObject<{
     summarizeClaimedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
     sweepsOwed: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     reflectRequestedAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    followUpPending: z.ZodOptional<z.ZodBoolean>;
+    followUpSentAt: z.ZodOptional<z.ZodType<import("../../types").Timestamp, z.ZodTypeDef, import("../../types").Timestamp>>;
+    debriefCombinedIntoSessionId: z.ZodOptional<z.ZodString>;
     origin: z.ZodOptional<z.ZodEnum<["native", "mac", "ring"]>>;
     source: z.ZodOptional<z.ZodEnum<["adjustment", "morningCheckIn"]>>;
     morningCheckIn: z.ZodOptional<z.ZodObject<{
@@ -6794,8 +6797,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: "shift" | "regulate" | "reengage" | undefined;
         modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+        phase?: "shift" | "regulate" | "reengage" | undefined;
         completionTrigger?: "device-restart" | undefined;
         effort?: "medium" | "low" | "high" | undefined;
         worksAnywhere?: boolean | undefined;
@@ -6806,8 +6809,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: unknown;
         modality?: unknown;
+        phase?: unknown;
         completionTrigger?: unknown;
         effort?: unknown;
         worksAnywhere?: boolean | undefined;
@@ -6836,8 +6839,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             completionTrigger?: "device-restart" | undefined;
             effort?: "medium" | "low" | "high" | undefined;
             worksAnywhere?: boolean | undefined;
@@ -6848,8 +6851,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             completionTrigger?: unknown;
             effort?: unknown;
             worksAnywhere?: boolean | undefined;
@@ -6874,8 +6877,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             completionTrigger?: "device-restart" | undefined;
             effort?: "medium" | "low" | "high" | undefined;
             worksAnywhere?: boolean | undefined;
@@ -6886,7 +6889,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
         spentTacticIds: string[];
         preparedAt: import("../../types").Timestamp;
         planId?: string | undefined;
-        contrastAxis?: "phase" | "modality" | "effort" | "ranking" | undefined;
+        contrastAxis?: "modality" | "phase" | "effort" | "ranking" | undefined;
         agreementSituation?: string | undefined;
         agreementSource?: "behavior" | "trigger" | undefined;
         agreementSourceId?: string | undefined;
@@ -6896,8 +6899,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             completionTrigger?: unknown;
             effort?: unknown;
             worksAnywhere?: boolean | undefined;
@@ -8632,6 +8635,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -8653,7 +8657,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -8738,6 +8741,10 @@ export declare const impulseSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -8769,7 +8776,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
-    debriefAfter?: import("../../types").Timestamp | undefined;
     debriefBefore?: import("../../types").Timestamp | undefined;
     debriefUrgeLogInsertedAt?: import("../../types").Timestamp | null | undefined;
     inferredOutcome?: {
@@ -8789,8 +8795,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: "shift" | "regulate" | "reengage" | undefined;
         modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+        phase?: "shift" | "regulate" | "reengage" | undefined;
         completionTrigger?: "device-restart" | undefined;
         effort?: "medium" | "low" | "high" | undefined;
         worksAnywhere?: boolean | undefined;
@@ -8803,8 +8809,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: "shift" | "regulate" | "reengage" | undefined;
             modality?: "move" | "still" | "sense" | "reflect" | "connect" | "environment" | undefined;
+            phase?: "shift" | "regulate" | "reengage" | undefined;
             completionTrigger?: "device-restart" | undefined;
             effort?: "medium" | "low" | "high" | undefined;
             worksAnywhere?: boolean | undefined;
@@ -8815,7 +8821,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
         spentTacticIds: string[];
         preparedAt: import("../../types").Timestamp;
         planId?: string | undefined;
-        contrastAxis?: "phase" | "modality" | "effort" | "ranking" | undefined;
+        contrastAxis?: "modality" | "phase" | "effort" | "ranking" | undefined;
         agreementSituation?: string | undefined;
         agreementSource?: "behavior" | "trigger" | undefined;
         agreementSourceId?: string | undefined;
@@ -9066,6 +9072,7 @@ export declare const impulseSessionSchema: z.ZodObject<{
         id?: string | undefined;
         title?: string | undefined;
         description?: string | undefined;
+        modality?: unknown;
         tags?: string[] | undefined;
         autoplay?: boolean | undefined;
         links?: {
@@ -9087,7 +9094,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
         createdByUid?: string | undefined;
         recommended?: boolean | undefined;
         phase?: "shift" | "regulate" | "reengage" | undefined;
-        modality?: unknown;
         isMultiStep?: boolean | undefined;
         indications?: {
             behaviors?: {
@@ -9173,6 +9179,10 @@ export declare const impulseSessionSchema: z.ZodObject<{
     summarizeClaimedAt?: import("../../types").Timestamp | undefined;
     sweepsOwed?: string[] | undefined;
     reflectRequestedAt?: import("../../types").Timestamp | undefined;
+    debriefAfter?: import("../../types").Timestamp | undefined;
+    followUpPending?: boolean | undefined;
+    followUpSentAt?: import("../../types").Timestamp | undefined;
+    debriefCombinedIntoSessionId?: string | undefined;
     timeUnspecified?: boolean | undefined;
     sharingMessage?: string | undefined;
     openAfter?: import("../../types").Timestamp | undefined;
@@ -9204,7 +9214,6 @@ export declare const impulseSessionSchema: z.ZodObject<{
     aiFinalizedAt?: import("../../types").Timestamp | undefined;
     closeDecidedBy?: "ai" | "reviewer" | undefined;
     deletingError?: string | undefined;
-    debriefAfter?: import("../../types").Timestamp | undefined;
     debriefBefore?: import("../../types").Timestamp | undefined;
     debriefUrgeLogInsertedAt?: import("../../types").Timestamp | null | undefined;
     inferredOutcome?: {
@@ -9224,8 +9233,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
         tacticId: string;
         tacticRefPath?: string | undefined;
         description?: string | undefined;
-        phase?: unknown;
         modality?: unknown;
+        phase?: unknown;
         completionTrigger?: unknown;
         effort?: unknown;
         worksAnywhere?: boolean | undefined;
@@ -9238,8 +9247,8 @@ export declare const impulseSessionSchema: z.ZodObject<{
             tacticId: string;
             tacticRefPath?: string | undefined;
             description?: string | undefined;
-            phase?: unknown;
             modality?: unknown;
+            phase?: unknown;
             completionTrigger?: unknown;
             effort?: unknown;
             worksAnywhere?: boolean | undefined;

@@ -2771,6 +2771,7 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
     title: string;
     debriefOutcome: "acted" | "resisted";
     category: "zara" | "deterministic";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -2779,7 +2780,6 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;
@@ -2814,6 +2814,7 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
     userId: string;
     title: string;
     debriefOutcome: "acted" | "resisted";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -2822,7 +2823,6 @@ export declare const reviewTriggerTaskSchema: z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;
@@ -4309,6 +4309,349 @@ export declare const setupShortcutTaskSchema: z.ZodObject<{
     claimedBySessionId?: string | undefined;
 }>;
 /**
+ * Onboarding: offer the Impulse ring and wait for the answer. "Later" leads on
+ * to the shortcut setup; ordering skips it.
+ */
+export declare const offerRingTaskSchema: z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    userId: z.ZodString;
+    category: z.ZodDefault<z.ZodEnum<["zara", "deterministic"]>>;
+    status: z.ZodDefault<z.ZodEnum<["open", "completed", "dismissed"]>>;
+    title: z.ZodString;
+    instructions: z.ZodString;
+    context: z.ZodOptional<z.ZodString>;
+    ordinal: z.ZodOptional<z.ZodNumber>;
+    minAppVersion: z.ZodOptional<z.ZodString>;
+    requiredTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * Tools to inject for this task WITHOUT a completion contract: getTaskTools
+     * exposes them alongside requiredTools, but creditCalledTools never counts
+     * them, so calling every one of them does not complete the task. For arcs
+     * whose completion is decided elsewhere (e.g. protect_next_window completes
+     * via the showCloseButton gate) but that still need optional in-arc tools.
+     */
+    optionalTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * The conversation this task drives is a durable source of understanding
+     * about the user (e.g. understand_behavior), not a routine beat. When a
+     * foundational task resolves as COMPLETED, its session transcript is
+     * ingested into the brain right then, uncapped and tagged with the task
+     * type as its source (see ingestFoundationalSession) — instead of being
+     * left to the weekly digest, where it competes with a week of chat under a
+     * two-insights-per-run cap and would mostly be lost. Copied onto the
+     * session task when claimed, so the session-task trigger can read it.
+     */
+    foundational: z.ZodOptional<z.ZodBoolean>;
+    dependsOnTaskId: z.ZodOptional<z.ZodString>;
+    claimableSessionTypes: z.ZodOptional<z.ZodArray<z.ZodEnum<["recap", "general", "toolkitPlanning"]>, "many">>;
+    /**
+     * Passive-display deterministic tasks: after processing, don't end the turn
+     * — let the AI still respond (see processDeterministicTasks). Copied onto
+     * the session task when claimed.
+     */
+    triggerAIAfter: z.ZodOptional<z.ZodBoolean>;
+    createdBy: z.ZodOptional<z.ZodString>;
+    /**
+     * When this task stops being worth doing, whether or not anything picked it
+     * up. A window guard opened by a slip the user reported this morning is
+     * stale tomorrow: the hours it was protecting are gone. Prompt builders skip
+     * an expired task and the creator sweeps expired ones closed
+     * (dismissedReason "expired"). Absent means the task has no deadline, which
+     * is every task written before 2026-09-23.
+     */
+    expiresAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * The opposite bound: no claim path presents the task before this instant.
+     * For follow-ups that only make sense after some living has happened (a
+     * build_collection revisit asks what they tried since). Absent = available
+     * immediately.
+     */
+    availableAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * How many recap sessions have surfaced this task. Set to 1 on first claim
+     * and incremented each time a fresh recap reclaims it off an earlier,
+     * unresolved recap (see reclaimStrandedWeeklyReview). Drives the retry cap:
+     * after being presented across the cap number of recaps without resolution,
+     * the task is auto-closed (dismissed / `ignored`) instead of following the
+     * user forever. Absent on older tasks — treat missing as 1.
+     */
+    presentationCount: z.ZodOptional<z.ZodNumber>;
+    createdAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    updatedAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    completedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    dismissedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Set alongside `dismissedAt` when the distinction matters — see dismissedReasonSchema. */
+    dismissedReason: z.ZodOptional<z.ZodEnum<["ignored", "declined", "resumed", "expired", "superseded"]>>;
+    /**
+     * Human sign-off for task types in TASK_TYPES_REQUIRING_APPROVAL: absent
+     * means "awaiting coach review" and no claim path may present the task to
+     * the user (see isTaskAwaitingApproval). Set from the coach dashboard.
+     * Other task types are auto-approved by not being in that set, so they
+     * never carry these fields.
+     */
+    approvedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Why the coach approved it — recorded alongside `approvedAt`. */
+    approvalReason: z.ZodOptional<z.ZodString>;
+    /**
+     * Opt-in: surface this open user-level task as a card on the native home
+     * screen (below the experiment card). Tapping the card calls
+     * POST app/sessions/ensureTask, which claims the task into a dedicated
+     * `task_<taskId>` session. Set per task at creation — most task types stay
+     * recap/session-claimed only.
+     */
+    showOnHome: z.ZodOptional<z.ZodBoolean>;
+    /** Card subtitle when shown on home; the card falls back to generic copy. */
+    homeSubtitle: z.ZodOptional<z.ZodString>;
+    /**
+     * Session currently working this task. Recap claiming and the ensureTask
+     * endpoint both stamp it (the latter with a deterministic `task_<taskId>`
+     * id), on any claimable task type — base-level, though a couple of
+     * variants re-declare it from before it lived here.
+     */
+    claimedBySessionId: z.ZodOptional<z.ZodString>;
+} & {
+    type: z.ZodLiteral<"offer_ring">;
+}, "strip", z.ZodTypeAny, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "offer_ring";
+    status: "completed" | "open" | "dismissed";
+    userId: string;
+    title: string;
+    category: "zara" | "deterministic";
+    instructions: string;
+    id?: string | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "offer_ring";
+    userId: string;
+    title: string;
+    instructions: string;
+    id?: string | undefined;
+    status?: "completed" | "open" | "dismissed" | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    category?: "zara" | "deterministic" | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}>;
+/**
+ * Put up the card for choosing how to handle a behavior, under the reply that
+ * introduced it (offerModality). Closed once the card is answered.
+ */
+export declare const modalityChoiceTaskSchema: z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    userId: z.ZodString;
+    category: z.ZodDefault<z.ZodEnum<["zara", "deterministic"]>>;
+    status: z.ZodDefault<z.ZodEnum<["open", "completed", "dismissed"]>>;
+    title: z.ZodString;
+    instructions: z.ZodString;
+    context: z.ZodOptional<z.ZodString>;
+    ordinal: z.ZodOptional<z.ZodNumber>;
+    minAppVersion: z.ZodOptional<z.ZodString>;
+    requiredTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * Tools to inject for this task WITHOUT a completion contract: getTaskTools
+     * exposes them alongside requiredTools, but creditCalledTools never counts
+     * them, so calling every one of them does not complete the task. For arcs
+     * whose completion is decided elsewhere (e.g. protect_next_window completes
+     * via the showCloseButton gate) but that still need optional in-arc tools.
+     */
+    optionalTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * The conversation this task drives is a durable source of understanding
+     * about the user (e.g. understand_behavior), not a routine beat. When a
+     * foundational task resolves as COMPLETED, its session transcript is
+     * ingested into the brain right then, uncapped and tagged with the task
+     * type as its source (see ingestFoundationalSession) — instead of being
+     * left to the weekly digest, where it competes with a week of chat under a
+     * two-insights-per-run cap and would mostly be lost. Copied onto the
+     * session task when claimed, so the session-task trigger can read it.
+     */
+    foundational: z.ZodOptional<z.ZodBoolean>;
+    dependsOnTaskId: z.ZodOptional<z.ZodString>;
+    claimableSessionTypes: z.ZodOptional<z.ZodArray<z.ZodEnum<["recap", "general", "toolkitPlanning"]>, "many">>;
+    /**
+     * Passive-display deterministic tasks: after processing, don't end the turn
+     * — let the AI still respond (see processDeterministicTasks). Copied onto
+     * the session task when claimed.
+     */
+    triggerAIAfter: z.ZodOptional<z.ZodBoolean>;
+    createdBy: z.ZodOptional<z.ZodString>;
+    /**
+     * When this task stops being worth doing, whether or not anything picked it
+     * up. A window guard opened by a slip the user reported this morning is
+     * stale tomorrow: the hours it was protecting are gone. Prompt builders skip
+     * an expired task and the creator sweeps expired ones closed
+     * (dismissedReason "expired"). Absent means the task has no deadline, which
+     * is every task written before 2026-09-23.
+     */
+    expiresAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * The opposite bound: no claim path presents the task before this instant.
+     * For follow-ups that only make sense after some living has happened (a
+     * build_collection revisit asks what they tried since). Absent = available
+     * immediately.
+     */
+    availableAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * How many recap sessions have surfaced this task. Set to 1 on first claim
+     * and incremented each time a fresh recap reclaims it off an earlier,
+     * unresolved recap (see reclaimStrandedWeeklyReview). Drives the retry cap:
+     * after being presented across the cap number of recaps without resolution,
+     * the task is auto-closed (dismissed / `ignored`) instead of following the
+     * user forever. Absent on older tasks — treat missing as 1.
+     */
+    presentationCount: z.ZodOptional<z.ZodNumber>;
+    createdAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    updatedAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    completedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    dismissedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Set alongside `dismissedAt` when the distinction matters — see dismissedReasonSchema. */
+    dismissedReason: z.ZodOptional<z.ZodEnum<["ignored", "declined", "resumed", "expired", "superseded"]>>;
+    /**
+     * Human sign-off for task types in TASK_TYPES_REQUIRING_APPROVAL: absent
+     * means "awaiting coach review" and no claim path may present the task to
+     * the user (see isTaskAwaitingApproval). Set from the coach dashboard.
+     * Other task types are auto-approved by not being in that set, so they
+     * never carry these fields.
+     */
+    approvedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Why the coach approved it — recorded alongside `approvedAt`. */
+    approvalReason: z.ZodOptional<z.ZodString>;
+    /**
+     * Opt-in: surface this open user-level task as a card on the native home
+     * screen (below the experiment card). Tapping the card calls
+     * POST app/sessions/ensureTask, which claims the task into a dedicated
+     * `task_<taskId>` session. Set per task at creation — most task types stay
+     * recap/session-claimed only.
+     */
+    showOnHome: z.ZodOptional<z.ZodBoolean>;
+    /** Card subtitle when shown on home; the card falls back to generic copy. */
+    homeSubtitle: z.ZodOptional<z.ZodString>;
+    /**
+     * Session currently working this task. Recap claiming and the ensureTask
+     * endpoint both stamp it (the latter with a deterministic `task_<taskId>`
+     * id), on any claimable task type — base-level, though a couple of
+     * variants re-declare it from before it lived here.
+     */
+    claimedBySessionId: z.ZodOptional<z.ZodString>;
+} & {
+    type: z.ZodLiteral<"modality_choice">;
+    behaviorId: z.ZodString;
+    /** "next_step": a held step has run its days. Absent = the first choice. */
+    purpose: z.ZodOptional<z.ZodEnum<["choose", "next_step"]>>;
+    /** The daily amount they told the coach, for the card to fill in. */
+    currentPerDay: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "modality_choice";
+    status: "completed" | "open" | "dismissed";
+    userId: string;
+    title: string;
+    behaviorId: string;
+    category: "zara" | "deterministic";
+    instructions: string;
+    id?: string | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    purpose?: "choose" | "next_step" | undefined;
+    currentPerDay?: number | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "modality_choice";
+    userId: string;
+    title: string;
+    behaviorId: string;
+    instructions: string;
+    id?: string | undefined;
+    status?: "completed" | "open" | "dismissed" | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    purpose?: "choose" | "next_step" | undefined;
+    currentPerDay?: number | undefined;
+    category?: "zara" | "deterministic" | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}>;
+/**
  * Durable user-scoped task for a returning user whose scheduled recap
  * reminders are paused (userData recap.paused). Claimed into their next
  * opened recap; the deterministic handler renders a resume_recap_reminders_cta
@@ -4713,8 +5056,8 @@ export declare const weeklyReviewTaskSchema: z.ZodObject<{
     id?: string | undefined;
     createdBy?: string | undefined;
     expiresAt?: import("../types").Timestamp | undefined;
-    ordinal?: number | undefined;
     kind?: "weekly" | "early" | undefined;
+    ordinal?: number | undefined;
     completedAt?: import("../types").Timestamp | undefined;
     strategyId?: string | undefined;
     context?: string | undefined;
@@ -4749,8 +5092,8 @@ export declare const weeklyReviewTaskSchema: z.ZodObject<{
     status?: "completed" | "open" | "dismissed" | undefined;
     createdBy?: string | undefined;
     expiresAt?: import("../types").Timestamp | undefined;
-    ordinal?: number | undefined;
     kind?: "weekly" | "early" | undefined;
+    ordinal?: number | undefined;
     completedAt?: import("../types").Timestamp | undefined;
     strategyId?: string | undefined;
     context?: string | undefined;
@@ -7874,6 +8217,7 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     title: string;
     debriefOutcome: "acted" | "resisted";
     category: "zara" | "deterministic";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -7882,7 +8226,6 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;
@@ -7917,6 +8260,7 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     userId: string;
     title: string;
     debriefOutcome: "acted" | "resisted";
+    impulseSessionId: string;
     suggestedPlan: {
         name: string;
         tacticIds?: string[] | undefined;
@@ -7925,7 +8269,6 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
             description?: string | undefined;
         }[] | undefined;
     };
-    impulseSessionId: string;
     instructions: string;
     suggestedTrigger: {
         tags: Record<string, string>;
@@ -9264,6 +9607,339 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
      */
     claimedBySessionId: z.ZodOptional<z.ZodString>;
 } & {
+    type: z.ZodLiteral<"offer_ring">;
+}, "strip", z.ZodTypeAny, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "offer_ring";
+    status: "completed" | "open" | "dismissed";
+    userId: string;
+    title: string;
+    category: "zara" | "deterministic";
+    instructions: string;
+    id?: string | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "offer_ring";
+    userId: string;
+    title: string;
+    instructions: string;
+    id?: string | undefined;
+    status?: "completed" | "open" | "dismissed" | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    category?: "zara" | "deterministic" | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}>, z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    userId: z.ZodString;
+    category: z.ZodDefault<z.ZodEnum<["zara", "deterministic"]>>;
+    status: z.ZodDefault<z.ZodEnum<["open", "completed", "dismissed"]>>;
+    title: z.ZodString;
+    instructions: z.ZodString;
+    context: z.ZodOptional<z.ZodString>;
+    ordinal: z.ZodOptional<z.ZodNumber>;
+    minAppVersion: z.ZodOptional<z.ZodString>;
+    requiredTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * Tools to inject for this task WITHOUT a completion contract: getTaskTools
+     * exposes them alongside requiredTools, but creditCalledTools never counts
+     * them, so calling every one of them does not complete the task. For arcs
+     * whose completion is decided elsewhere (e.g. protect_next_window completes
+     * via the showCloseButton gate) but that still need optional in-arc tools.
+     */
+    optionalTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * The conversation this task drives is a durable source of understanding
+     * about the user (e.g. understand_behavior), not a routine beat. When a
+     * foundational task resolves as COMPLETED, its session transcript is
+     * ingested into the brain right then, uncapped and tagged with the task
+     * type as its source (see ingestFoundationalSession) — instead of being
+     * left to the weekly digest, where it competes with a week of chat under a
+     * two-insights-per-run cap and would mostly be lost. Copied onto the
+     * session task when claimed, so the session-task trigger can read it.
+     */
+    foundational: z.ZodOptional<z.ZodBoolean>;
+    dependsOnTaskId: z.ZodOptional<z.ZodString>;
+    claimableSessionTypes: z.ZodOptional<z.ZodArray<z.ZodEnum<["recap", "general", "toolkitPlanning"]>, "many">>;
+    /**
+     * Passive-display deterministic tasks: after processing, don't end the turn
+     * — let the AI still respond (see processDeterministicTasks). Copied onto
+     * the session task when claimed.
+     */
+    triggerAIAfter: z.ZodOptional<z.ZodBoolean>;
+    createdBy: z.ZodOptional<z.ZodString>;
+    /**
+     * When this task stops being worth doing, whether or not anything picked it
+     * up. A window guard opened by a slip the user reported this morning is
+     * stale tomorrow: the hours it was protecting are gone. Prompt builders skip
+     * an expired task and the creator sweeps expired ones closed
+     * (dismissedReason "expired"). Absent means the task has no deadline, which
+     * is every task written before 2026-09-23.
+     */
+    expiresAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * The opposite bound: no claim path presents the task before this instant.
+     * For follow-ups that only make sense after some living has happened (a
+     * build_collection revisit asks what they tried since). Absent = available
+     * immediately.
+     */
+    availableAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * How many recap sessions have surfaced this task. Set to 1 on first claim
+     * and incremented each time a fresh recap reclaims it off an earlier,
+     * unresolved recap (see reclaimStrandedWeeklyReview). Drives the retry cap:
+     * after being presented across the cap number of recaps without resolution,
+     * the task is auto-closed (dismissed / `ignored`) instead of following the
+     * user forever. Absent on older tasks — treat missing as 1.
+     */
+    presentationCount: z.ZodOptional<z.ZodNumber>;
+    createdAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    updatedAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    completedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    dismissedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Set alongside `dismissedAt` when the distinction matters — see dismissedReasonSchema. */
+    dismissedReason: z.ZodOptional<z.ZodEnum<["ignored", "declined", "resumed", "expired", "superseded"]>>;
+    /**
+     * Human sign-off for task types in TASK_TYPES_REQUIRING_APPROVAL: absent
+     * means "awaiting coach review" and no claim path may present the task to
+     * the user (see isTaskAwaitingApproval). Set from the coach dashboard.
+     * Other task types are auto-approved by not being in that set, so they
+     * never carry these fields.
+     */
+    approvedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Why the coach approved it — recorded alongside `approvedAt`. */
+    approvalReason: z.ZodOptional<z.ZodString>;
+    /**
+     * Opt-in: surface this open user-level task as a card on the native home
+     * screen (below the experiment card). Tapping the card calls
+     * POST app/sessions/ensureTask, which claims the task into a dedicated
+     * `task_<taskId>` session. Set per task at creation — most task types stay
+     * recap/session-claimed only.
+     */
+    showOnHome: z.ZodOptional<z.ZodBoolean>;
+    /** Card subtitle when shown on home; the card falls back to generic copy. */
+    homeSubtitle: z.ZodOptional<z.ZodString>;
+    /**
+     * Session currently working this task. Recap claiming and the ensureTask
+     * endpoint both stamp it (the latter with a deterministic `task_<taskId>`
+     * id), on any claimable task type — base-level, though a couple of
+     * variants re-declare it from before it lived here.
+     */
+    claimedBySessionId: z.ZodOptional<z.ZodString>;
+} & {
+    type: z.ZodLiteral<"modality_choice">;
+    behaviorId: z.ZodString;
+    /** "next_step": a held step has run its days. Absent = the first choice. */
+    purpose: z.ZodOptional<z.ZodEnum<["choose", "next_step"]>>;
+    /** The daily amount they told the coach, for the card to fill in. */
+    currentPerDay: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "modality_choice";
+    status: "completed" | "open" | "dismissed";
+    userId: string;
+    title: string;
+    behaviorId: string;
+    category: "zara" | "deterministic";
+    instructions: string;
+    id?: string | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    purpose?: "choose" | "next_step" | undefined;
+    currentPerDay?: number | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}, {
+    createdAt: import("../types").Timestamp;
+    updatedAt: import("../types").Timestamp;
+    type: "modality_choice";
+    userId: string;
+    title: string;
+    behaviorId: string;
+    instructions: string;
+    id?: string | undefined;
+    status?: "completed" | "open" | "dismissed" | undefined;
+    createdBy?: string | undefined;
+    expiresAt?: import("../types").Timestamp | undefined;
+    ordinal?: number | undefined;
+    completedAt?: import("../types").Timestamp | undefined;
+    context?: string | undefined;
+    purpose?: "choose" | "next_step" | undefined;
+    currentPerDay?: number | undefined;
+    category?: "zara" | "deterministic" | undefined;
+    minAppVersion?: string | undefined;
+    requiredTools?: string[] | undefined;
+    optionalTools?: string[] | undefined;
+    foundational?: boolean | undefined;
+    dependsOnTaskId?: string | undefined;
+    claimableSessionTypes?: ("general" | "recap" | "toolkitPlanning")[] | undefined;
+    triggerAIAfter?: boolean | undefined;
+    availableAt?: import("../types").Timestamp | undefined;
+    presentationCount?: number | undefined;
+    dismissedAt?: import("../types").Timestamp | undefined;
+    dismissedReason?: "declined" | "expired" | "resumed" | "superseded" | "ignored" | undefined;
+    approvedAt?: import("../types").Timestamp | undefined;
+    approvalReason?: string | undefined;
+    showOnHome?: boolean | undefined;
+    homeSubtitle?: string | undefined;
+    claimedBySessionId?: string | undefined;
+}>, z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    userId: z.ZodString;
+    category: z.ZodDefault<z.ZodEnum<["zara", "deterministic"]>>;
+    status: z.ZodDefault<z.ZodEnum<["open", "completed", "dismissed"]>>;
+    title: z.ZodString;
+    instructions: z.ZodString;
+    context: z.ZodOptional<z.ZodString>;
+    ordinal: z.ZodOptional<z.ZodNumber>;
+    minAppVersion: z.ZodOptional<z.ZodString>;
+    requiredTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * Tools to inject for this task WITHOUT a completion contract: getTaskTools
+     * exposes them alongside requiredTools, but creditCalledTools never counts
+     * them, so calling every one of them does not complete the task. For arcs
+     * whose completion is decided elsewhere (e.g. protect_next_window completes
+     * via the showCloseButton gate) but that still need optional in-arc tools.
+     */
+    optionalTools: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * The conversation this task drives is a durable source of understanding
+     * about the user (e.g. understand_behavior), not a routine beat. When a
+     * foundational task resolves as COMPLETED, its session transcript is
+     * ingested into the brain right then, uncapped and tagged with the task
+     * type as its source (see ingestFoundationalSession) — instead of being
+     * left to the weekly digest, where it competes with a week of chat under a
+     * two-insights-per-run cap and would mostly be lost. Copied onto the
+     * session task when claimed, so the session-task trigger can read it.
+     */
+    foundational: z.ZodOptional<z.ZodBoolean>;
+    dependsOnTaskId: z.ZodOptional<z.ZodString>;
+    claimableSessionTypes: z.ZodOptional<z.ZodArray<z.ZodEnum<["recap", "general", "toolkitPlanning"]>, "many">>;
+    /**
+     * Passive-display deterministic tasks: after processing, don't end the turn
+     * — let the AI still respond (see processDeterministicTasks). Copied onto
+     * the session task when claimed.
+     */
+    triggerAIAfter: z.ZodOptional<z.ZodBoolean>;
+    createdBy: z.ZodOptional<z.ZodString>;
+    /**
+     * When this task stops being worth doing, whether or not anything picked it
+     * up. A window guard opened by a slip the user reported this morning is
+     * stale tomorrow: the hours it was protecting are gone. Prompt builders skip
+     * an expired task and the creator sweeps expired ones closed
+     * (dismissedReason "expired"). Absent means the task has no deadline, which
+     * is every task written before 2026-09-23.
+     */
+    expiresAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * The opposite bound: no claim path presents the task before this instant.
+     * For follow-ups that only make sense after some living has happened (a
+     * build_collection revisit asks what they tried since). Absent = available
+     * immediately.
+     */
+    availableAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /**
+     * How many recap sessions have surfaced this task. Set to 1 on first claim
+     * and incremented each time a fresh recap reclaims it off an earlier,
+     * unresolved recap (see reclaimStrandedWeeklyReview). Drives the retry cap:
+     * after being presented across the cap number of recaps without resolution,
+     * the task is auto-closed (dismissed / `ignored`) instead of following the
+     * user forever. Absent on older tasks — treat missing as 1.
+     */
+    presentationCount: z.ZodOptional<z.ZodNumber>;
+    createdAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    updatedAt: z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>;
+    completedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    dismissedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Set alongside `dismissedAt` when the distinction matters — see dismissedReasonSchema. */
+    dismissedReason: z.ZodOptional<z.ZodEnum<["ignored", "declined", "resumed", "expired", "superseded"]>>;
+    /**
+     * Human sign-off for task types in TASK_TYPES_REQUIRING_APPROVAL: absent
+     * means "awaiting coach review" and no claim path may present the task to
+     * the user (see isTaskAwaitingApproval). Set from the coach dashboard.
+     * Other task types are auto-approved by not being in that set, so they
+     * never carry these fields.
+     */
+    approvedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
+    /** Why the coach approved it — recorded alongside `approvedAt`. */
+    approvalReason: z.ZodOptional<z.ZodString>;
+    /**
+     * Opt-in: surface this open user-level task as a card on the native home
+     * screen (below the experiment card). Tapping the card calls
+     * POST app/sessions/ensureTask, which claims the task into a dedicated
+     * `task_<taskId>` session. Set per task at creation — most task types stay
+     * recap/session-claimed only.
+     */
+    showOnHome: z.ZodOptional<z.ZodBoolean>;
+    /** Card subtitle when shown on home; the card falls back to generic copy. */
+    homeSubtitle: z.ZodOptional<z.ZodString>;
+    /**
+     * Session currently working this task. Recap claiming and the ensureTask
+     * endpoint both stamp it (the latter with a deterministic `task_<taskId>`
+     * id), on any claimable task type — base-level, though a couple of
+     * variants re-declare it from before it lived here.
+     */
+    claimedBySessionId: z.ZodOptional<z.ZodString>;
+} & {
     type: z.ZodLiteral<"resume_recap_reminders">;
 }, "strip", z.ZodTypeAny, {
     createdAt: import("../types").Timestamp;
@@ -9543,8 +10219,8 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     id?: string | undefined;
     createdBy?: string | undefined;
     expiresAt?: import("../types").Timestamp | undefined;
-    ordinal?: number | undefined;
     kind?: "weekly" | "early" | undefined;
+    ordinal?: number | undefined;
     completedAt?: import("../types").Timestamp | undefined;
     strategyId?: string | undefined;
     context?: string | undefined;
@@ -9579,8 +10255,8 @@ export declare const taskSchema: z.ZodDiscriminatedUnion<"type", [z.ZodObject<{
     status?: "completed" | "open" | "dismissed" | undefined;
     createdBy?: string | undefined;
     expiresAt?: import("../types").Timestamp | undefined;
-    ordinal?: number | undefined;
     kind?: "weekly" | "early" | undefined;
+    ordinal?: number | undefined;
     completedAt?: import("../types").Timestamp | undefined;
     strategyId?: string | undefined;
     context?: string | undefined;
@@ -10312,6 +10988,7 @@ export type CollectBaselineTask = z.infer<typeof collectBaselineTaskSchema>;
 export type UnderstandBehaviorTask = z.infer<typeof understandBehaviorTaskSchema>;
 export type ContainLapseTask = z.infer<typeof containLapseTaskSchema>;
 export type SetupShortcutTask = z.infer<typeof setupShortcutTaskSchema>;
+export type OfferRingTask = z.infer<typeof offerRingTaskSchema>;
 export type ResumeRecapRemindersTask = z.infer<typeof resumeRecapRemindersTaskSchema>;
 export type WeekLookbackTask = z.infer<typeof weekLookbackTaskSchema>;
 export type WeeklyReviewTask = z.infer<typeof weeklyReviewTaskSchema>;

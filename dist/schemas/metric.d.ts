@@ -823,6 +823,11 @@ export declare const metricSchema: z.ZodObject<{
     /** Whether higher or lower values are desirable. Used to filter insights
      *  so we never present a harmful behavior as producing positive outcomes. */
     desiredDirection: z.ZodOptional<z.ZodEnum<["higher", "lower"]>>;
+    /**
+     * Whether today's Journal asks for a reading every few days. Absent means
+     * yes; only an explicit false (their "stop asking") turns it off.
+     */
+    journalCheckIn: z.ZodOptional<z.ZodBoolean>;
     createdAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     updatedAt: z.ZodOptional<z.ZodType<import("../types").Timestamp, z.ZodTypeDef, import("../types").Timestamp>>;
     /** Set when the user initiates deletion; the metric shows as "deleting" until removed */
@@ -1360,6 +1365,7 @@ export declare const metricSchema: z.ZodObject<{
     metricRegistryId?: string | undefined;
     quadrant?: "low" | "activated" | "stressed" | "calm" | undefined;
     desiredDirection?: "higher" | "lower" | undefined;
+    journalCheckIn?: boolean | undefined;
     startedDeletingAt?: import("../types").Timestamp | undefined;
 }, {
     name: string;
@@ -1439,6 +1445,7 @@ export declare const metricSchema: z.ZodObject<{
     metricRegistryId?: string | undefined;
     quadrant?: "low" | "activated" | "stressed" | "calm" | undefined;
     desiredDirection?: "higher" | "lower" | undefined;
+    journalCheckIn?: boolean | undefined;
     startedDeletingAt?: import("../types").Timestamp | undefined;
 }>;
 export type Metric = z.infer<typeof metricSchema>;

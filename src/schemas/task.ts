@@ -419,6 +419,27 @@ export const setupShortcutTaskSchema = taskBaseSchema.extend({
 });
 
 /**
+ * Onboarding: offer the Impulse ring and wait for the answer. "Later" leads on
+ * to the shortcut setup; ordering skips it.
+ */
+export const offerRingTaskSchema = taskBaseSchema.extend({
+  type: z.literal("offer_ring"),
+});
+
+/**
+ * Put up the card for choosing how to handle a behavior, under the reply that
+ * introduced it (offerModality). Closed once the card is answered.
+ */
+export const modalityChoiceTaskSchema = taskBaseSchema.extend({
+  type: z.literal("modality_choice"),
+  behaviorId: z.string().min(1),
+  /** "next_step": a held step has run its days. Absent = the first choice. */
+  purpose: z.enum(["choose", "next_step"]).optional(),
+  /** The daily amount they told the coach, for the card to fill in. */
+  currentPerDay: z.number().optional(),
+});
+
+/**
  * Durable user-scoped task for a returning user whose scheduled recap
  * reminders are paused (userData recap.paused). Claimed into their next
  * opened recap; the deterministic handler renders a resume_recap_reminders_cta
@@ -590,6 +611,8 @@ export const taskSchema = z.discriminatedUnion("type", [
   understandBehaviorTaskSchema,
   containLapseTaskSchema,
   setupShortcutTaskSchema,
+  offerRingTaskSchema,
+  modalityChoiceTaskSchema,
   resumeRecapRemindersTaskSchema,
   weekLookbackTaskSchema,
   weeklyReviewTaskSchema,
@@ -621,6 +644,7 @@ export type UnderstandBehaviorTask = z.infer<
 >;
 export type ContainLapseTask = z.infer<typeof containLapseTaskSchema>;
 export type SetupShortcutTask = z.infer<typeof setupShortcutTaskSchema>;
+export type OfferRingTask = z.infer<typeof offerRingTaskSchema>;
 export type ResumeRecapRemindersTask = z.infer<
   typeof resumeRecapRemindersTaskSchema
 >;

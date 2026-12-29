@@ -84,6 +84,8 @@ export const daySummarySchema = z.object({
   behaviorDayBoundsByBehaviorId: optionalObjectOf(behaviorDayBoundsSchema),
   // When the user confirms their day totals
   dayTotalsConfirmedAt: timestampSchema.nullable(),
+  /** The conversation the day was confirmed in: what the journal opens for it. */
+  recapSessionId: z.string().optional(),
   // When the user confirms totals and starts the recap flow
   recapStartedAt: timestampSchema.optional(),
   recapCutoffTime: timestampSchema.optional(),

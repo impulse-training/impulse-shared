@@ -20,6 +20,7 @@ import {
   logIsProposedStrategyModificationLog,
   logIsMetricLog,
   logIsPlansLog,
+  logIsModalityChoiceLog,
   logIsResumeRecapRemindersCtaLog,
   logIsSetupModeChoiceLog,
   logIsShortcutSetupIntroLog,
@@ -35,6 +36,7 @@ import {
 } from "../schemas/log";
 import { isPostDebriefPhase } from "../schemas/session/phase";
 import { fieldChanged } from "./fields";
+import { planEndsPhoneAway, tacticPutsPhoneAway } from "./tacticPhoneAway";
 import { WithId } from "./withId";
 
 function hasNewlyCompletedPlan(
@@ -181,6 +183,23 @@ export function shouldRespondToLogWithAI(
       !logIsTacticLog(beforeData) ||
       beforeData.data.completed !== true);
 
+  // A tactic that has the user put the phone away counts as done once started,
+  // and they are away from the screen: no acknowledgement and no question now.
+  // The scheduled debrief is what follows it up, later. The same goes for a
+  // plan that ended on one: its plans log is stamped complete by the same tap.
+  const completedPlans =
+    afterData && logIsPlansLog(afterData) && Array.isArray(afterData.data.plans)
+      ? afterData.data.plans.filter((p) => p.completedAt)
+      : [];
+  const isPhoneAwayDone =
+    (isTacticCompleted && tacticPutsPhoneAway(afterData.data.tactic)) ||
+    (completedPlans.length > 0 &&
+      completedPlans.every((p) => planEndsPhoneAway(p.plan)));
+  if (isPhoneAwayDone) {
+    console.log("Phone-away tactic started. Not responding with AI.");
+    return false;
+  }
+
   // The user accepted/declined a proposed goal change card — an inline
   // interaction with no user message, so it must bypass the "latest is
   // assistant" guard. Keyed on the pending → accepted/declined transition so
@@ -237,6 +256,18 @@ export function shouldRespondToLogWithAI(
     !!afterData.data.respondedAt &&
     (!logIsResumeRecapRemindersCtaLog(beforeData) ||
       !beforeData.data.respondedAt);
+
+  // They settled something on the card, so the coach picks up from there. Not
+  // after "a doctor first" or symptoms, where the app has said the words itself
+  // and waits for theirs; "not now" only needs an answer where setup goes on.
+  const isModalityAnswered =
+    beforeData &&
+    afterData &&
+    logIsModalityChoiceLog(afterData) &&
+    !!afterData.data.respondedAt &&
+    !(logIsModalityChoiceLog(beforeData) && beforeData.data.respondedAt) &&
+    (["chosen", "stepped"].includes(afterData.data.outcome ?? "") ||
+      (afterData.data.outcome === "later" && session?.type === "onboarding"));
 
   const isMergeBehaviorsResponseSelected =
     beforeData &&
@@ -299,6 +330,7 @@ export function shouldRespondToLogWithAI(
     !isChangeStageResponded &&
     !isStrategyCardResponded &&
     !isResumeRemindersResponded &&
+    !isModalityAnswered &&
     !isMergeBehaviorsResponseSelected &&
     !isMaskBehaviorResponseSelected &&
     !isDebriefQuestionResponseSelected &&
@@ -368,6 +400,11 @@ export function shouldRespondToLogWithAI(
   }
 
   // Case: Resume-reminders card responded to (yes/not now tapped)
+  if (isModalityAnswered) {
+    console.log("Modality card answered. Responding with AI.");
+    return true;
+  }
+
   if (isResumeRemindersResponded) {
     console.log("Resume reminders card responded to. Responding with AI.");
     return true;
@@ -510,6 +547,8 @@ export function shouldRespondToLogWithAI(
   // Case: Day totals confirmed — the day_totals_prompt log is updated with confirmedAt.
   // Trigger experiment reflection. Only respond if within the recap deadline (10am next day).
   if (isDayTotalsConfirmed && logIsDayTotalsPromptLog(afterData)) {
+    // Confirmed in another conversation, which is the one that answers.
+    if (afterData.data.confirmedInSessionId) return false;
     const dateStr = afterData.data.targetDateString;
     // testNowMs (session tests only) pins "now" to the scenario's own clock, the
     // same way the recap system prompt does — a scenario seeded on a past recap

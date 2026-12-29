@@ -10,6 +10,7 @@ const goal_1 = require("./goal");
 const behaviorTrackingData_1 = require("./behaviorTrackingData");
 const behaviorTemplate_1 = require("./behaviorTemplate");
 const behaviorTopic_1 = require("./behaviorTopic");
+const behaviorModality_1 = require("./behaviorModality");
 const milestoneAchievement_1 = require("./milestoneAchievement");
 // Re-export for backward compatibility
 var behaviorTemplate_2 = require("./behaviorTemplate");
@@ -368,6 +369,10 @@ exports.behaviorSchema = behaviorTemplate_1.behaviorTemplateBase
     benefits: zod_1.z.array(exports.behaviorBenefitElementSchema).default([]),
     drawbacks: zod_1.z.array(zod_1.z.string()).default([]),
     goal: goal_1.goalSchema.optional(),
+    /** How they chose to manage it; `goal` is what today asks. See behaviorModality. */
+    modality: behaviorModality_1.behaviorModalitySchema.optional(),
+    /** Their answers before a first cut, for a withdrawal-risk behavior. */
+    withdrawalCheck: behaviorModality_1.withdrawalCheckSchema.optional(),
     lastTrackedAt: timestampSchema_1.timestampSchema.optional(),
     /**
      * "Next up" for this behavior: the ONE tactic the user agreed to try the
@@ -411,6 +416,22 @@ exports.behaviorSchema = behaviorTemplate_1.behaviorTemplateBase
     // behavior with an eliminate goal. Absent means ask; only an explicit
     // false turns it off (the server then counts the day from midnight).
     askRecapFirstLast: zod_1.z.boolean().optional(),
+    // Opt-in "time each one" tracking for a counter or occurrence behavior
+    // (drinks, say): Progress offers a one-tap log that records one at the
+    // moment it happens, and shows the time of the day's first one. Absent
+    // means off; logging is otherwise unchanged.
+    timeEachLog: zod_1.z.boolean().optional(),
+    // Monitor only: something they are wary of and want the coach to know
+    // about, without a target. Monitor, reduce and eliminate are the three
+    // stances; a behavior is never something to build. A monitored behavior
+    // has no goal, so no streak and no clean-day framing ("28 days free" is
+    // wrong for an occasional drink with friends). The daily recap leaves it
+    // out unless it was logged; a day without a log is no data, not a clean
+    // day. Read through `behaviorIsMonitorOnly`.
+    monitorOnly: zod_1.z.boolean().optional(),
+    // For a monitored behavior: ask about it once a week, in the weekly
+    // review, instead of never. Ignored unless monitorOnly.
+    weeklyCheckIn: zod_1.z.boolean().optional(),
     // Stage of Change for this behavior (Transtheoretical Model). Gates which
     // reflective recap questions are surfaced. Absent = unknown → no stage
     // gating applied. Seeded by onboarding, editable by the user, and kept

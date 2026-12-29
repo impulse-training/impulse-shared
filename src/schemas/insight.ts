@@ -2,6 +2,22 @@ import { z } from "zod";
 import { documentReferenceSchema } from "../utils/documentReferenceSchema";
 import { timestampSchema } from "../utils/timestampSchema";
 
+/**
+ * What a "finding" insight is about, for a reader that renders or acts on it
+ * by kind. `text` and `evidence` carry the words.
+ *
+ *   streak    a day without the behavior makes the next one likelier
+ *   weekend   the behavior gathers at weekends
+ *   progress  how far they have come since cutting back, with the feelings
+ *             that moved the way they would want
+ */
+export const insightFindingSchema = z.object({
+  kind: z.enum(["streak", "weekend", "progress"]),
+  behaviorId: z.string(),
+  metricIds: z.array(z.string()).optional(),
+});
+export type InsightFinding = z.infer<typeof insightFindingSchema>;
+
 export const insightSchema = z.object({
   id: z.string().optional(),
   userId: z.string().optional(),
@@ -43,8 +59,10 @@ export const insightSchema = z.object({
 
   // Where this insight came from: "experiment" = auto-generated from experiment
   // results, "brain" = promoted from the impulse-brain knowledge graph,
-  // "coach" = authored by a coach, "user" = user-authored. Absent on legacy docs.
-  source: z.enum(["experiment", "brain", "coach", "user"]).optional(),
+  // "coach" = authored by a coach, "user" = user-authored, "finding" = noticed
+  // in their own tracking (see `finding`). Absent on legacy docs.
+  source: z.enum(["experiment", "brain", "coach", "user", "finding"]).optional(),
+  finding: insightFindingSchema.optional(),
   // Carried over when source === "brain" (for coach context + traceability).
   category: z.string().optional(),
   confidence: z.number().optional(),
