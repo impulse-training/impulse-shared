@@ -14,6 +14,10 @@ const base = {
 };
 
 describe("tacticCandidateSchema", () => {
+  it("holds what they said does not help", () => {
+    expect(tacticCandidateSchema.safeParse({ ...base, status: "unhelpful" }).success).toBe(true);
+  });
+
   it("accepts a spotted candidate", () => {
     expect(tacticCandidateSchema.safeParse(base).success).toBe(true);
   });

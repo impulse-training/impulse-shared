@@ -14,6 +14,9 @@ const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
  * name the thing back to them when it fits, and in a calm moment offer once to
  * keep it. It becomes a tactic only on their yes, in their words
  * (addTacticToLibrary); the coach never writes it into the library itself.
+ *
+ * "unhelpful" ones are what they said does not help: title is the kind of move,
+ * said is their words, and the coach is told to leave that kind of move out.
  */
 export const tacticCandidateStatusSchema = z.enum([
   /** Spotted, not yet offered back. */
@@ -22,6 +25,11 @@ export const tacticCandidateStatusSchema = z.enum([
   "kept",
   /** Offered and the user said no, or not now. Not offered again. */
   "declined",
+  /**
+   * The other way round: they tried it, or it was suggested, and they said it
+   * does not help them or does not suit them. Nobody suggests it again.
+   */
+  "unhelpful",
 ]);
 export type TacticCandidateStatus = z.infer<typeof tacticCandidateStatusSchema>;
 
